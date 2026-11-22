@@ -39,14 +39,66 @@ Vulkan_Texture_System* vulkan_texture_system_init(Renderer* renderer)
     vulkan_command_buffer_end_single_use(renderer, renderer->graphics_command_pool, &command_buffer,
                                          renderer->graphics_queue);*/
 
+    //NOTE: handled when buffer system shuts down
+    // texture_system->texture_table_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
+                                                                      // BUFFER_TYPE_STORAGE_GPU,
+                                                                      // sizeof(u32) * MAX_TEXTURE_COUNT);
+    texture_system->texture_table_buffer = (Buffer_Frame_Handle){0};
 
-    texture_system->texture_table_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
-                                                                      BUFFER_TYPE_STORAGE_GPU,
-                                                                      sizeof(u32) * MAX_TEXTURE_COUNT);
     texture_system->texture_table_max_size = MAX_TEXTURE_COUNT;
 
 
     return texture_system;
+}
+
+bool vulkan_texture_system_deinit(Renderer* renderer)
+{
+    Vulkan_Texture_System* texture_system = renderer->texture_system;
+
+    //free anything in the deletion queue
+    while (!ring_queue_is_empty(texture_system->texture_deletion_queue))
+    {
+        Vulkan_Texture texture;
+        ring_dequeue(texture_system->texture_deletion_queue, &texture);
+        vulkan_texture_free(renderer, &texture_system->default_texture);
+    }
+
+    //free anything else loaded in
+    for (u32 i = 0; i < MAX_TEXTURE_COUNT; i++)
+    {
+        vulkan_texture_free(renderer, &texture_system->textures[i]);
+    }
+
+
+    //free default textures
+    vulkan_texture_free(renderer, &texture_system->default_texture);
+    vulkan_texture_free(renderer, &texture_system->error_texture);
+
+    //clear the array, everything in here is within the textures array
+    array_clear(texture_system->texture_pending_array);
+
+
+
+
+
+    //zero out any values for this
+    memset(texture_system->texture_table, 0, sizeof(u32) * MAX_TEXTURE_COUNT);
+    texture_system->texture_table_max_size = 0;
+
+    //free texture table resource
+    vulkan_buffer_destroy_frame(renderer, texture_system->texture_table_buffer);
+
+
+
+    texture_system->renderer_texture_indexes = 0;
+    texture_system->renderer_texture_indexes_max = 0;
+
+    texture_system->texture_memory_usage = 0;
+
+
+
+
+    return true;
 }
 
 
@@ -111,12 +163,6 @@ void vulkan_texture_update_async_resources(Renderer* renderer, Render_Packet* pa
 
 
     //TODO: hot reload
-
-
-
-
-
-
 
 
     //for now were just going to upload the texture table here every frame,
@@ -642,8 +688,9 @@ void vulkan_texture_create_shadowmap_point_light(Renderer* renderer, u32 extent,
 
     for (u32 face_index = 0; face_index < 6; face_index++)
     {
-        vulkan_image_view_create_cube_map_face(renderer, face_index, format, view_aspect_flags, &vk_texture->texture_image,
-                                     &vk_texture->texture_face_image_view[face_index]);
+        vulkan_image_view_create_cube_map_face(renderer, face_index, format, view_aspect_flags,
+                                               &vk_texture->texture_image,
+                                               &vk_texture->texture_face_image_view[face_index]);
     }
 
 

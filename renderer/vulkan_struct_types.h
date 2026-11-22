@@ -638,6 +638,10 @@ typedef struct Vulkan_Texture_System
 
     //textures who's uploads we are waiting on
     ARRAY_TYPE(Vulkan_Texture_Pending_Upload)* texture_pending_array;
+
+    //TODO: better tracking for this, like on free, and all the functions which create a texture
+    u64 texture_memory_usage;
+
 } Vulkan_Texture_System;
 
 typedef struct Buffer_System
@@ -712,10 +716,10 @@ typedef struct pipeline_cache_file_header
     u8 uuid[VK_UUID_SIZE]; // equal to VkPhysicalDeviceProperties::pipelineCacheUUID
 } pipeline_cache_file_header;
 
-typedef struct vulkan_pipeline_cache
+typedef struct Vulkan_Pipeline_Cache
 {
     VkPipelineCache handle;
-} vulkan_pipeline_cache;
+} Vulkan_Pipeline_Cache;
 
 
 typedef struct UI_Renderer
@@ -1036,7 +1040,7 @@ typedef struct Renderer
 
 
     //pipelines
-    vulkan_pipeline_cache* pipeline_cache;
+    Vulkan_Pipeline_Cache* pipeline_cache;
 
     Vulkan_Shader_Pipeline ui_pipeline;
     Vulkan_Shader_Pipeline ui_wireframe_pipeline;

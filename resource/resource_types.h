@@ -814,7 +814,7 @@ typedef struct Madness_Mesh
     MADNESS_UUID* material_uuid;
     Material_Handle* material_handles;
     //TODO:
-    // Permutation_Mask* permutation; // set to a default from an dcc, but manually changed by us
+    // Permutation_Mask* permutation; // set to a default from a dcc, but manually changed by us
 
 } Madness_Mesh;
 

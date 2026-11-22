@@ -640,6 +640,10 @@ void vulkan_texture_create_image_new(Renderer* renderer,
     VkMemoryRequirements memory_requirements;
     vkGetImageMemoryRequirements(renderer->logical_device, out_texture->texture_image, &memory_requirements);
 
+
+    renderer->texture_system->texture_memory_usage +=  memory_requirements.size;
+
+
     // s32 memory_type = context->find_memory_index(memory_requirements.memoryTypeBits, memory_flags);
     s32 memory_type = find_memory_type(renderer, memory_requirements.memoryTypeBits,
                                        VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);

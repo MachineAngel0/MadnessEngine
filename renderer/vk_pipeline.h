@@ -28,12 +28,13 @@ const char* pipeline_cache_file_path_linux = "../renderer/pipeline_cache_linux.b
 
 #define pipeline_cache_magic_number 79846
 
-void vulkan_pipeline_cache_read_from_file(Renderer* renderer, vulkan_pipeline_cache* pipeline_info,
+void vulkan_pipeline_cache_read_from_file(Renderer* renderer, Vulkan_Pipeline_Cache* pipeline_info,
                                           u8** pipeline_cache_data, size_t* pipeline_cache_size);
 
-vulkan_pipeline_cache* vulkan_pipeline_cache_initialize(Renderer* renderer);
+Vulkan_Pipeline_Cache* vulkan_pipeline_cache_init(Renderer* renderer);
+bool vulkan_pipeline_cache_deinit(Renderer* renderer);
 
-void vulkan_pipeline_cache_write_to_file(Renderer* renderer, vulkan_pipeline_cache* pipeline_cache);
+void vulkan_pipeline_cache_write_to_file(Renderer* renderer, Vulkan_Pipeline_Cache* pipeline_cache);
 
 
 #endif

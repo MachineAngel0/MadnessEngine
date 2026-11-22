@@ -71,6 +71,7 @@ endif ()
 
 
 find_package(Vulkan REQUIRED)
+find_package(OpenGL REQUIRED)
 find_package(PkgConfig REQUIRED)
 
 include_directories(${Vulkan_INCLUDE_DIRS})
@@ -117,6 +118,7 @@ include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/Tetris/)
 
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/tracy_lib/tracy-0.14.1)
+include_directories(Opengl_Test ${CMAKE_SOURCE_DIR}/lib/glad/include)
 
 
 add_executable(Madness_Reflection
@@ -210,9 +212,7 @@ set_target_properties(imgui_c PROPERTIES
 target_link_libraries(imgui_c PUBLIC Vulkan::Vulkan glfw)
 
 
-#libstdc
 
-target_sources(MadnessEngine_renderer PRIVATE)
 
 
 # set options before add_subdirectory
@@ -234,6 +234,7 @@ if (WIN32)
             Vulkan::Vulkan
             Tracy::TracyClient
             glfw
+            OpenGL::GL
             imgui_c
             Xinput
             winmm
@@ -250,6 +251,7 @@ if (UNIX)
             Vulkan::Vulkan
             Tracy::TracyClient
             glfw
+            OpenGL::GL
             imgui_c
             X11
             X11-xcb

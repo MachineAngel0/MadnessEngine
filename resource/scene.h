@@ -3,19 +3,38 @@
 
 #include "resource_types.h"
 
-typedef struct Mesh_Prefab_Asset
+
+
+//should I keep two representations loaded? one that turns into the engine/editable asset and one thats for runtime?
+typedef struct Scene_Mesh_Instance
 {
-    MADNESS_UUID* mesh_uuid;
-    Mesh_Handle* mesh_handle;
-} Mesh_Prefab_Asset;
+    MADNESS_UUID source_mesh_uuid;
+    MADNESS_UUID mesh_uuid;
+    Mesh_Handle mesh_handle;
+
+    //instance specific data
+    Transform_Handle* transform;
+    Material_Asset* material;
+    Material_Handle* handle;
+} Scene_Mesh_Instance;
 
 typedef struct Scene_Mesh
 {
     MADNESS_UUID* mesh_uuid;
-    //overrides
+    Mesh_Handle* mesh_handle;
+
+    //instance specific data
     Transform* transform;
     Material_Asset* material; // should the prefab override the material? or should the mesh instance do that?
+    Material_Handle* handle; // should the prefab override the material? or should the mesh instance do that?
 } Scene_Mesh;
+
+
+
+void scene_add_mesh()
+{
+}
+
 
 
 struct Scene_File
@@ -55,7 +74,6 @@ void scene_save(Scene* scene);
 void scene_load(Scene* scene, String* scene_to_open);
 
 
-void scene_load_mesh(Asset_System* asset_system, const char* engine_path);
 
 
 #endif //SCENE_H

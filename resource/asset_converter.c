@@ -5,7 +5,6 @@
 #include "stb_image.h"
 #include "stb_truetype.h"
 #include "asset_registry.h"
-#include "material_system.h"
 #include "math_lib.h"
 
 
@@ -165,9 +164,94 @@ void asset_converter_particle_effect(Asset_System* asset_system, Particle_Effect
     PROFILE_ZONE_END(asset_converter_particle_effect)
 }
 
+bool asset_converter_texture_reload(Asset_System* asset_system, const char* file_path)
+{
+
+     PROFILE_ZONE(asset_converter_texture_reload)
+
+
+
+    Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
+
+    //check for supported file formats
+    if (!c_string_path_is_source_texture_extension(file_path))
+    {
+        WARN("asset_converter_texture: INVALID TEXTURE EXTENSION: %s", file_path);
+        PROFILE_ZONE_END(asset_converter_texture)
+        return false;
+    }
+
+    //make sure asset exists
+    Asset_Record asset_record;
+    if (!asset_registry_exists_by_source_path(asset_system->asset_registry,
+                                             STRING_CREATE_FROM_BUFFER_ALLOCATOR(
+                                                 file_path, scratch.allocator),
+                                             ASSET_TEXTURE, &asset_record))
+    {
+
+        INFO("asset_converter_texture_reload: texture asset not found, will not convert: %s", file_path);
+        PROFILE_ZONE_END(asset_converter_texture_reload)
+        return true;
+    }
+
+    //convert the asset overwriting the old one
+    Madness_Texture_Runtime runtime_texture = {0};
+    runtime_texture.version = 1;
+    //load the image data from file
+    int tex_width, tex_height, texChannels;
+    u8* pixel_data = stbi_load(file_path, &tex_width, &tex_height, &texChannels, STBI_rgb_alpha);
+
+    if (!pixel_data)
+    {
+        INFO("STBI FAIL REASON %s: FILE_PATH: %s", stbi_failure_reason(), file_path);
+        PROFILE_ZONE_END(asset_converter_texture_reload)
+        return false;
+    }
+
+    //The pixels are laid out row by row with 4 bytes per pixel in the case of STBI_rgb_alpha for a total of texWidth * texHeight * 4 values.
+    runtime_texture.texture.width = tex_width; // 4 stride rgba
+    runtime_texture.texture.height = tex_height; // 4 stride rgba
+    runtime_texture.texture.channels = STBI_rgb_alpha; // 4 stride rgba
+    runtime_texture.texture.pixels_size = tex_width * tex_height * 4; // 4 stride rgba
+    runtime_texture.texture.format = Texture_Format_Default;
+    runtime_texture.texture.type = TEXTURE_TYPE_TEXTURE;
+    runtime_texture.pixel_data = pixel_data;
+
+    String_Builder* str_builder_output_path = asset_converter_create_file_path(scratch,
+                                                                               file_path, ENGINE_TEXTURE_PATH,
+                                                                               ENGINE_TEXTURE_EXTENSION);
+    const char* output_path = string_builder_to_c_string(str_builder_output_path);
+
+    //create path if it does not exist
+    asset_converter_create_directory_for_engine_asset(str_builder_output_path);
+
+    FILE* fptr = fopen(output_path, "wb");
+    if (!fptr)
+    {
+        PROFILE_ZONE_END(asset_converter_texture)
+        MASSERT(false);
+    }
+
+    asset_texture_serialize(&runtime_texture, fptr);
+
+    fclose(fptr);
+
+    stbi_image_free(pixel_data);
+
+
+
+    scratch_allocator_end(scratch);
+
+    PROFILE_ZONE_END(asset_converter_texture_reload)
+
+    return true;
+
+}
+
 bool asset_converter_texture(Asset_System* asset_system, const char* file_path, MADNESS_UUID* out_uuid)
 {
     PROFILE_ZONE(asset_converter_texture)
+
 
 
     Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);

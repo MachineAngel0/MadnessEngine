@@ -79,7 +79,7 @@ Vulkan_Queue_System* vulkan_queue_system_init(Renderer* renderer)
 
 bool vulkan_queue_system_deinit(Renderer* renderer, Vulkan_Queue_System* queue_system)
 {
-    vkDeviceWaitIdle(renderer->logical_device);
+    MASSERT_FALSE()
     return true;
 }
 

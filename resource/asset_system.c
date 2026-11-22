@@ -254,7 +254,7 @@ Texture_Handle asset_load_texture_uuid(Asset_System* asset_system, MADNESS_UUID 
         PROFILE_ZONE_END(asset_load_texture_uuid)
         MASSERT_FALSE();
         FATAL("ASSET NOT FOUND: %d %d", uuid.high, uuid.low);
-        return texture_handle;
+        return asset_system->texture_system->default_texture_handle;
     }
 
     //has asset already been loaded

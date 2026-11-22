@@ -6,6 +6,7 @@
 
 //TODO: pass in texture config amount
 Vulkan_Texture_System* vulkan_texture_system_init(Renderer* renderer);
+bool vulkan_texture_system_deinit(Renderer* renderer);
 
 void vulkan_texture_update_async_resources(Renderer* renderer, Render_Packet* packet,
                                            Vulkan_Command_Buffer* command_buffer);

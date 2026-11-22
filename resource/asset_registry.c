@@ -102,6 +102,7 @@ void asset_registry_scan_for_new_assets(Asset_System* asset_system, Asset_Regist
         asset_path = IMPORT_MESH_PATH;
         break;
     case ASSET_SKINNED_MESH:
+        asset_path = IMPORT_MESH_PATH;
         break;
     case ASSET_AUDIO:
         break;

@@ -2,6 +2,7 @@
 #define VULKAN_MESH_SYSTEM_H
 
 Vulkan_Mesh_System* vulkan_mesh_system_init(Renderer* renderer);
+bool vulkan_mesh_system_deinit(Renderer* renderer);
 
 
 void vulkan_mesh_system_update_async_resources(Renderer* renderer, Vulkan_Mesh_System* mesh_system);

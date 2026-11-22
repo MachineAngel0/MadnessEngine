@@ -1,7 +1,8 @@
 ﻿#ifndef TEXTURE_SYSTEM_H
 #define TEXTURE_SYSTEM_H
-#include "asset_converter.h"
-#include "asset_system.h"
+
+
+
 #include "resource_types.h"
 
 
@@ -35,41 +36,15 @@ MAPI bool texture_system_acquire_font(Asset_System* asset_system,
 bool texture_system_does_texture_exist(Texture_System* texture_system, Asset_Record* asset, Texture_Handle* out_handle);
 
 
-//only reloads textures if they are in use, otherwise we just write it out to a file
-bool texture_reload(Asset_System* asset_system, Texture_System* texture_system,
-                    const char* path)
-{
+MAPI MADNESS_UUID texture_system_get_default_uuid(Asset_System* asset_system);
 
-    return false;
-    //check to see if the asset actually exists in the registry, then check if its loaded
+MAPI bool texture_system_get_texture(Texture_System* texture_system, Texture_Handle handle,
+                                     Madness_Texture* out_texture);
 
+MAPI bool texture_system_get_font(Texture_System* texture_system, Texture_Handle handle, Madness_Font* out_font);
 
-    /*
-    //check the runtime assets
-    for (u32 i = 0; i < texture_system->max_textures; i++)
-    {
-        Asset_Runtime* runtime = &texture_system->texture_asset[i];
-
-        if (runtime->hash == asset->hash)
-        {
-            return true;
-        }
-    }*/
-
-    //reconvert the asset again
-    // asset_converter_texture(asset_system,
-                            // string_to_c_string_allocator(asset->source_file, asset_system->frame_allocator),
-                            // NULL);
-
-    //load it in again
-    // asset_load_texture_uuid();
-
-    //send it off to the gpu
-
-
-    return true;
-
-}
+MAPI bool texture_reload(Asset_System* asset_system, Texture_System* texture_system,
+                    const char* file_path);
 
 
 //TODO:
@@ -83,12 +58,6 @@ MAPI bool texture_system_release_font(Asset_System* asset_system, MADNESS_UUID u
 */
 
 
-MADNESS_UUID texture_system_get_default_uuid(Asset_System* asset_system);
-
-MAPI bool texture_system_get_texture(Texture_System* texture_system, Texture_Handle handle,
-                                     Madness_Texture* out_texture);
-
-MAPI bool texture_system_get_font(Texture_System* texture_system, Texture_Handle handle, Madness_Font* out_font);
 
 
 #endif //TEXTURE_SYSTEM_H

@@ -49,6 +49,12 @@ Vulkan_Mesh_System* vulkan_mesh_system_init(Renderer* renderer)
     return mesh_system;
 }
 
+bool vulkan_mesh_system_deinit(Renderer* renderer)
+{
+    MASSERT_FALSE()
+    return true;
+}
+
 
 bool mesh_system_upload_data_into_buffers(Renderer* renderer, Vulkan_Mesh_System* mesh_system,
                                           Array* submit_pending_array,

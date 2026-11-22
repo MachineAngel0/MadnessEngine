@@ -68,6 +68,12 @@ Buffer_System* buffer_system_init(Renderer* renderer, const u32 frames_in_flight
     return buffer_system;
 }
 
+bool buffer_system_deinit(Renderer* renderer)
+{
+    MASSERT_FALSE();
+    return true;
+}
+
 void buffer_system_frame_start(Renderer* renderer, Buffer_System* buffer_system, u32 current_frame)
 {
     PROFILE_ZONE(buffer_system_frame_start)
@@ -178,6 +184,14 @@ Buffer_Frame_Handle vulkan_buffer_create_frame(Renderer* renderer, Buffer_System
     buffer_system->frame_buffers_memory_usage += buffer_size * renderer->max_frames_in_flight;
 
     return out_handle;
+}
+
+bool vulkan_buffer_destroy(Renderer* renderer, Buffer_Handle handle)
+{
+}
+
+bool vulkan_buffer_destroy_frame(Renderer* renderer, Buffer_Frame_Handle handle)
+{
 }
 
 Vulkan_Buffer* vulkan_buffer_get(Renderer* renderer, Buffer_Handle buffer_handle)

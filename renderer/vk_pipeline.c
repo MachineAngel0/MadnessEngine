@@ -631,7 +631,8 @@ bool vulkan_pipeline_predepth_create(Renderer* renderer, const char* shader_name
     return true;
 }
 
-bool vulkan_pipeline_shadowmap_create(Renderer* renderer, const char* shader_name, Vulkan_Shader_Pipeline* out_pipeline, VkFormat depth_format, float
+bool vulkan_pipeline_shadowmap_create(Renderer* renderer, const char* shader_name, Vulkan_Shader_Pipeline* out_pipeline,
+                                      VkFormat depth_format, float
                                       depth_bias)
 {
     // Pipeline layout creation
@@ -719,7 +720,8 @@ bool vulkan_pipeline_shadowmap_create(Renderer* renderer, const char* shader_nam
     rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
     // rasterizer.polygonMode = VK_POLYGON_MODE_LINE;
     // rasterizer.cullMode = VK_CULL_MODE_BACK_BIT; // dont use
-    rasterizer.cullMode = VK_CULL_MODE_FRONT_BIT; // NOTE: we actually use front face culling to help with petter panning
+    rasterizer.cullMode = VK_CULL_MODE_FRONT_BIT;
+    // NOTE: we actually use front face culling to help with petter panning
     // rasterizer.frontFace = VK_FRONT_FACE_CLOCKWISE;
     // rasterizer.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
     rasterizer.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
@@ -761,7 +763,8 @@ bool vulkan_pipeline_shadowmap_create(Renderer* renderer, const char* shader_nam
     depth_stencil.depthTestEnable = VK_TRUE;
     depth_stencil.depthWriteEnable = VK_TRUE;
     // depth_stencil.depthCompareOp = VK_COMPARE_OP_LESS;
-    depth_stencil.depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL; // idk which one honestly, might be the this cause of predepth but again idk
+    depth_stencil.depthCompareOp = VK_COMPARE_OP_LESS_OR_EQUAL;
+    // idk which one honestly, might be the this cause of predepth but again idk
     depth_stencil.depthTestEnable = VK_TRUE;
     depth_stencil.depthWriteEnable = VK_TRUE;
     depth_stencil.depthBoundsTestEnable = VK_FALSE;
@@ -856,20 +859,6 @@ bool vulkan_pipeline_shadowmap_create(Renderer* renderer, const char* shader_nam
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void vulkan_pipeline_destroy(Renderer* renderer, Vulkan_Shader_Pipeline* pipeline)
 {
     if (!pipeline)
@@ -897,7 +886,7 @@ void vulkan_pipeline_destroy(Renderer* renderer, Vulkan_Shader_Pipeline* pipelin
 }
 
 
-void vulkan_pipeline_cache_read_from_file(Renderer* renderer, vulkan_pipeline_cache* pipeline_info,
+void vulkan_pipeline_cache_read_from_file(Renderer* renderer, Vulkan_Pipeline_Cache* pipeline_info,
                                           u8** pipeline_cache_data, size_t* pipeline_cache_size)
 {
     pipeline_cache_file_header pipeline_cache_prefix_header;
@@ -971,10 +960,9 @@ void vulkan_pipeline_cache_read_from_file(Renderer* renderer, vulkan_pipeline_ca
     fclose(fptr);
 }
 
-vulkan_pipeline_cache* vulkan_pipeline_cache_initialize(Renderer* renderer)
+Vulkan_Pipeline_Cache* vulkan_pipeline_cache_init(Renderer* renderer)
 {
-    vulkan_pipeline_cache* pipeline_info = allocator_alloc(&renderer->allocator, sizeof(vulkan_pipeline_cache));
-
+    Vulkan_Pipeline_Cache* pipeline_info = allocator_alloc(&renderer->allocator, sizeof(Vulkan_Pipeline_Cache));
 
 
     //ensure the file exists
@@ -1037,7 +1025,18 @@ vulkan_pipeline_cache* vulkan_pipeline_cache_initialize(Renderer* renderer)
     return pipeline_info;
 }
 
-void vulkan_pipeline_cache_write_to_file(Renderer* renderer, vulkan_pipeline_cache* pipeline_cache)
+bool vulkan_pipeline_cache_deinit(Renderer* renderer)
+{
+    vkDestroyPipelineCache(
+        renderer->logical_device,
+        renderer->pipeline_cache->handle,
+        renderer->vk_allocator_callback);
+
+    return true;
+}
+
+
+void vulkan_pipeline_cache_write_to_file(Renderer* renderer, Vulkan_Pipeline_Cache* pipeline_cache)
 {
     //get the pipeline cache data, and write it out to a file
 

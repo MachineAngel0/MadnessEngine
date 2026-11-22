@@ -2,6 +2,7 @@
 #define MATERIAL_SYSTEM_H
 
 
+#include "asset_converter.h"
 #include "asset_system.h"
 #include "resource_types.h"
 #include "shader_system.h"

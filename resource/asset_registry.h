@@ -1,6 +1,7 @@
 ﻿#ifndef ASSET_REGISTRY_H
 #define ASSET_REGISTRY_H
 
+#include "material_system.h"
 #include "resource_types.h"
 
 //AR = madness asset registry

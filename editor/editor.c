@@ -166,14 +166,11 @@ bool editor_update(Editor* editor)
 
 #if MPLATFORM_LINUX
             MASSERT_MSG_FALSE("IMPLEMENT IT PROPERLY STUPID")
+            // also put it in the platform layer so you can just have a function like so run_command/file/script("path")
             int result = system("cmd.exe /c \"\"../renderer/shaders/compile_shaders.sh\"\"");
             if (result == 0)
             {
                 editor->asset_system->shader_system->reload_shaders = true;
-            }
-            else
-            {
-                M_ERROR("WINDOWS SHADER RELOAD FAIL");
             }
 #endif
         }
@@ -185,7 +182,7 @@ bool editor_update(Editor* editor)
         if (ImGui_Button("Scan For New Textures"))
         {
             asset_registry_scan_for_new_assets(editor->asset_system, editor->asset_system->asset_registry,
-                                   editor->memory_system, ASSET_TEXTURE);
+                                               editor->memory_system, ASSET_TEXTURE);
         }
 
 
@@ -193,6 +190,11 @@ bool editor_update(Editor* editor)
         if (ImGui_Button("Reload Meshes"))
         {
             FATAL("RELOADING MESHES")
+        }
+        if (ImGui_Button("Scan For New Meshes"))
+        {
+            asset_registry_scan_for_new_assets(editor->asset_system, editor->asset_system->asset_registry,
+                                               editor->memory_system, ASSET_STATIC_MESH);
         }
     }
 
@@ -1242,6 +1244,10 @@ void editor_render_view(Editor* editor)
 
         ImGui_ComboChar("Render Mode", &renderer->mode, render_mode_enum_string,
                         ARRAY_SIZE(render_mode_enum_string));
+
+        ImGui_Text("Texture Memory Usage: \n %llu Bytes \n %llu KB \n %llu MB ",
+                   renderer->texture_system->texture_memory_usage, renderer->texture_system->texture_memory_usage / KB(1),
+                   renderer->texture_system->texture_memory_usage / MB(1));
     }
     ImGui_End();
 }

@@ -162,7 +162,7 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
     renderer->buffer_system = buffer_system_init(renderer,
                                                  renderer->max_frames_in_flight);
 
-    renderer->pipeline_cache = vulkan_pipeline_cache_initialize(renderer);
+    renderer->pipeline_cache = vulkan_pipeline_cache_init(renderer);
 
     vulkan_frame_data_init(renderer);
     vulkan_render_list_init(renderer, &renderer->mesh_render_list, &renderer->skinned_render_list);
@@ -1051,13 +1051,22 @@ void renderer_shutdown(Renderer* renderer)
 
     // Destroy in the opposite order of creation.
 
-    //
-    // uniform_buffers_destroy(&vk_context, &vk_context.global_uniform_buffers);
-    // vulkan_default_shader_destroy(&vk_context, &vk_context.default_shader_pipelines,
-    //                               &vk_context.default_shader_descriptor_set_layout);
+    //queues and command buffers (you only need to free the command pools)
+    vulkan_queue_system_deinit(renderer, renderer->queue_system);
+
+    //memory resources (mesh and textures)
+
+    vulkan_texture_system_deinit(renderer);
+    vulkan_mesh_system_deinit(renderer);
+
+    buffer_system_deinit(renderer);
 
 
-    // Command buffers
+    //Descriptors
+
+
+    //Pipeline
+    vulkan_pipeline_cache_deinit(renderer);
 
 
     // Swapchain

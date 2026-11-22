@@ -4,7 +4,7 @@
 #include "vulkan_struct_types.h"
 
 Buffer_System* buffer_system_init(Renderer* renderer, u32 frames_in_flight);
-Buffer_System* buffer_system_free(Renderer* renderer);
+bool buffer_system_deinit(Renderer* renderer);
 
 void buffer_system_frame_start(Renderer* renderer, Buffer_System* buffer_system, u32 current_frame);
 void buffer_system_frame_end(Buffer_System* buffer_system, u32 current_frame);
@@ -22,6 +22,11 @@ Buffer_Handle vulkan_buffer_create(Renderer* renderer, Buffer_System* buffer_sys
 Buffer_Frame_Handle vulkan_buffer_create_frame(Renderer* renderer, Buffer_System* buffer_system,
                                                Vulkan_Buffer_Type buffer_type,
                                                u64 buffer_size);
+
+
+bool vulkan_buffer_destroy(Renderer* renderer, Buffer_Handle handle);
+bool vulkan_buffer_destroy_frame(Renderer* renderer, Buffer_Frame_Handle handle);
+
 
 Vulkan_Buffer* vulkan_buffer_get(Renderer* renderer, Buffer_Handle buffer_handle);
 Vulkan_Buffer* vulkan_buffer_get_frame(Renderer* renderer, Buffer_Frame_Handle frame_buffer_handle);

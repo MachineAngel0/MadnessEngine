@@ -138,6 +138,8 @@ bool texture_system_get_font(Texture_System* texture_system, const Texture_Handl
 }
 
 
+
+
 bool texture_system_acquire(Asset_System* asset_system, Asset_Record* record,
                             Madness_Texture texture_data, u8* pixel_data, Texture_Handle* out_handle)
 {
@@ -186,6 +188,7 @@ bool texture_system_acquire(Asset_System* asset_system, Asset_Record* record,
 
     return out_handle;
 }
+
 
 bool texture_system_release(Asset_System* asset_system, Texture_Handle handle)
 {
@@ -276,6 +279,77 @@ bool texture_system_acquire_font(Asset_System* asset_system,
     //fill out the handle
     *out_handle = (Texture_Handle){free_index, runtime->generation};
 
+
+    return true;
+}
+
+
+
+bool texture_reload(Asset_System* asset_system, Texture_System* texture_system, const char* file_path)
+{
+    //check to see if the asset actually exists in the registry
+    //do a conversion of the asset
+    //then check if its loaded, if loaded reload within the renderer, otherwise return
+
+    String* string_path = STRING_CREATE_FROM_BUFFER_ALLOCATOR(file_path, asset_system->frame_allocator);
+
+    Asset_Record record = {0};
+    if (!asset_registry_exists_by_source_path(asset_system->asset_registry, string_path, ASSET_TEXTURE, &record))
+    {
+        WARN("TRYING TO RELOAD AN ASSET THAT DOES NOT EXIST")
+        return false;
+    }
+
+    if (asset_converter_texture_reload(asset_system, file_path))
+    {
+        WARN("TEXTURE RELOAD: CONVERTER FAILED");
+        return false;
+    }
+
+
+    //check if it needs a reload
+    Texture_Handle handle = {0};
+    if (!texture_system_does_texture_exist(texture_system, &record, &handle))
+    {
+        INFO("TRYING TO RELOAD AN ASSET THAT IS NOT LOADED")
+        return true;
+    }
+
+    //load from individal binary
+    FILE* fptr = fopen(string_to_c_string_allocator(record.engine_path, asset_system->frame_allocator), "rb");
+    if (!fptr)
+    {
+        //TODO: since were in the editor, we should at least try to find the asset in our asset folder
+        PROFILE_ZONE_END(asset_load_texture_uuid)
+        WARN("TEXTURE RELOAD: FAILED TO LOAD FILE")
+        return false;
+    }
+
+    Madness_Texture_Runtime engine_texture = {0};
+    if (asset_texture_deserialize(&engine_texture, fptr, asset_system->texture_allocator))
+    {
+        WARN("TEXTURE RELOAD: CANT DESERIALIZE")
+        return false;
+    }
+
+    Madness_Texture* texture_data = &engine_texture.texture;
+
+    Madness_Texture* texture = &texture_system->textures[handle.handle];
+    texture->width = texture_data->width;
+    texture->height = texture_data->height;
+    texture->channels = texture_data->channels;
+    texture->format = texture_data->format;
+    texture->pixels_size = texture_data->pixels_size;
+    texture->type = texture_data->type;
+
+
+    //queue for upload on the gpu
+    Texture_GPU_Upload upload_texture = {0};
+    upload_texture.madness_texture = texture;
+    upload_texture.pixel_data = engine_texture.pixel_data;
+    upload_texture.texture_memory_allocator = asset_system->texture_allocator;
+    upload_texture.texture_index = handle.handle;
+    ring_enqueue(texture_system->texture_reload_queue, &upload_texture);
 
     return true;
 }

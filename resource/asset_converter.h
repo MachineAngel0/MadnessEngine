@@ -13,7 +13,7 @@ MAPI bool asset_converter_file_path(Asset_System* asset_system, const char* file
 
 
 MAPI bool asset_converter_texture(Asset_System* asset_system, const char* file_path, MADNESS_UUID* out_uuid);
-MAPI bool asset_converter_reload_texture(Asset_System* asset_system, const char* file_path);
+MAPI bool asset_converter_texture_reload(Asset_System* asset_system, const char* file_path);
 
 MAPI bool asset_converter_font(Asset_System* asset_system, const char* file_path);
 
@@ -35,8 +35,6 @@ MAPI bool asset_converter_shader_asset(Asset_System* asset_system, Shader_Asset*
 
 MAPI bool asset_converter_material(Asset_System* asset_system,
                                    Material_Asset* material_asset);
-
-
 
 
 

@@ -21,7 +21,7 @@ VkShaderModule create_shader_module(Renderer* renderer, const u8* shader_bytes, 
 
 
 
-bool ui_shader_create(Renderer* renderer, Vulkan_Shader_Pipeline* ui_pipeline, Vulkan_Shader_Pipeline* ui_wireframe_pipeline, vulkan_pipeline_cache* pipeline_cache)
+bool ui_shader_create(Renderer* renderer, Vulkan_Shader_Pipeline* ui_pipeline, Vulkan_Shader_Pipeline* ui_wireframe_pipeline, Vulkan_Pipeline_Cache* pipeline_cache)
 {
     // Pipeline layout creation
     VkDescriptorSetLayout set_layouts[3] = {
@@ -297,7 +297,7 @@ bool ui_shader_create(Renderer* renderer, Vulkan_Shader_Pipeline* ui_pipeline, V
 
 
 bool text_shader_create(Renderer* renderer, Vulkan_Shader_Pipeline* text_pipeline,
-                        vulkan_pipeline_cache* pipeline_cache)
+                        Vulkan_Pipeline_Cache* pipeline_cache)
 {
     // Pipeline layout creation
     VkDescriptorSetLayout set_layouts[3] = {
@@ -567,7 +567,7 @@ bool text_shader_create(Renderer* renderer, Vulkan_Shader_Pipeline* text_pipelin
 }
 
 bool sprite_shader_create(Renderer* renderer, Vulkan_Shader_Pipeline* sprite_pipeline,
-                          vulkan_pipeline_cache* pipeline_cache)
+                          Vulkan_Pipeline_Cache* pipeline_cache)
 {
     // Pipeline layout creation
     VkDescriptorSetLayout set_layouts[3] = {
