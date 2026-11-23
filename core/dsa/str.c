@@ -74,7 +74,7 @@ void string_println(const String* str)
 }
 
 
-bool string_compare(const String* str1, const String* str2)
+ bool string_compare(const String* str1, const String* str2)
 {
     MASSERT(str1 != NULL);
     MASSERT(str2 != NULL);
@@ -417,14 +417,14 @@ bool string_deserialize_heap(String* string, FILE* fptr, Heap_Allocator* allocat
     return true;
 }
 
-u32 string_hash_u32(const String string)
+u32 string_hash_u32(const String* string)
 {
-    return generate_hash_key_32bit((u8*)string.chars, string.length);
+    return generate_hash_key_32bit((u8*)string->chars, string->length);
 }
 
-u64 string_hash_u64(const String string)
+u64 string_hash_u64(const String* string)
 {
-    return generate_hash_key_64bit((u8*)string.chars, string.length);
+    return generate_hash_key_64bit((u8*)string->chars, string->length);
 }
 
 

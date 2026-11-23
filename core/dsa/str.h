@@ -124,8 +124,8 @@ bool string_deserialize_heap(String* string, FILE* fptr, Heap_Allocator* allocat
 
 
 //hash
-u32 string_hash_u32(String string);
-u64 string_hash_u64(String string);
+u32 string_hash_u32(const String* string);
+u64 string_hash_u64(const String* string);
 
 //test
 void string_test(void);

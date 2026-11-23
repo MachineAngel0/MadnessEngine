@@ -189,7 +189,7 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
     renderer->ui_renderer = ui_render_init(renderer);
     renderer->cui_renderer = chaos_ui_render_init(renderer);
 
-    madness_imgui_init(platform_state, renderer);
+    madness_imgui_init(platform_state, renderer, true);
 
 
     //debug draw utility

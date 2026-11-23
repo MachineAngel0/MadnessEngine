@@ -874,7 +874,7 @@ void madness_ui_window_begin(String window_name, UI_Window_Flag window_flags)
     //scroll box needs a distinct color to stand out
     window_container->color = window_color;
     window_container->string_id = window_name;
-    window_container->hash_id = string_hash_u64(window_name);
+    window_container->hash_id = string_hash_u64(&window_name);
 
     window_state->window_node = window_container;
 
@@ -981,7 +981,7 @@ void madness_ui_window_end(void)
         slider_bar->size = (vec2s){8.f, state->window_size.y * 0.1};
         slider_bar->color = madness_ui->editor_style.layout_accent_color;
         slider_bar->string_id = *string_concat(state->window_name, &STRING("SLIDER"), madness_ui->frame_allocator);
-        slider_bar->hash_id = string_hash_u64(slider_bar->string_id);
+        slider_bar->hash_id = string_hash_u64(&slider_bar->string_id);
         slider_bar->color = COLOR_BLUE;
         slider_bar->z_order = 10;
 
@@ -1096,7 +1096,7 @@ void madness_ui_window_end(void)
         UI_Node* resize_node = madness_ui_get_new_node();
         resize_node->size = (vec2s){12, 12};
         resize_node->string_id = *string_concat(state->window_name, &STRING("resize"), madness_ui->frame_allocator);
-        resize_node->hash_id = string_hash_u64(resize_node->string_id);
+        resize_node->hash_id = string_hash_u64(&resize_node->string_id);
         resize_node->z_order = 100;
         vec2s pos_before_adjustment = glms_vec2_add(state->window_pos, state->window_size);
 
@@ -1286,7 +1286,7 @@ bool madness_ui_drop_down(String label, bool* state)
     drop_down_header_node->pos = madness_ui->cursor_pos;
     drop_down_header_node->size = drop_down_size;
     drop_down_header_node->string_id = label;
-    drop_down_header_node->hash_id = string_hash_u64(label);
+    drop_down_header_node->hash_id = string_hash_u64(&label);
     drop_down_header_node->color = madness_ui->editor_style.color;
 
     String* modified_label;
@@ -1386,7 +1386,7 @@ UI_Node* madness_ui_string_internal(String text, vec2s parent_pos,
     debug_text_node->color = COLOR_BLACK; // TODO: transparency
     debug_text_node->text = text;
     debug_text_node->string_id = text;
-    debug_text_node->hash_id = string_hash_u64(text);
+    debug_text_node->hash_id = string_hash_u64(&text);
 
     if (!ignore_window_state)
     {
@@ -1488,7 +1488,7 @@ bool madness_ui_button(const String label)
 
     UI_Node* button_node = madness_ui_get_new_node();
     button_node->string_id = label;
-    button_node->hash_id = string_hash_u64(label);
+    button_node->hash_id = string_hash_u64(&label);
     button_node->pos = madness_ui->cursor_pos;
     button_node->size = button_size;
     button_node->flags = UI_FLAG_CLICKABLE;
@@ -1603,7 +1603,7 @@ void madness_ui_image_handle(Texture_Handle handle)
 
     UI_Node* image_box_node = madness_ui_get_new_node();
     image_box_node->string_id = STRING("image");
-    image_box_node->hash_id = string_hash_u64(image_box_node->string_id);
+    image_box_node->hash_id = string_hash_u64(&image_box_node->string_id);
     image_box_node->pos = madness_ui->cursor_pos;
     image_box_node->size = image_box_size;
     image_box_node->flags |= UI_FLAG_IMAGE;
@@ -1738,7 +1738,7 @@ void madness_ui_slider_arrow(String id, float* slider_val, float min, float max)
 
     madness_ui_same_line();
     UI_Node* left_arrow = madness_ui_get_new_node();
-    left_arrow->hash_id = string_hash_u64(id);
+    left_arrow->hash_id = string_hash_u64(&id);
     left_arrow->pos = madness_ui->cursor_pos;
     left_arrow->size = (vec2s){
         madness_ui_get_default_element_height(), madness_ui_get_default_element_height()
@@ -1747,7 +1747,7 @@ void madness_ui_slider_arrow(String id, float* slider_val, float min, float max)
     madness_ui_advance_cursor(left_arrow->size);
     madness_ui_same_line();
     UI_Node* right_arrow = madness_ui_get_new_node();
-    right_arrow->hash_id = string_hash_u64(id) / 2;
+    right_arrow->hash_id = string_hash_u64(&id) / 2;
     right_arrow->pos = madness_ui->cursor_pos;
     right_arrow->size = (vec2s){
         madness_ui_get_default_element_height(), madness_ui_get_default_element_height()
@@ -1936,7 +1936,7 @@ bool madness_ui_scalar(String text, UI_Scalar_Type type, void* data, f64 value_c
 
     UI_Node* node = madness_ui_get_new_node();
     node->string_id = text;
-    node->hash_id = string_hash_u64(text);
+    node->hash_id = string_hash_u64(&text);
     node->pos = madness_ui->cursor_pos;
     node->size = scalar_node_size;
     node->color = madness_ui->editor_style.color;
@@ -2202,7 +2202,7 @@ bool madness_ui_float_internal(Madness_UI* madness_ui, String text, float* f, fl
 
     UI_Node* node = madness_ui_get_new_node();
     node->string_id = text;
-    node->hash_id = string_hash_u64(text);
+    node->hash_id = string_hash_u64(&text);
     node->pos = madness_ui->cursor_pos;
     node->size = text_box_size;
     node->color = madness_ui->editor_style.color;
@@ -2414,7 +2414,7 @@ bool madness_ui_combo_box(String id, u32* selected_value, String* string_array,
 
     UI_Node* combo_box_node = madness_ui_get_new_node();
     combo_box_node->string_id = id;
-    combo_box_node->hash_id = string_hash_u64(id);
+    combo_box_node->hash_id = string_hash_u64(&id);
     combo_box_node->pos = madness_ui->cursor_pos;
     combo_box_node->size = combo_box_size;
     combo_box_node->color = madness_ui->editor_style.color;
@@ -2538,7 +2538,7 @@ bool madness_ui_combo_box2(String id, u32* selected_value, String** string_array
 
     UI_Node* combo_box_node = madness_ui_get_new_node();
     combo_box_node->string_id = id;
-    combo_box_node->hash_id = string_hash_u64(id);
+    combo_box_node->hash_id = string_hash_u64(&id);
     combo_box_node->pos = madness_ui->cursor_pos;
     combo_box_node->size = (vec2s){
         text_size.x + madness_ui->text_padding_x, madness_ui_get_default_element_height()
@@ -2659,7 +2659,7 @@ bool madness_ui_combo_box_char(String id, u32* selected_value, char** char_array
 
     UI_Node* combo_box_node = madness_ui_get_new_node();
     combo_box_node->string_id = id;
-    combo_box_node->hash_id = string_hash_u64(id);
+    combo_box_node->hash_id = string_hash_u64(&id);
     combo_box_node->pos = madness_ui->cursor_pos;
     combo_box_node->size = (vec2s){
         text_size.x + madness_ui->text_padding_x, madness_ui_get_default_element_height()
@@ -2768,7 +2768,7 @@ bool madness_ui_menu_bar_item(String label)
 
     UI_Node* button_node = madness_ui_get_new_node();
     button_node->string_id = label;
-    button_node->hash_id = string_hash_u64(label);
+    button_node->hash_id = string_hash_u64(&label);
     button_node->pos.x = (madness_ui->editor_font_size * 2) +  madness_ui->menu_item_size_accumulation;
     button_node->pos.y = 0;
     button_node->size = button_size;
@@ -2926,7 +2926,7 @@ bool madness_ui_progress_bar(String label, float current, float max)
 
     UI_Node* background_bar = madness_ui_get_new_node();
     background_bar->string_id = label;
-    background_bar->hash_id = string_hash_u64(label);
+    background_bar->hash_id = string_hash_u64(&label);
     background_bar->pos = madness_ui->cursor_pos;
     background_bar->size = bar_size;
     background_bar->flags = 0;
@@ -2936,7 +2936,7 @@ bool madness_ui_progress_bar(String label, float current, float max)
 
     UI_Node* fill_bar = madness_ui_get_new_node();
     fill_bar->string_id = label;
-    fill_bar->hash_id = string_hash_u64(label);
+    fill_bar->hash_id = string_hash_u64(&label);
     fill_bar->pos = madness_ui->cursor_pos;
     fill_bar->size = (vec2s){fill_bar_x, bar_size.y};
     fill_bar->flags = 0;

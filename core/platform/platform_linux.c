@@ -315,8 +315,6 @@ bool platform_startup(
     Platform_State* plat_state,
     Platform_Window_Config platform_config)
 {
-
-
     // Create the internal state.
     plat_state->internal_state = malloc(sizeof(Linux_Internal_State));
     memset(plat_state->internal_state, 0, (sizeof(Linux_Internal_State)));
@@ -429,7 +427,6 @@ bool platform_startup(
     glfwSetCursorPosCallback(state->main_window, glfw_cursor_position_callback);
 
     glfwSetJoystickCallback(glfw_joystick_callback);
-
 
 
     return true;
@@ -548,7 +545,6 @@ bool platform_create_window(Platform_State* platform_state, Platform_Window_Conf
 
     // no GL context, Vulkan owns the surface
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-
 
 
     state->window[state->count] = glfwCreateWindow(window_config.start_width, window_config.start_height,
@@ -741,17 +737,18 @@ f64 platform_get_absolute_time(void)
 
 void platform_sleep(u64 ms)
 {
+
 #if _POSIX_C_SOURCE >= 199309L
-    struct timespec ts;
-    ts.tv_sec = ms / 1000;
-    ts.tv_nsec = (ms % 1000) * 1000 * 1000;
-    nanosleep(&ts, 0);
+struct timespec ts;
+ts.tv_sec = ms / 1000;
+ts.tv_nsec = (ms % 1000) * 1000 * 1000;
+nanosleep(&ts, 0);
 #else
-    if (ms >= 1000)
+if (ms>= 1000)
     {
         sleep(ms / 1000);
     }
-    usleep((ms % 1000) * 1000);
+usleep((ms% 1000) *1000);
 #endif
 }
 
@@ -955,7 +952,6 @@ bool platform_does_directory_exist(const char* path)
 }
 
 
-
 void platform_generate_uuid(u64* high, u64* low)
 {
     u8 bytes[16];
@@ -972,6 +968,47 @@ void platform_generate_uuid(u64* high, u64* low)
 
     memcpy(high, bytes, sizeof(u64));
     memcpy(low, bytes + 8, sizeof(u64));
+}
+
+
+u64 platform_query_page_size(void)
+{
+    long page_size = sysconf(_SC_PAGESIZE);
+
+    if (page_size <= 0)
+        return 0;
+
+    return (u64)page_size;
+}
+
+void* platform_virtual_allocate_reserve(u64 reserve_size)
+{
+    void* memory = mmap(
+        nullptr,
+        (size_t)reserve_size,
+        // linux automatically creates the page when you access it, using PROT_NONE means you need to use
+        // mprotect(address, size, PROT_READ | PROT_WRITE); to commit it for usage
+        PROT_READ | PROT_WRITE,
+        MAP_PRIVATE | MAP_ANONYMOUS,
+        -1,
+        0
+    );
+
+    if (memory == MAP_FAILED)
+    {
+        return NULL;
+    }
+
+    return memory;
+}
+void* platform_virtual_allocate_commit(void* committed_page_boundary, u64 commit_size)
+{
+    //no need to do anything with how linux works
+    return committed_page_boundary;
+}
+void platform_virtual_allocate_release(void* base_memory, u64 reserve_size)
+{
+    munmap(base_memory, (size_t)reserve_size);
 }
 
 

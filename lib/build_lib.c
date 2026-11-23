@@ -1,8 +1,10 @@
-#include "miniaudio_impl.c"
+#define MA_IMPLEMENTATION
+#include "miniaudio.h"
 
 #include "stb_impl.c"
 
-#include "msdf_impl.c"
+#define MSDF_IMPLEMENTATION
+#include <msdf.h>
 
 #define CGLTF_IMPLEMENTATION
 #include <cgltf.h>
@@ -38,3 +40,4 @@
 // #include "dcimgui_impl_win32.h"
 // #define VK_USE_PLATFORM_WIN32_KHR
 // #include "dcimgui_impl_vulkan.h"
+

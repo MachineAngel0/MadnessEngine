@@ -722,6 +722,7 @@ Dynamic_Array* _dynamic_array_create_heap(u32 data_stride, u64 capacity, Heap_Al
 
     array->data = allocator_heap_alloc(allocator, data_stride * capacity);
     array->heap_allocator = allocator;
+    array->allocator = NULL;
     array->capacity = capacity;
     array->stride = data_stride;
     array->num_items = 0;
@@ -788,7 +789,8 @@ void dynamic_array_resize(Dynamic_Array* array, u64 new_capacity)
             if (array->allocator->capacity > array->allocator_before_offset + new_capacity)
             {
                 array->capacity = new_capacity;
-            }else
+            }
+            else
             {
                 MASSERT_FALSE();
                 WARN("DYNAMIC ARRAY: cant resize with allocator, no space left")
@@ -796,13 +798,10 @@ void dynamic_array_resize(Dynamic_Array* array, u64 new_capacity)
         }
         else
         {
-                MASSERT_FALSE();
+            MASSERT_FALSE();
             WARN("DYNAMIC ARRAY: cant resize with allocator, allocator used elsewhere")
         }
-
-
     }
-
 }
 
 void dynamic_array_push(Dynamic_Array* array, void* data)

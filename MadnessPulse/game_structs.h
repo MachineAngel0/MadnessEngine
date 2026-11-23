@@ -1275,8 +1275,8 @@ typedef struct Turn_Trigger_Component_Info
     Turn_Base_Component turn_component_base_info;
     Ability* Ability;
     Ability_Component* TurnComponent;
-    DYNAMIC_ARRAY_TYPE(Ability_Component_array)* StatusComponents;
-    DYNAMIC_ARRAY_TYPE(Ability_Component_array)* ComponentsWithTurnTag;
+    DYNAMIC_ARRAY_TYPE(Ability_Component)* StatusComponents;
+    DYNAMIC_ARRAY_TYPE(Ability_Component)* ComponentsWithTurnTag;
     Unit* Caster;
     Unit* TurnTarget;
 } Turn_Trigger_Component_Info;
@@ -1287,7 +1287,7 @@ typedef struct Reversal_Component_Info
     //who is affected, reversal component, components with reversal tag
     Ability* Ability;
     Reversal_Base_Component* ReversalComponent;
-    DYNAMIC_ARRAY_TYPE(Ability_Component_array)* ComponentsWithReversalTag;
+    DYNAMIC_ARRAY_TYPE(Ability_Component)* ComponentsWithReversalTag;
     Unit* Caster;
     Unit* ReversalTarget; // who we put the reversal on
     bool IsPermanent;

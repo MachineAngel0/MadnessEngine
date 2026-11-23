@@ -19,7 +19,7 @@ ring_queue* ring_queue_create_allocator(u32 data_size, u32 capacity, Allocator* 
     return queue;*/
 
     ring_queue* queue = (ring_queue*)allocator_alloc(allocator, sizeof(ring_queue));
-    queue->data = (ring_queue*)allocator_alloc(allocator, data_size * capacity);
+    queue->data = allocator_alloc(allocator, data_size * capacity);
     queue->data_size = data_size;
     queue->capacity = capacity;
 

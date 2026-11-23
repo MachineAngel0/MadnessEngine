@@ -49,7 +49,7 @@ endif ()
 #GCC/MINGW OR CLANG
 if (CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID STREQUAL "Clang")
 
-#    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Wpeadantic -Wvla -Wfloat-equal -Werror=vla -Wswitch")
+    #    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -Wextra -Wpeadantic -Wvla -Wfloat-equal -Werror=vla -Wswitch")
     #set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Waggregate-return -Wconversion") # additional compiler flags
 
     #LINUX
@@ -65,9 +65,11 @@ if (CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID STREQUAL "Clang")
         find_package(X11 REQUIRED)
 
     endif ()
-find_package(X11 REQUIRED)
+    find_package(X11 REQUIRED)
 
 endif ()
+
+add_definitions(-DIMNODES_NAMESPACE=imnodes)
 
 
 find_package(Vulkan REQUIRED)
@@ -101,6 +103,8 @@ include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_binding
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main/generated/backends)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui/backends)
+include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes)
+include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes/imnodes)
 
 
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse)
@@ -168,7 +172,7 @@ add_executable(CORE_UNIT_TEST
 
 
 if (WIN32)
-    add_library(imgui_c STATIC
+    add_library(cimgui STATIC
             # Dear ImGui core
             lib/imgui_lib/imgui/imgui.cpp
             lib/imgui_lib/imgui/imgui_draw.cpp
@@ -185,10 +189,18 @@ if (WIN32)
             lib/imgui_lib/dear_bindings-main/generated/dcimgui.cpp
             lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_glfw.cpp
             lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_win32.cpp
-            lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_vulkan.cpp)
+            lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_vulkan.cpp
+
+
+
+
+
+    )
+
+
 endif ()
 if (UNIX)
-    add_library(imgui_c STATIC
+    add_library(cimgui STATIC
             # Dear ImGui core
             lib/imgui_lib/imgui/imgui.cpp
             lib/imgui_lib/imgui/imgui_draw.cpp
@@ -203,13 +215,19 @@ if (UNIX)
             # Generated C bindings
             lib/imgui_lib/dear_bindings-main/generated/dcimgui.cpp
             lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_glfw.cpp
-            lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_vulkan.cpp)
+            lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_vulkan.cpp
+
+
+    )
+
+
 endif ()
 
-set_target_properties(imgui_c PROPERTIES
+
+set_target_properties(cimgui  PROPERTIES
         UNITY_BUILD OFF
 )
-target_link_libraries(imgui_c PUBLIC Vulkan::Vulkan glfw)
+target_link_libraries(cimgui PUBLIC Vulkan::Vulkan glfw)
 
 
 
@@ -235,7 +253,7 @@ if (WIN32)
             Tracy::TracyClient
             glfw
             OpenGL::GL
-            imgui_c
+            cimgui
             Xinput
             winmm
             ole32
@@ -252,7 +270,7 @@ if (UNIX)
             Tracy::TracyClient
             glfw
             OpenGL::GL
-            imgui_c
+            cimgui
             X11
             X11-xcb
             xcb

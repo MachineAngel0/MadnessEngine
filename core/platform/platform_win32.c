@@ -282,12 +282,19 @@ u64 platform_query_page_size(void)
 
 void* platform_virtual_allocate_reserve(u64 reserve_size)
 {
-    return VirtualAlloc(0, reserve_size, MEM_RESERVE, PAGE_READWRITE);
+    return VirtualAlloc(NULL, reserve_size, MEM_RESERVE, PAGE_NOACCESS);
 }
 
-void platform_virtual_allocate_commit(void* memory, u64 commit_size)
+void* platform_virtual_allocate_commit(void* committed_page_boundary, u64 commit_size)
 {
-    VirtualAlloc(memory, commit_size, MEM_COMMIT, PAGE_READWRITE);
+    //it is possible for committed_page_boundary, if it's a first time commit
+    return VirtualAlloc(committed_page_boundary, commit_size, MEM_COMMIT, PAGE_READWRITE);
+}
+
+void platform_virtual_allocate_release(void* base_memory, u64 reserve_size)
+{
+    MASSERT(base_memory);
+    VirtualFree(base_memory, 0, MEM_RELEASE);
 }
 
 void* platform_allocate(u64 size, bool aligned)

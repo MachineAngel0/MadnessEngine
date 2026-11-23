@@ -15,6 +15,8 @@
 
 #include "dcimgui_impl_vulkan.h"
 
+
+
 #include "vulkan_struct_types.h"
 #include "logger.h"
 #include "math_lib.h"
@@ -28,10 +30,13 @@ static void check_vk_result(VkResult err)
         abort();
 }
 
+static bool using_imnodes;
 
 //call after renderer init
-void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
+void madness_imgui_init(Platform_State* platform_state, Renderer* renderer, bool use_imnodes)
 {
+    using_imnodes = use_imnodes;
+
     // Setup Dear ImGui context
     CIMGUI_CHECKVERSION();
     ImGuiContext* imgui_context = ImGui_CreateContext(NULL);
@@ -71,6 +76,11 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
     if (!platform_init_imgui(platform_state))
     {
         MASSERT_FALSE()
+    }
+
+    if (using_imnodes)
+    {
+        // imnodes_CreateContext();
     }
 
     // cImGui_ImplGlfw_InitForVulkan(GLFWwindow* window, bool install_callbacks);
@@ -151,6 +161,12 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
 //call before shutting anything else in the renderer down
 void madness_imgui_shutdown(void)
 {
+    if (using_imnodes)
+    {
+        // imnodes_DestroyContext();
+    }
+
+
     cImGui_ImplVulkan_Shutdown();
 #if MPLATFORM_WINDOWS
     cImGui_ImplWin32_Shutdown();

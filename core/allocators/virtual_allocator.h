@@ -3,95 +3,153 @@
 
 #include "asserts.h"
 #include "defines.h"
-#include "dsa_utility.h"
 #include "platform.h"
 
+
+//TODO: think if you want to allow reallocation of the memory or just hard crash
 
 typedef struct Virtual_Allocator
 {
     u8* memory;
-    u64 current_offset; // where in our memory we are
-    u64 current_commit_capacity;
 
-    u64 reserved_virtual_address_space;
-    size_t page_size;
+    u64 page_size;
+    u64 committed_memory;
+    u64 reserved_memory;
+    u64 current_offset;
 } Virtual_Allocator;
 
-typedef Virtual_Allocator VFrame_Allocator;
 
-
-//virtual allocator
-MAPI void virtual_allocator_init(Virtual_Allocator* a,
-                                 void* backing_buffer,
-                                 u64 intial_commit_size,
-                                 u64 page_size,
-                                 u64 reserved_virtual_address_space)
+// Round size up to a page boundary.
+static u64 align_up(u64 value, u64 alignment)
 {
-    MASSERT(a);
-    MASSERT(backing_buffer);
-
-    //we pass in an already allocated chunk of memory in the event,
-    //we want to pass in an already allocated allocator memory, say a global allocator, and then one for audio for something similar
-    a->memory = (u8*)backing_buffer;
-    a->current_offset = 0;
-    a->current_commit_capacity = intial_commit_size;
-    a->page_size = page_size;
-    a->reserved_virtual_address_space = reserved_virtual_address_space;
+    return (value + alignment - 1) & ~(alignment - 1);
 }
 
-MAPI void* allocator_init_virtual_alloc_aligned(Virtual_Allocator* a, const u64 mem_request, const u64 align)
+
+// Initialize virtual memory.
+bool virtual_allocator_init(Virtual_Allocator* va, u64 reserve_size)
 {
-    //align the memory
-    uintptr_t curr_ptr = (uintptr_t)a->memory + (uintptr_t)a->current_offset; // get current memory address
-    uintptr_t offset = align_forward(curr_ptr, align); // offset needed to align memory
-    offset -= (uintptr_t)a->memory; // if zero then memory was already aligned
+
+    va->page_size = platform_query_page_size();
 
 
-    //NOTE: going past our reserved memory is a hard crash
-    if (offset + mem_request > a->reserved_virtual_address_space)
+    u64 corrected_reserve_size = align_up(
+        reserve_size,
+        va->page_size
+    );
+
+    va->memory = platform_virtual_allocate_reserve(corrected_reserve_size);
+
+    MASSERT(va->memory);
+
+    va->reserved_memory = corrected_reserve_size;
+    va->committed_memory = 0;
+    va->current_offset = 0;
+
+
+    return true;
+}
+
+bool virtual_allocator_commit(Virtual_Allocator* va, u64 requested_memory_size)
+{
+    //find out how much memory we need to commit
+    u64 memory_needed = requested_memory_size - va->committed_memory;
+
+    u64 commit_size = align_up(memory_needed, va->page_size);
+
+    //find out how many pages that it we need to commit
+    // float pages_needed = (float)memory_needed / (float)page_size;
+    // pages_needed = ceilf(pages_needed);
+    // u64 commit_size = page_size * pages_needed;
+
+    //check that we are not out of reserved memory
+    if (va->committed_memory + commit_size > va->reserved_memory)
     {
-        MASSERT_MSG_FALSE("VIRTUAL ALLOCATOR OUT OF MEMORY")
-        return NULL;
+        MASSERT_MSG_FALSE("Virtual Allocator out of reserved memory")
     }
 
-    //see if we have space left
-    if (offset + mem_request > a->current_commit_capacity)
-    {
+    void* result = platform_virtual_allocate_commit(NULL, commit_size);
+    // void* result = (u8*)VirtualAlloc(
+    //     memory + committed_memory, //find the end of the page we have already committed
+    //     commit_size, //
+    //     MEM_COMMIT,
+    //     PAGE_READWRITE
+    // );
 
-        MASSERT_MSG_FALSE("ALLOCATOR OUT OF MEMORY")
-        return NULL;
+    MASSERT(result);
+
+
+    va->committed_memory += commit_size;
+
+    return true;
+}
+
+void* virtual_allocator_alloc(Virtual_Allocator* va, u64 memory_size, u64 alignment)
+{
+    if (alignment == 0)
+    {
+        alignment = 1;
     }
 
-    //get the requested memory
-    void* ptr = &a->memory[offset]; // getting the start of the memory we are going to be returning
-    a->current_offset = offset + mem_request;
-    // Zero new memory by default
-    memset(ptr, 0, mem_request); // already offset so no need to include it
+    // requires power-of-two alignment.
+    if ((alignment & (alignment - 1)) != 0)
+    {
+        MASSERT(false)
+    }
 
-    return ptr; // return the memory
+    // get alignment offset
+    u64 aligned_offset = align_up(va->current_offset, alignment);
+
+    //check if we are over our reserved memory
+    if (aligned_offset > va->reserved_memory || aligned_offset + memory_size > va->reserved_memory)
+    {
+        MASSERT_MSG_FALSE("Virtual Allocator out of reserved memory")
+    }
+
+    //check if we have aligned past our committed memory
+    //or if we need more memory to serve the allocation request
+    u64 requested_memory_size = aligned_offset + memory_size;
+    if (aligned_offset > va->committed_memory || requested_memory_size > va->committed_memory)
+    {
+        //commit more memory
+        //also crash if we go over the limit
+        virtual_allocator_commit(va, requested_memory_size);
+    }
+
+    void* out_mem = va->memory + aligned_offset;
+
+    va->current_offset = requested_memory_size;
+
+
+    return out_mem;
 }
 
-MAPI void* allocator_init_virtual_alloc(Virtual_Allocator* a, const u64 mem_request)
+void virtual_allocator_clear(Virtual_Allocator* va)
 {
-    allocator_init_virtual_alloc_aligned(a, mem_request, DEFAULT_ALIGNMENT);
+    va->current_offset = 0;
 }
 
-void virtual_allocator_init_test()
+void virtual_allocator_clear_and_zero_memory(Virtual_Allocator* va)
 {
-    Virtual_Allocator a = {0};
-
-
-    u64 paging_size = platform_query_page_size();
-    void* backing_buffer = platform_virtual_allocate_reserve(MB(256));
-    u64 initial_commit_memory = MB(256) / 4;
-    platform_virtual_allocate_commit(backing_buffer, initial_commit_memory);
-
-
-    virtual_allocator_init(&a,
-                           backing_buffer,
-                           initial_commit_memory,
-                           paging_size,
-                           MB(256));
+    va->current_offset = 0;
+    memset(va->memory, 0, va->committed_memory);
 }
+
+// Releases the entire virtual address range.
+void virtual_allocator_released_memory(Virtual_Allocator* va)
+{
+
+    if (va->memory)
+    {
+        platform_virtual_allocate_release(va->memory);
+    }
+
+    va->memory = NULL;
+    va->reserved_memory = 0;
+    va->committed_memory = 0;
+    va->current_offset = 0;
+    va->page_size = 0;
+}
+
 
 #endif //VIRTUAL_ALLOCATOR_H

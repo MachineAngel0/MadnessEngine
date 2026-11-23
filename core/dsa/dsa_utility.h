@@ -10,6 +10,16 @@
 #define DEFAULT_ALIGNMENT (2*sizeof(void *))
 #endif
 
+
+
+// Round size up to a page boundary or alignment requirement
+u64 align_up(const u64 value, const u64 alignment)
+{
+    return (value + alignment - 1) & ~(alignment - 1);
+}
+
+
+
 bool is_power_of_two(uintptr_t x)
 {
     // bits that are a power of two have only one bit set to 1, 1,2,4,8,16,32,64
