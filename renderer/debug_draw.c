@@ -1,6 +1,6 @@
 ﻿#include "debug_draw.h"
 
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 #include "vulkan_struct_types.h"
 #include "vk_command_buffer.h"
 #include "vk_shader.h"

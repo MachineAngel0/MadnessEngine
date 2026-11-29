@@ -1,5 +1,5 @@
 ﻿#include "vk_image.h"
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 #include "vk_command_buffer.h"
 #include "logger.h"
 

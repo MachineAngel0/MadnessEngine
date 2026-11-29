@@ -45,16 +45,18 @@
 #include "../core/platform/filesystem.c"
 #if MPLATFORM_WINDOWS
 #include "../core/platform/platform_win32.c"
+#include "../core/platform/platform_memory_win32.c"
+#include "../core/platform/filesystem_win32.c"
 #include "../core/platform/gamepad_win32_xinput.c"
 #include "../core/platform/thread_win32.c"
-#include "../core/platform/filesystem_win32.c"
 #elif MPLATFORM_LINUX
 #include "../core/platform/platform_linux.c"
+#include "../core/platform/platform_memory_linux.c"
+#include "../core/platform/filesystem_linux.c"
 // #include "../core/platform/platform_linux_wayland.c"
 #include "../core/platform/platform_linux_x11.c"
 #include "../core/platform/gamepad_linux.c"
 #include "../core/platform/thread_linux.c"
-#include "../core/platform/filesystem_linux.c"
 
 #endif
 #include "../core/platform/job_system.c"

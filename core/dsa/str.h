@@ -27,13 +27,6 @@ typedef struct String_Slice
     String* original_string;
 } String_Slice;
 
-//TODO: idk of i really want to implement this
-typedef enum DELIMITER_BEHAVIOR
-{
-    DELIMITER_ISOLATE, // this should be default behavior, gives the delimiter its own string
-    DELIMITER_INCLUDE, // will be the last char of the entire string
-    DELIMITER_REMOVE, // will not be included
-} DELIMITER_BEHAVIOR;
 
 
 //NOTE: do not call this, just use STRING_CREATE(string) unless you specifically need to pass in the size for some reason

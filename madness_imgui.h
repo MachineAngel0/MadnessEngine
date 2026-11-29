@@ -15,7 +15,8 @@
 
 #include "dcimgui_impl_vulkan.h"
 
-
+#define CIMGUI_DEFINE_ENUMS_AND_STRUCTS
+#include "cimnodes/cimnodes.h"
 
 #include "vulkan_struct_types.h"
 #include "logger.h"
@@ -28,14 +29,14 @@ static void check_vk_result(VkResult err)
     fprintf(stderr, "[vulkan] Error: VkResult = %d\n", err);
     if (err < 0)
         abort();
+
 }
 
-static bool using_imnodes;
+ImNodesContext* imnodes_context;
 
 //call after renderer init
-void madness_imgui_init(Platform_State* platform_state, Renderer* renderer, bool use_imnodes)
+void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
 {
-    using_imnodes = use_imnodes;
 
     // Setup Dear ImGui context
     CIMGUI_CHECKVERSION();
@@ -78,10 +79,7 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer, bool
         MASSERT_FALSE()
     }
 
-    if (using_imnodes)
-    {
-        // imnodes_CreateContext();
-    }
+
 
     // cImGui_ImplGlfw_InitForVulkan(GLFWwindow* window, bool install_callbacks);
 
@@ -154,6 +152,8 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer, bool
         // return false;
     }
 
+    imnodes_context = imnodes_CreateContext();
+    imnodes_GetIO()->LinkDetachWithModifierClick.Modifier = &ImGui_GetIO()->KeyCtrl;
 
 
 }
@@ -161,11 +161,9 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer, bool
 //call before shutting anything else in the renderer down
 void madness_imgui_shutdown(void)
 {
-    if (using_imnodes)
-    {
-        // imnodes_DestroyContext();
-    }
 
+
+    imnodes_DestroyContext(imnodes_context);
 
     cImGui_ImplVulkan_Shutdown();
 #if MPLATFORM_WINDOWS

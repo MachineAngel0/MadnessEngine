@@ -3,6 +3,9 @@
 #include "allocator_malloc.h"
 #include "darray.h"
 #include "free_list.h"
+#include "memory_system.h"
+#include "ring_queue.h"
+#include "stack_allocator.h"
 
 int main(void)
 {

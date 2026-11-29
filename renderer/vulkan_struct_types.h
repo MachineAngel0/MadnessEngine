@@ -1001,6 +1001,8 @@ typedef struct Renderer
 
     Camera main_camera;
     Render_Mode mode;
+    Render_Lighting_Type light_type; //TODO: hookup to the global ubo
+
     bool draw_debug_axis;
     bool should_cull;
     bool wireframe_mode;

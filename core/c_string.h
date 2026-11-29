@@ -1,6 +1,7 @@
 ﻿#ifndef C_STRING_H
 #define C_STRING_H
 
+
 // Returns the length of the given string.
 MAPI u64 c_string_length(const char* str);
 
@@ -16,25 +17,22 @@ MAPI void c_string_convert_forward_to_back_slash(char* path);
 MAPI void c_string_convert_backward_to_forward_slash(char* path);
 
 // Performs string formatting to dest given format string and parameters.
-MAPI char* c_string_path_strip(const char* path, Allocator* arena);
-MAPI char* c_string_ext_strip(const char* path, Allocator* arena);
+MAPI char* c_string_path_strip(const char* path, Allocator* allocator);
+MAPI char* c_string_ext_strip(const char* path, Allocator* allocator);
 
 
-MAPI char* c_string_path_get_extension(const char* path, Allocator* arena);
+MAPI char* c_string_path_get_extension(const char* path, Allocator* allocator);
 MAPI bool c_string_path_is_extension(const char* path, const char* extensions_name);
 
 
-MAPI bool c_string_path_is_source_texture_extension(const char* path);
-MAPI bool c_string_path_is_engine_texture_extension(const char* path);
 
-MAPI bool c_string_path_is_source_asset_extension(const char* path);
 
 
 // Case-sensitive string comparison. True if the same, otherwise false.
 MAPI bool c_strings_equal(const char* str0, const char* str1);
 
 // Performs variadic string formatting to dest given format string and va_list.
-MAPI s32 c_string_format_v(char* dest, const char* format, void* va_list);
+MAPI s32 c_string_format_v(char* dest, const char* format, va_list va_list);
 
 
 // Performs string formatting to dest given format string and parameters.

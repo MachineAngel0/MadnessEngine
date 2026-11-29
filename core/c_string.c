@@ -5,7 +5,6 @@
 #include "string.h"
 #include <stdint.h>
 #include "allocator.h"
-#include "resource_types.h"
 
 // Returns the length of the given string.
 u64 c_string_length(const char* str)
@@ -109,7 +108,7 @@ void c_string_convert_backward_to_forward_slash(char* path)
 }
 
 // Performs string formatting to dest given format string and parameters.
-char* c_string_path_strip(const char* path, Allocator* arena)
+char* c_string_path_strip(const char* path, Allocator* allocator)
 {
     MASSERT(path);
 
@@ -119,7 +118,7 @@ char* c_string_path_strip(const char* path, Allocator* arena)
     {
         if (path[i] == '/')
         {
-            new_path = allocator_alloc(arena, i + 2);
+            new_path = allocator_alloc(allocator, i + 2);
             memcpy(new_path, path, i + 1);
             new_path[i + 1] = '\0';
             return new_path;
@@ -131,7 +130,7 @@ char* c_string_path_strip(const char* path, Allocator* arena)
     return "";
 }
 
-char* c_string_ext_strip(const char* path, Allocator* arena)
+char* c_string_ext_strip(const char* path, Allocator* allocator)
 {
     MASSERT(path);
 
@@ -141,7 +140,7 @@ char* c_string_ext_strip(const char* path, Allocator* arena)
     {
         if (path[i] == '.')
         {
-            new_path = allocator_alloc(arena, i + 2);
+            new_path = allocator_alloc(allocator, i + 2);
             memcpy(new_path, path, i + 1);
             new_path[i + 1] = '\0';
             return new_path;
@@ -154,11 +153,11 @@ char* c_string_ext_strip(const char* path, Allocator* arena)
     return "";
 }
 
-char* c_string_path_get_extension(const char* path, Allocator* arena)
+char* c_string_path_get_extension(const char* path, Allocator* allocator)
 {
     //NOTE: does return the dot  ex: .gltf / .txt and not gltf/txt
     MASSERT(path);
-    MASSERT(arena);
+    MASSERT(allocator);
 
 
     char* out_string_extension = NULL;
@@ -171,7 +170,7 @@ char* c_string_path_get_extension(const char* path, Allocator* arena)
         if (path[i] == '.')
         {
             size_t diff = string_size - i; // difference from where we started
-            out_string_extension = allocator_alloc(arena, diff + 1);
+            out_string_extension = allocator_alloc(allocator, diff + 1);
 
             size_t new_string_idx = 0;
             for (size_t j = i; j < string_size; j++)
@@ -221,40 +220,6 @@ bool c_string_path_is_extension(const char* path, const char* extensions_name)
     */
 }
 
-bool c_string_path_is_source_texture_extension(const char* path)
-{
-    for (u32 i = 0; i < ARRAY_SIZE(source_asset_texture_ext); i++)
-    {
-        if (c_string_path_is_extension(path, source_asset_texture_ext[i]))
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-
-bool c_string_path_is_engine_texture_extension(const char* path)
-{
-    return c_string_path_is_extension(path, ENGINE_TEXTURE_EXTENSION);
-
-
-}
-
-bool c_string_path_is_source_asset_extension(const char* path)
-{
-    for (u32 i = 0; i < ARRAY_SIZE(source_asset_extension_c_string_array); i++)
-    {
-        if (c_string_path_is_extension(path, source_asset_extension_c_string_array[i]))
-        {
-            return true;
-        }
-
-    }
-
-    return false;
-}
 
 
 // Case-sensitive string comparison. True if the same, otherwise false.
@@ -264,7 +229,7 @@ bool c_strings_equal(const char* str0, const char* str1)
 }
 
 // Performs variadic string formatting to dest given format string and va_list.
-s32 c_string_format_v(char* dest, const char* format, void* va_list)
+s32 c_string_format_v(char* dest, const char* format, const va_list va_list)
 {
     // Big, but can fit on the stack.
     char buffer[1024];

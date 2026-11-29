@@ -103,6 +103,15 @@ typedef enum Render_Mode
     RENDER_MODE_MAX,
 } Render_Mode;
 
+typedef enum Render_Lighting_Type
+{
+    Render_Lighting_Type_PBR,
+    Render_Lighting_Type_Phong,
+    Render_Lighting_Type_Bling_Phong,
+    Render_Lighting_Type_MAX,
+} Render_Lighting_Type;
+
+
 
 const char* render_mode_enum_string[RENDER_MODE_MAX] = {
     [RENDER_MODE_NONE] = "RENDER_MODE_NONE",

@@ -110,7 +110,7 @@ void job_system_set_dependencies(Memory_System* memory_system);
 
 void job_system_submit(Job_Info* job_info);
 
-Job_Info job_create(Job_Type type, fptr_job_start entry_point, fptr_job_complete on_success, fptr_job_complete on_fail,
+Job_Info job_create(Heap_Allocator* allocator, Job_Type type, fptr_job_start entry_point, fptr_job_complete on_success, fptr_job_complete on_fail,
                     void* job_param_data, u32 job_param_data_size);
 
 Job_Info job_create_with_counter(Job_Type type, fptr_job_start entry_point, fptr_job_complete on_success,

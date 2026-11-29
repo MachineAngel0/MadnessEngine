@@ -135,18 +135,6 @@ String* string_duplicate_heap(const String* str, Heap_Allocator* allocator)
 }
 
 
-String* string_concat_malloc(const String* str1, const String* str2)
-{
-    String* out_str = allocator_malloc(sizeof(String));
-    const u64 combined_length = str1->length + str2->length;
-    out_str->chars = (char*)allocator_malloc(sizeof(char) * combined_length);
-    out_str->length = combined_length;
-
-    memcpy(out_str->chars, str1->chars, sizeof(char) * str1->length);
-    memcpy(out_str->chars + str1->length, str2->chars, sizeof(char) * str2->length);
-
-    return out_str;
-}
 
 String* string_concat(const String* str1, const String* str2, Allocator* allocator)
 {

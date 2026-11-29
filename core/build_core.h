@@ -87,6 +87,7 @@
 #include "../core/platform/clock.h"
 #include "../core/platform/gamepad.h"
 #include "../core/platform/platform.h"
+#include "../core/platform/platform_memory.h"
 #include "../core/platform/filesystem.h"
 #include "../core/platform/thread_madness.h"
 #include "../core/platform/job_system.h"

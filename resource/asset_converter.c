@@ -14,7 +14,7 @@ bool asset_converter_file_path(Asset_System* asset_system, const char* file_path
 
     const char* extension_name = c_string_path_get_extension(file_path, asset_system->frame_allocator);
 
-    if (c_string_path_is_source_texture_extension(file_path))
+    if (asset_path_is_source_texture_extension(file_path))
     {
         asset_converter_texture(asset_system, file_path, out_uuid);
         PROFILE_ZONE_END(asset_convert_file_path)
@@ -81,6 +81,8 @@ void asset_converter_create_directory_for_engine_asset(String_Builder* str_build
     filesystem_create_directory_recursive(string_builder_to_c_string(str_builder_output_path));
     PROFILE_ZONE_END(asset_converter_create_directory_for_engine_asset)
 }
+
+
 
 void asset_converter_particle_emitter(Asset_System* asset_system, Particle_Emitter* particle_emitter,
                                       MADNESS_UUID* out_uuid)
@@ -174,10 +176,10 @@ bool asset_converter_texture_reload(Asset_System* asset_system, const char* file
     Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
 
     //check for supported file formats
-    if (!c_string_path_is_source_texture_extension(file_path))
+    if (!asset_path_is_source_texture_extension(file_path))
     {
         WARN("asset_converter_texture: INVALID TEXTURE EXTENSION: %s", file_path);
-        PROFILE_ZONE_END(asset_converter_texture)
+        PROFILE_ZONE_END(asset_converter_texture_reload)
         return false;
     }
 
@@ -228,7 +230,7 @@ bool asset_converter_texture_reload(Asset_System* asset_system, const char* file
     FILE* fptr = fopen(output_path, "wb");
     if (!fptr)
     {
-        PROFILE_ZONE_END(asset_converter_texture)
+        PROFILE_ZONE_END(asset_converter_texture_reload)
         MASSERT(false);
     }
 
@@ -258,7 +260,7 @@ bool asset_converter_texture(Asset_System* asset_system, const char* file_path, 
 
 
     //check for supported file formats
-    if (!c_string_path_is_source_texture_extension(file_path))
+    if (!asset_path_is_source_texture_extension(file_path))
     {
         WARN("asset_converter_texture: INVALID TEXTURE EXTENSION: %s", file_path);
         PROFILE_ZONE_END(asset_converter_texture)
@@ -1525,4 +1527,38 @@ bool asset_converter_material(Asset_System* asset_system,
 
 
     return true;
+}
+
+
+bool asset_path_is_source_texture_extension(const char* path)
+{
+    for (u32 i = 0; i < ARRAY_SIZE(source_asset_texture_ext); i++)
+    {
+        if (c_string_path_is_extension(path, source_asset_texture_ext[i]))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+bool asset_path_is_engine_texture_extension(const char* path)
+{
+    return c_string_path_is_extension(path, ENGINE_TEXTURE_EXTENSION);
+}
+
+bool asset_path_is_source_asset_extension(const char* path)
+{
+    for (u32 i = 0; i < ARRAY_SIZE(source_asset_extension_c_string_array); i++)
+    {
+        if (c_string_path_is_extension(path, source_asset_extension_c_string_array[i]))
+        {
+            return true;
+        }
+
+    }
+
+    return false;
 }

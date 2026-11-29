@@ -2,7 +2,7 @@
 
 #include "asserts.h"
 #include "logger.h"
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 #include "vk_command_buffer.h"
 #include "vk_image.h"
 

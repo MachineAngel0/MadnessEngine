@@ -10,8 +10,11 @@ String_Builder* string_builder_create(const u64 capacity, Allocator* allocator)
 
     String_Builder* builder = allocator_alloc(allocator, sizeof(String_Builder));
     builder->str = allocator_alloc(allocator, capacity * sizeof(char));
+
     builder->current_length = 0;
     builder->capacity = capacity;
+
+
 
     builder->allocator = allocator;
     builder->heap_allocator = NULL;
@@ -46,17 +49,67 @@ void string_builder_free(String_Builder* builder)
     }
 }
 
-/*
-void string_build(Arena* arena, String_Builder* builder, const char* string, const u64 length)
-{
-    UNIMPLEMENTED();
-}
-*/
-
 
 void string_builder_print(String_Builder* builder)
 {
     printf("%.*s\n", (int)builder->current_length, builder->str);
+}
+
+
+bool string_builder_realloc(String_Builder* str_builder, u64 new_capacity)
+{
+    //check which allocator we are using
+    if (str_builder->allocator)
+    {
+        return false;
+
+        //NOTE: This would also need to resize the allocator itself
+        /*
+        //check if we are the last allocated thing in the array
+        DEBUG("DYNAMIC ARRAY: resize with allocator")
+
+      if (str_builder->allocator_after_offset == str_builder->allocator->current_offset)
+      {
+          //we can just expand the array without doing much
+          //we do have to make sure the the allocator has space for it
+          if (str_builder->allocator->capacity > str_builder->allocator_before_offset + new_capacity)
+          {
+              str_builder->capacity = new_capacity;
+          }
+          else
+          {
+              MASSERT_FALSE();
+              WARN("DYNAMIC ARRAY: cant resize with allocator, no space left")
+          }
+      }
+      else
+      {
+          MASSERT_FALSE();
+          WARN("DYNAMIC ARRAY: cant resize with allocator, allocator used elsewhere")
+      }
+
+        //we good
+        return true;*/
+
+    }
+
+    if (str_builder->heap_allocator)
+    {
+        //allocate a new block, and memcpy the data
+
+        char* new_string = allocator_heap_alloc(str_builder->heap_allocator, new_capacity);
+        memcpy(new_string, str_builder->str, str_builder->current_length);
+        allocator_heap_free(str_builder->heap_allocator, str_builder->str);
+        str_builder->str = new_string;
+
+        str_builder->capacity = new_capacity;
+
+
+        return true;
+    }
+
+
+    return false;
 }
 
 
@@ -71,13 +124,11 @@ void string_builder_append_string(String_Builder* str_builder, String* s)
         // otherwise just double
         if (new_capacity < length_requested)
         {
-            str_builder->str = realloc(str_builder->str, length_requested);
-            str_builder->capacity = length_requested;
+            string_builder_realloc(str_builder, length_requested);
         }
         else
         {
-            str_builder->str = realloc(str_builder->str, new_capacity);
-            str_builder->capacity = new_capacity;
+            string_builder_realloc(str_builder, new_capacity);
         }
     };
 

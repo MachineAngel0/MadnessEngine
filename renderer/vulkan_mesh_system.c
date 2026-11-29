@@ -1,7 +1,7 @@
 ﻿#include "vulkan_mesh_system.h"
 
 #include "scene.h"
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 #include "vulkan_struct_types.h"
 #include "logger.h"
 #include "sort_key.h"

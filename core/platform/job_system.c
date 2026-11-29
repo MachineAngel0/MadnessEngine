@@ -267,7 +267,7 @@ void job_system_submit(Job_Info* job_info)
     }
 }
 
-Job_Info job_create(Job_Type type, fptr_job_start entry_point, fptr_job_complete on_success, fptr_job_complete on_fail,
+Job_Info job_create(Heap_Allocator* allocator, Job_Type type, fptr_job_start entry_point, fptr_job_complete on_success, fptr_job_complete on_fail,
                     void* job_param_data, u32 job_param_data_size)
 {
     Job_Info job;
@@ -277,7 +277,7 @@ Job_Info job_create(Job_Type type, fptr_job_start entry_point, fptr_job_complete
     job.job_type = type;
 
 
-    job.param_data = allocator_malloc(job_param_data_size); //TODO: free and replace with an allocator
+    job.param_data = allocator_heap_alloc(allocator, job_param_data_size); //TODO: free and replace with an allocator
     memcpy(job.param_data, job_param_data, job_param_data_size);
     job.param_data_size = job_param_data_size;
     job.job_counter = NULL;

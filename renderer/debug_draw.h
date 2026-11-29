@@ -2,7 +2,7 @@
 #define DEBUG_DRAW_H
 
 #include "darray.h"
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 #include "maths/math_types.h"
 
 //TODO: maybe move out of the renderer and just send this as part of a render packet

@@ -15,7 +15,9 @@ typedef struct String_Builder
     //TODO: add an arena or pool just for strings
     u64 capacity; // here if we want to realloc the data
 
+
     Allocator* allocator;
+
     Heap_Allocator* heap_allocator;
 } String_Builder;
 
@@ -27,12 +29,7 @@ typedef struct String_Builder
 String_Builder* string_builder_create(const u64 capacity, Allocator* allocator);
 
 void string_builder_free(String_Builder* builder);
-/*
-void string_build(Arena* arena, String_Builder* builder, const char* string, const u64 length)
-{
-    UNIMPLEMENTED();
-}
-*/
+
 
 void string_builder_print(String_Builder* builder);
 

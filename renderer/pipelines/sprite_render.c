@@ -1,5 +1,5 @@
 ﻿#include "sprite_render.h"
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 
 
 Sprite_Renderer* sprite_render_init(Renderer* renderer)

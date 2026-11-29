@@ -1,4 +1,4 @@
-﻿#include "vk_buffer.h"
+﻿#include "vulkan_buffer.h"
 
 #include "vk_command_buffer.h"
 #include "vk_descriptors.h"
@@ -74,11 +74,11 @@ bool buffer_system_deinit(Renderer* renderer)
     return true;
 }
 
-void buffer_system_frame_start(Renderer* renderer, Buffer_System* buffer_system, u32 current_frame)
+void buffer_system_frame_start(Renderer* renderer, u32 current_frame)
 {
     PROFILE_ZONE(buffer_system_frame_start)
 
-
+    Buffer_System* buffer_system = renderer->buffer_system;
     buffer_system->current_frame_index = current_frame;
 
     //rn just clears the staging buffer

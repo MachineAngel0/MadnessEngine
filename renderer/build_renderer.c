@@ -14,7 +14,7 @@
 #include "lights.c"
 #include "vulkan_shader_system.c"
 #include "vulkan_texture_system.c"
-#include "vk_buffer.c"
+#include "vulkan_buffer.c"
 #include "vk_command_buffer.c"
 #include "vk_descriptors.c"
 #include "vk_device.c"

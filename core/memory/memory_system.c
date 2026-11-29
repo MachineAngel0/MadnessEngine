@@ -1,6 +1,6 @@
 ﻿#include "memory_system.h"
 
-#include "platform.h"
+#include "platform_memory.h"
 
 
 void memory_system_init(Memory_System* memory_system, u64 memory_request_size)

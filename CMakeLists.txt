@@ -35,6 +35,9 @@ set(MADNESS_BUILD_TARGETS
 
 )
 
+option(BUILD_TESTS "Build unit tests" OFF)
+option(BUILD_RUN_EDITOR "Run Editor" OFF)
+
 
 # COMPILER FLAGS #
 #Windows
@@ -93,6 +96,8 @@ include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/renderer/shaders)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/resource)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/resource/generated)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/Tetris)
+
+#libs
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/cgltf-master)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/ufbx)
@@ -122,7 +127,7 @@ include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/)
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/Tetris/)
 
 include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/tracy_lib/tracy-0.14.1)
-include_directories(Opengl_Test ${CMAKE_SOURCE_DIR}/lib/glad/include)
+
 
 
 add_executable(Madness_Reflection
@@ -166,7 +171,7 @@ add_library(MADNESSRENDERER SHARED
 add_executable(CORE_UNIT_TEST
         core/build_core.h
         core/build_core.c
-        core/core_unit_test_main.c
+        core/core_main.c
         lib/build_lib.c
 )
 
@@ -192,9 +197,6 @@ if (WIN32)
             lib/imgui_lib/dear_bindings-main/generated/backends/dcimgui_impl_vulkan.cpp
 
 
-
-
-
     )
 
 
@@ -224,13 +226,31 @@ if (UNIX)
 endif ()
 
 
-set_target_properties(cimgui  PROPERTIES
+set_target_properties(cimgui PROPERTIES
         UNITY_BUILD OFF
 )
 target_link_libraries(cimgui PUBLIC Vulkan::Vulkan glfw)
 
 
 
+### CIMNODES ###
+add_library(cimnodes STATIC
+        lib/imgui_lib/cimnodes/cimnodes.cpp
+        lib/imgui_lib/cimnodes/imnodes/imnodes.cpp
+)
+set_target_properties(cimnodes PROPERTIES UNITY_BUILD OFF)
+
+# imnodes.cpp needs imgui.h / imgui_internal.h
+target_include_directories(cimnodes PUBLIC
+        ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes
+        ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes/imnodes
+        ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui
+        ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main/generated
+)
+target_compile_definitions(cimnodes PUBLIC IMNODES_NAMESPACE=imnodes)
+target_compile_definitions(cimnodes PRIVATE CIMNODES_CPP_IMPL)
+target_link_libraries(cimnodes PUBLIC cimgui)
+### CIMNODES END###
 
 
 # set options before add_subdirectory
@@ -254,6 +274,7 @@ if (WIN32)
             glfw
             OpenGL::GL
             cimgui
+            cimnodes
             Xinput
             winmm
             ole32
@@ -271,6 +292,7 @@ if (UNIX)
             glfw
             OpenGL::GL
             cimgui
+            cimnodes
             X11
             X11-xcb
             xcb

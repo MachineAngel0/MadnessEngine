@@ -19,7 +19,7 @@
 #include "lights.h"
 #include "vulkan_shader_system.h"
 #include "vulkan_texture_system.h"
-#include "vk_buffer.h"
+#include "vulkan_buffer.h"
 #include "vk_command_buffer.h"
 #include "vk_descriptors.h"
 #include "vk_device.h"

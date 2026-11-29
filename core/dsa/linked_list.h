@@ -4,6 +4,8 @@
 #include <stdlib.h>
 
 //Linked List LL_Node
+
+//the data is not copied and is not owned by the Linked List
 typedef struct LL_Node
 {
     void* data;
@@ -13,10 +15,6 @@ typedef struct LL_Node
 typedef struct Linked_List
 {
     LL_Node* head;
-
-    //NOTE: using the values below does mean that the data will no longer be homogonized
-    // but it will be simpler to use, as we only need to pass in size at creation
-    // this is a trade off im willing to make, as hetero data types are generally slower
 
     size_t data_size;
     size_t count;

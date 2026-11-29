@@ -101,6 +101,7 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
 
 
     renderer->mode = RENDER_MODE_NONE;
+    renderer->light_type = Render_Lighting_Type_PBR;
 
     //TODO: dont really need rn and its only for host (cpu) memory
     // renderer->vk_allocator_callback = allocator_alloc(&renderer->allocator, sizeof(VkAllocationCallbacks));
@@ -189,7 +190,7 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
     renderer->ui_renderer = ui_render_init(renderer);
     renderer->cui_renderer = chaos_ui_render_init(renderer);
 
-    madness_imgui_init(platform_state, renderer, true);
+    madness_imgui_init(platform_state, renderer);
 
 
     //debug draw utility
@@ -461,7 +462,7 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     // mesh system and particle system create draw lists
 
 
-    buffer_system_frame_start(renderer, renderer->buffer_system, renderer->current_frame_index);
+    buffer_system_frame_start(renderer, renderer->current_frame_index);
 
     //async resources
     vulkan_mesh_system_update_async_resources(renderer, renderer->mesh_system);

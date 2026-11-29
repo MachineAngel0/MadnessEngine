@@ -380,21 +380,15 @@ bool filewatcher_update(Clock* clock)
         {
         case FILE_WATCH_ACTION_ADDED:
 
+            const char* asset_path =
+                c_string_concat(event.base_path, event.path, scratch_allocator.allocator);
 
-            //check extension type
+            c_string_convert_backward_to_forward_slash(asset_path);
 
-            if (c_string_path_is_source_asset_extension(event.path))
-            {
-                const char* asset_path =
-                    c_string_concat(event.base_path, event.path, scratch_allocator.allocator);
-
-                c_string_convert_backward_to_forward_slash(asset_path);
-
-                // asset_converter_reload_texture(asset_system);
-                Event_Data context = {0};
-                context.data.event_data_resource_convert.path = asset_path;
-                event_fire(EVENT_RESOURCE_CONVERT, STRING("Filewatcher"), context);
-            }
+            // asset_converter_reload_texture(asset_system);
+            Event_Data context = {0};
+            context.data.event_data_resource_convert.path = asset_path;
+            event_fire(EVENT_RESOURCE_CONVERT, STRING("Filewatcher"), context);
 
             break;
         case FILE_WATCH_ACTION_REMOVED:
