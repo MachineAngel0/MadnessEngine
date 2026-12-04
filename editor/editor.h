@@ -22,6 +22,8 @@ typedef enum Editor_UI_Views
     EDITOR_UI_VIEW_AUDIO,
     EDITOR_UI_VIEW_REFLECTION_ABILITY,
     EDITOR_UI_VIEW_INSANITY_UI_TEST,
+    EDITOR_UI_VIEW_SHADER_GRAPH,
+    EDITOR_UI_VIEW_IMGUI_DEMO,
     // EDITOR_UI_STATE_CHAOS_UI_TEST,
     EDITOR_UI_VIEW_MAX,
 } Editor_UI_Views;
@@ -42,6 +44,8 @@ const char* Editor_UI_State_ENUM_String[EDITOR_UI_VIEW_MAX] = {
     [EDITOR_UI_VIEW_REFLECTION_ABILITY] = "Reflection Ability View",
     [EDITOR_UI_VIEW_INSANITY_UI_TEST] = "Insanity UI View",
     [EDITOR_UI_VIEW_MATERIAL_EDITOR] = "Materiel Editor View",
+    [EDITOR_UI_VIEW_SHADER_GRAPH] = "Shader Graph View",
+    [EDITOR_UI_VIEW_IMGUI_DEMO] = "IMGUI DEMO WINDOW VIEW",
     // [EDITOR_UI_STATE_CHAOS_UI_TEST] = "EDITOR_UI_STATE_CHAOS_UI_TEST",
 };
 
@@ -61,6 +65,9 @@ typedef struct Editor
 
     Madness_txt* madness_txt; // ref
     Madness_Txt_Handle editor_config_file_handle;
+
+    Madness_Shader_Graph* shader_graph; // ref
+
 
     Allocator* editor_allocator;
     Frame_Allocator* frame_allocator;
@@ -107,7 +114,7 @@ typedef struct Editor
 MAPI Editor* editor_init(Memory_System* memory_system, Renderer* renderer,
                          Asset_System* asset_system, Clock* clock,
                          Reflection_Registry* reflection_registry,
-                         Madness_txt* txt);
+                         Madness_txt* txt, Madness_Shader_Graph* shader_graph);
 
 Asset_List_Scan* asset_lists_generate(Memory_System* memory_system, u32 max_asset_count,
                                       const char* relative_asset_path);

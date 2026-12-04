@@ -1,4 +1,5 @@
 ﻿#include "binary_tree.h"
+#include "misc_util.h"
 
 BT_Node* btree_node_create(void* data, size_t data_size)
 {

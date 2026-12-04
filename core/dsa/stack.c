@@ -98,7 +98,7 @@ void* stack_pop_(stack* s)
     return out_data;
 }
 
-void stack_pop_fast(stack* s)
+void stack_pop_discard(stack* s)
 {
     MASSERT(s);
     if (stack_is_empty(s))
@@ -174,14 +174,14 @@ void stack_test(void)
     stack_print(stack, print_int);
     printf("PEEK: %d\n", *(int*)stack_top_(stack));
 
-    stack_pop_fast(stack);
+    stack_pop_discard(stack);
 
     stack_print(stack, print_int);
 
-    stack_pop_fast(stack);
-    stack_pop_fast(stack);
-    stack_pop_fast(stack);
-    stack_pop_fast(stack);
+    stack_pop_discard(stack);
+    stack_pop_discard(stack);
+    stack_pop_discard(stack);
+    stack_pop_discard(stack);
     stack_print(stack, print_int);
 
 

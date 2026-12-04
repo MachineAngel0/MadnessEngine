@@ -61,8 +61,8 @@ void asset_converter_create_directory_for_engine_asset(String_Builder* str_build
 
 
 
- bool asset_path_is_source_texture_extension(const char* path);
- bool asset_path_is_engine_texture_extension(const char* path);
+ bool c_string_is_source_texture_extension(const char* path);
+ bool c_string_is_engine_texture_extension(const char* path);
  bool asset__path_is_source_asset_extension(const char* path);
 
 

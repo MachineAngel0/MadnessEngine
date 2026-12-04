@@ -37,6 +37,11 @@ MAPI void* allocator_alloc_align(Allocator* a, u64 mem_request, u64 align);
 MAPI void* allocator_alloc(Allocator* a, u64 mem_request);
 
 MAPI u64 allocator_get_memory_left(const Allocator* a);
+bool allocator_has_enough_memory_for_request(const Allocator* a,  u64 memory_request);
+
+
+
+
 
 MAPI void allocator_debug_print(Allocator* a);
 

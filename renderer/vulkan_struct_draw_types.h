@@ -1,6 +1,7 @@
 ﻿#ifndef VULKAN_STRUCT_DRAW_TYPES_H
 #define VULKAN_STRUCT_DRAW_TYPES_H
 
+#include "resource_types.h"
 
 typedef struct Vulkan_Shader_Handle
 {

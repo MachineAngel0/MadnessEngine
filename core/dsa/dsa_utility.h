@@ -1,5 +1,8 @@
 ﻿#ifndef CONTAINER_UTILITY_H
 #define CONTAINER_UTILITY_H
+
+
+
 #include "asserts.h"
 
 
@@ -13,10 +16,11 @@
 
 
 // Round size up to a page boundary or alignment requirement
-u64 align_up(const u64 value, const u64 alignment)
+u64 align_up_mem(u64 value, u64 alignment)
 {
     return (value + alignment - 1) & ~(alignment - 1);
 }
+
 
 
 

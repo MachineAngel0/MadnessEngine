@@ -1,8 +1,10 @@
 ﻿#ifndef DARRAY_H
 #define DARRAY_H
 
+#include "virtual_allocator.h"
 #include "heap_allocator.h"
 #include "array.h"
+#include "Stack_Allocator.h"
 
 
 /* Array layout
@@ -28,7 +30,6 @@ typedef struct array_header
     u64 num_items; // length or top index in our array
     u64 stride; // size of each void* data
     u64 capacity; // max elements allowed in the array
-    //TODO: allocator
 } array_header;
 
 void* _darray_create( u64 capacity,  u64 stride);
@@ -150,6 +151,7 @@ typedef struct Dynamic_Array
     u32 stride; // size of each void* data
     void* data;
 
+    Virtual_Allocator* v_allocator; // TODO:
     Heap_Allocator* heap_allocator;
 
     //allow the array to grow from the end of the allocator if valid
@@ -169,6 +171,11 @@ Dynamic_Array* _dynamic_array_create_heap(u32 data_stride, u64 capacity, Heap_Al
 
 //this allows you to resize as long as the last thing allocated was the array
 Dynamic_Array* _dynamic_array_create_allocator(u32 data_stride, u64 capacity, Allocator* allocator);
+
+/**
+ * uses a virtual allocator tied to only the dynamic array
+ */
+void _dynamic_array_create_vallocator(Dynamic_Array* array, u32 data_stride, u64 initial_capacity, u64 max_capacity);
 
 
 // Dynamic_Array* _dynamic_array_create_frame(u32 data_stride, u64 capacity, Allocator* allocator);
@@ -239,17 +246,25 @@ Dynamic_Array* _dynamic_array_create_allocator_debug(u64 data_stride, u64 capaci
     #define dynamic_array_create_allocator(type, initial_capacity, allocator) \
         _dynamic_array_create_allocator_debug(sizeof(type), initial_capacity, allocator, #type);
 
+    #define dynamic_array_create_vallocator(type, initial_capacity, max_capacity) \
+        _dynamic_array_create_allocator(sizeof(type), initial_capacity,max_capacity);
+
     #define dynamic_array_get(arr, index, type)\
         (*(type*)_dynamic_array_get_debug(arr, index, #type))
 
 
 #else
 
+
+
     #define dynamic_array_create_heap(type, initial_capacity, heap_allocator) \
         _dynamic_array_create_heap(sizeof(type), initial_capacity, heap_allocator);
 
     #define dynamic_array_create_allocator(type, initial_capacity, allocator) \
         _dynamic_array_create_allocator(sizeof(type), initial_capacity, allocator);
+
+    #define dynamic_array_create_vallocator(type, initial_capacity, max_capacity) \
+        _dynamic_array_create_allocator(sizeof(type), initial_capacity,max_capacity);
 
     #define dynamic_array_get(arr, index, type)\
         (*(type*)_dynamic_array_get(arr, index))

@@ -747,9 +747,35 @@ Dynamic_Array* _dynamic_array_create_allocator(u32 data_stride, u64 capacity, Al
     return array;
 }
 
+void _dynamic_array_create_vallocator(Dynamic_Array* array, const u32 data_stride, const u64 initial_capacity, const u64 max_capacity)
+{
+    //TODO: free using platform function
+    array->v_allocator = platform_allocate(sizeof(Virtual_Allocator), true);
+    virtual_allocator_init(array->v_allocator, data_stride * max_capacity);
+    virtual_allocator_commit(array->v_allocator, initial_capacity);
+
+    array->data = virtual_allocator_alloc(array->v_allocator, data_stride * initial_capacity, DEFAULT_ALIGNMENT);
+
+    array->heap_allocator = NULL;
+    array->allocator = NULL;
+    array->allocator_before_offset = 0;
+    array->allocator_after_offset = 0;
+
+
+    array->stride = data_stride;
+    array->capacity = initial_capacity;
+    array->num_items = 0;
+}
+
 
 void dynamic_array_free(Dynamic_Array* array)
 {
+    if (array->v_allocator)
+    {
+        virtual_allocator_released_memory(array->v_allocator);
+        platform_free(array->v_allocator);
+    }
+
     if (array->heap_allocator)
     {
         allocator_heap_free(array->heap_allocator, array->data);
@@ -760,6 +786,7 @@ void dynamic_array_free(Dynamic_Array* array)
 
 void dynamic_array_resize(Dynamic_Array* array, u64 new_capacity)
 {
+    //TODO: hookup virtual allocator
     MASSERT(array)
     if (new_capacity <= array->capacity)
     {

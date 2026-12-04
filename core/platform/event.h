@@ -2,10 +2,10 @@
 #define EVENT_H
 
 #include "allocator.h"
-#include "darray.h"
 #include "memory_system.h"
 #include "ring_queue.h"
 #include "str.h"
+#include "darray.h"
 
 
 typedef enum Event_Type

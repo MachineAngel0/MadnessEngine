@@ -41,3 +41,5 @@
 // #define VK_USE_PLATFORM_WIN32_KHR
 // #include "dcimgui_impl_vulkan.h"
 
+#include "../lib/rpmalloc-2.0.1/rpmalloc/rpmalloc.h"
+#include "../lib/rpmalloc-2.0.1/rpmalloc/rpmalloc.c"

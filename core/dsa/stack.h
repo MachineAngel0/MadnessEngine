@@ -42,7 +42,7 @@ void stack_push(stack* s, const void* data);
 void* stack_pop_(stack* s);
 
 //doesn't return the top element when popping
-void stack_pop_fast(stack* s);
+void stack_pop_discard(stack* s);
 
 // Peek element
 void* stack_top_(stack* s);

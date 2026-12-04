@@ -389,7 +389,7 @@ const char* Turn_Phase_enum_string[] = {
 	[Turn_Phase_Battle_Over]= "Turn_Phase_Battle_Over", 
 };
 
-const char* Game_UI_States_enum_string[] = {
+const char* Turn_Based_UI_States_enum_string[] = {
 	[Game_UI_State_None]= "Game_UI_State_None", 
 	[Game_UI_State_Battle_Log]= "Game_UI_State_Battle_Log", 
 	[Game_UI_State_Unit_Info]= "Game_UI_State_Unit_Info", 
@@ -769,15 +769,15 @@ void generate_runtime_enums_madness_pulse_game(Reflection_Registry* reflection_r
 	};
 	reflection_registry_add_enums(reflection_registry, Turn_Phase_enum);
 
-	const Reflection_Runtime_Enum Game_UI_States_enum =
+	const Reflection_Runtime_Enum Turn_Based_UI_States_enum =
 	{
-		.name = "Game_UI_States",
-		.enum_names = Game_UI_States_enum_string,
+		.name = "Turn_Based_UI_States",
+		.enum_names = Turn_Based_UI_States_enum_string,
 		.count = 5,
 		.type = Reflection_Enum_Type_Normal,
 		.bitflag_values = NULL, //filled in the function if applicable
 	};
-	reflection_registry_add_enums(reflection_registry, Game_UI_States_enum);
+	reflection_registry_add_enums(reflection_registry, Turn_Based_UI_States_enum);
 
 	const Reflection_Runtime_Enum Turned_Based_Camera_Type_enum =
 	{

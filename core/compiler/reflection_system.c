@@ -868,19 +868,19 @@ void reflection_data_to_files(Reflection_System* reflection_system, const char* 
 
     for (u32 i = 0; i < reflection_system->header_file_list_count; i++)
     {
-        fwrite("#include \"", strlen("#include \""), 1, enum_to_string_lut_file);
+        fwrite("#include \"", strlen("#include \""), 1, reflection_offset_file);
 
         fwrite(reflection_system->header_file_list[i]->chars, reflection_system->header_file_list[i]->length, 1,
-               enum_to_string_lut_file);
-        fwrite("\"\n\n", strlen("\"\n\n"), 1, enum_to_string_lut_file);
+               reflection_offset_file);
+        fwrite("\"\n\n", strlen("\"\n\n"), 1, reflection_offset_file);
     }
 
 
     //generate string list of all the structs
 
-    fwrite("const char* ", strlen("const char* "), 1, enum_to_string_lut_file);
-    fwrite(function_name, strlen(function_name), 1, enum_to_string_lut_file);
-    fwrite("_struct_string_list[] = {\n", strlen("_struct_string_list[] = {\n"), 1, enum_to_string_lut_file);
+    fwrite("const char* ", strlen("const char* "), 1, reflection_offset_file);
+    fwrite(function_name, strlen(function_name), 1, reflection_offset_file);
+    fwrite("_struct_string_list[] = {\n", strlen("_struct_string_list[] = {\n"), 1, reflection_offset_file);
 
     for (u64 i = 0; i < reflection_system->reflection_struct_size; i++)
     {
@@ -888,17 +888,17 @@ void reflection_data_to_files(Reflection_System* reflection_system, const char* 
 
         if (!struct_info->name) { continue; }
 
-        fwrite("\t\"", strlen("\t\""), 1, enum_to_string_lut_file);
-        fwrite(struct_info->name, strlen(struct_info->name), 1, enum_to_string_lut_file);
-        fwrite("\", \n", strlen("\", \n"), 1, enum_to_string_lut_file);
+        fwrite("\t\"", strlen("\t\""), 1, reflection_offset_file);
+        fwrite(struct_info->name, strlen(struct_info->name), 1, reflection_offset_file);
+        fwrite("\", \n", strlen("\", \n"), 1, reflection_offset_file);
     }
-    fwrite("};\n\n", strlen("};\n\n"), 1, enum_to_string_lut_file);
+    fwrite("};\n\n", strlen("};\n\n"), 1, reflection_offset_file);
 
     //generate struct reflections
 
     fprintf(reflection_offset_file, "void generate_runtime_structs_");
     fwrite(function_name, strlen(function_name), 1, reflection_offset_file);
-    fprintf(enum_to_string_lut_file, "(Reflection_Registry* reflection_registry)\n{\n");
+    fprintf(reflection_offset_file, "(Reflection_Registry* reflection_registry)\n{\n");
 
 
     for (u64 i = 0; i < reflection_system->reflection_struct_size; i++)

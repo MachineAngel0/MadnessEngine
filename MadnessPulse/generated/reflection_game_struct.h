@@ -4072,6 +4072,12 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.offset = offsetof(Madness_Game_State, turn_phase)
 		},
 		{
+			.name = "ui_state",
+			.type = REFLECTION_TYPE_ENUM,
+			.type_name = "Turn_Based_UI_States",
+			.offset = offsetof(Madness_Game_State, ui_state)
+		},
+		{
 			.name = "ability_registry",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Ability_Registry",
@@ -4167,7 +4173,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 	{
 		.name = "Madness_Game_State",
 		.fields = Madness_Game_State_Fields,
-		.field_count = 16,
+		.field_count = 17,
 		.struct_size = sizeof(Madness_Game_State)
 	};
 
@@ -4210,6 +4216,12 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.type = REFLECTION_TYPE_ENUM,
 			.type_name = "Turn_Phase",
 			.offset = offsetof(Madness_Pulse_Game, turn_phase)
+		},
+		{
+			.name = "ui_state",
+			.type = REFLECTION_TYPE_ENUM,
+			.type_name = "Turn_Based_UI_States",
+			.offset = offsetof(Madness_Pulse_Game, ui_state)
 		},
 		{
 			.name = "ability_registry",
@@ -4307,7 +4319,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 	{
 		.name = "Madness_Pulse_Game",
 		.fields = Madness_Pulse_Game_Fields,
-		.field_count = 21,
+		.field_count = 22,
 		.struct_size = sizeof(Madness_Pulse_Game)
 	};
 

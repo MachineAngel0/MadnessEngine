@@ -32,19 +32,19 @@ typedef uint32_t b32;
 #endif
 
 // Ensure all types are of the correct size.
-static_assert(sizeof(u8) == 1, "Expected u8 to be 1 byte.");
-static_assert(sizeof(u8) == 1, "Expected u8 to be 1 byte.");
-static_assert(sizeof(u16) == 2, "Expected u16 to be 2 bytes.");
-static_assert(sizeof(u32) == 4, "Expected u32 to be 4 bytes.");
-static_assert(sizeof(u64) == 8, "Expected u64 to be 8 bytes.");
+STATIC_ASSERT(sizeof(u8) == 1, "Expected u8 to be 1 byte.");
+STATIC_ASSERT(sizeof(u8) == 1, "Expected u8 to be 1 byte.");
+STATIC_ASSERT(sizeof(u16) == 2, "Expected u16 to be 2 bytes.");
+STATIC_ASSERT(sizeof(u32) == 4, "Expected u32 to be 4 bytes.");
+STATIC_ASSERT(sizeof(u64) == 8, "Expected u64 to be 8 bytes.");
 
-static_assert(sizeof(s8) == 1, "Expected s8 to be 1 byte.");
-static_assert(sizeof(s16) == 2, "Expected s16 to be 2 bytes.");
-static_assert(sizeof(s32) == 4, "Expected s32 to be 4 bytes.");
-static_assert(sizeof(s64) == 8, "Expected s64 to be 8 bytes.");
+STATIC_ASSERT(sizeof(s8) == 1, "Expected s8 to be 1 byte.");
+STATIC_ASSERT(sizeof(s16) == 2, "Expected s16 to be 2 bytes.");
+STATIC_ASSERT(sizeof(s32) == 4, "Expected s32 to be 4 bytes.");
+STATIC_ASSERT(sizeof(s64) == 8, "Expected s64 to be 8 bytes.");
 
-static_assert(sizeof(f32) == 4, "Expected f32 to be 4 bytes.");
-static_assert(sizeof(f64) == 8, "Expected f64 to be 8 bytes.");
+STATIC_ASSERT(sizeof(f32) == 4, "Expected f32 to be 4 bytes.");
+STATIC_ASSERT(sizeof(f64) == 8, "Expected f64 to be 8 bytes.");
 
 #define MADNESS_DEFAULT_STRUCT {0}
 #define BITFLAG(x) (1 << (x))
@@ -134,6 +134,22 @@ bool app_is_release_build()
 #else
 #error "Unsupported compiler"
 #endif
+
+static inline void print_toolchain()
+{
+    printf("COMPILER TYPE: ");
+#if MTOOLCHAIN_MSVC
+    printf("MTOOLCHAIN_MSVC\n");
+#endif
+#if MTOOLCHAIN_CLANG
+    printf("MTOOLCHAIN_CLANG\n");
+#endif
+#if MTOOLCHAIN_GCC
+    printf("MTOOLCHAIN_GCC\n");
+#endif
+
+
+}
 
 
 #define MEXPORT //defining this by default

@@ -29,6 +29,7 @@
 
 //imgui
 #include "dcimgui_impl_win32.h"
+extern CIMGUI_IMPL_API LRESULT cImGui_ImplWin32_WndProcHandler(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 
 typedef struct Windows_Internal_State

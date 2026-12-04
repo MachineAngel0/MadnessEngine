@@ -92,6 +92,44 @@ const char* source_asset_extension_c_string_array[] = {
 
 };
 
+
+
+MINLINE bool c_string_is_source_texture_extension(const char* path)
+{
+    for (u32 i = 0; i < ARRAY_SIZE(source_asset_texture_ext); i++)
+    {
+        if (c_string_path_is_extension(path, source_asset_texture_ext[i]))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+MINLINE bool c_string_is_engine_texture_extension(const char* path)
+{
+    return c_string_path_is_extension(path, ENGINE_TEXTURE_EXTENSION);
+}
+
+MINLINE bool c_string_is_source_asset_extension(const char* path)
+{
+    for (u32 i = 0; i < ARRAY_SIZE(source_asset_extension_c_string_array); i++)
+    {
+        if (c_string_path_is_extension(path, source_asset_extension_c_string_array[i]))
+        {
+            return true;
+        }
+
+    }
+
+    return false;
+}
+
+
+
+
 ///////////////// RESOURCES VERSIONS //////////////////////
 #define TEXTURE_VERSION 1
 #define FONTS_VERSION 1

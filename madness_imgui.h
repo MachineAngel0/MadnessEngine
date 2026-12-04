@@ -192,8 +192,7 @@ void madness_imgui_frame_start()
     cImGui_ImplVulkan_NewFrame();
     ImGui_NewFrame();
 
-    bool open_window = true;
-    ImGui_ShowDemoWindow(&open_window); // Show demo window! :)
+
 
     PROFILE_ZONE_END(madness_imgui_frame_start)
 
@@ -368,7 +367,7 @@ bool Imgui_Reflect_Using_Data(Reflection_Registry* reflection_registry, Reflecti
             case Reflection_Enum_Type_Bitflag:
                 for (u32 i = 0; i < runtime_enum.count; i++)
                 {
-                    String_Builder* builder_bitflag = string_builder_create(256, madness_ui->frame_allocator);
+                    String_Builder* builder_bitflag = string_builder_create(256, allocator);
                     string_builder_append_c_string(builder_bitflag, runtime_enum.enum_names[i]);
                     string_builder_append_c_string(builder_bitflag, "_");
                     string_builder_append_c_string(builder_bitflag, id);
@@ -516,7 +515,7 @@ bool ImGui_Reflect_Material(Asset_Registry* asset_registry, Reflection_Registry*
 
                 for (u32 i = 0; i < runtime_enum.count; i++)
                 {
-                    String_Builder* builder_bitflag = string_builder_create(256, madness_ui->frame_allocator);
+                    String_Builder* builder_bitflag = string_builder_create(256, allocator);
                     string_builder_append_c_string(builder_bitflag, runtime_enum.enum_names[i]);
                     string_builder_append_c_string(builder_bitflag, "_");
                     string_builder_append_c_string(builder_bitflag, id);
@@ -594,7 +593,7 @@ bool ImGui_Reflect_Material(Asset_Registry* asset_registry, Reflection_Registry*
                         }
                         else
                         {
-                            madness_ui_string(STRING("ERROR, TEXTURE NOT FOUND IN ASSET REGISTRY"));
+                            ImGui_TextUnformatted("ERROR, TEXTURE NOT FOUND IN ASSET REGISTRY");
                         }
                     }
 

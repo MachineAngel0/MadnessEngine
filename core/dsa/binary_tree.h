@@ -1,6 +1,8 @@
 ﻿#ifndef BINARY_TREE_H
 #define BINARY_TREE_H
 
+#include <stdint.h>
+#include <stdbool.h>
 
 typedef struct BT_Node
 {

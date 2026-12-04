@@ -18,9 +18,12 @@ void madness_ui_init(Memory_System* memory_system, Input_System* input_system,
 
     u64 ui_arena_mem_size = MB(128);
 
-    madness_ui->heap_allocator = memory_system_heap_allocator_create(memory_system, ui_arena_mem_size, MEMORY_SUBSYSTEM_UI, "Madness UI Heap");
-    madness_ui->allocator = memory_system_allocator_create(memory_system, ui_arena_mem_size, MEMORY_SUBSYSTEM_UI, "Madness UI Persistent");
-    madness_ui->frame_allocator = memory_system_allocator_create(memory_system, ui_arena_mem_size, MEMORY_SUBSYSTEM_UI, "Madness UI Frame");
+    madness_ui->heap_allocator = memory_system_heap_allocator_create(memory_system, ui_arena_mem_size,
+                                                                     MEMORY_SUBSYSTEM_UI, "Madness UI Heap");
+    madness_ui->allocator = memory_system_allocator_create(memory_system, ui_arena_mem_size, MEMORY_SUBSYSTEM_UI,
+                                                           "Madness UI Persistent");
+    madness_ui->frame_allocator = memory_system_allocator_create(memory_system, ui_arena_mem_size, MEMORY_SUBSYSTEM_UI,
+                                                                 "Madness UI Frame");
 
 
     madness_ui->input_system_reference = input_system;
@@ -119,8 +122,6 @@ void madness_ui_init(Memory_System* memory_system, Input_System* input_system,
     platform_create_directory("../z_assets_engine/ui");
 
     madness_ui_deserialize_windows();
-
-
 
 
     INFO("MADNESS UI SYSTEM CREATED");
@@ -242,18 +243,13 @@ void madness_ui_begin(s32 screen_size_x, s32 screen_size_y)
                 one_non_hit = true;
                 break;
             }
-
-
         }
         if (!one_non_hit)
         {
             madness_ui->active_combo_box = STRING("INVALID");
             madness_ui->menu_bar_state.active_menu_item = STRING("INVALID");
         }
-
     }
-
-
 
 
     madness_ui->nuke_pop_ups = false;
@@ -658,20 +654,20 @@ bool madness_ui_is_outside_window(vec2s size, bool advance_cursor)
     //we have to iterate all of them to ensure the parent windows have the correct relative offsets
     // for (u32 i = 0; i < madness_ui->window_states_stack->num_items; i++)
     // {
-        // Window_State* window_state = *(Window_State**)stack_get(madness_ui->window_states_stack, i);
-        Window_State* window_state = stack_top(madness_ui->window_states_stack, Window_State*);
+    // Window_State* window_state = *(Window_State**)stack_get(madness_ui->window_states_stack, i);
+    Window_State* window_state = stack_top(madness_ui->window_states_stack, Window_State*);
 
-        if (window_state->window_relative_cursor_pos.y < window_state->scroll_offset -
-            madness_ui_get_default_element_height() ||
-            (window_state->window_relative_cursor_pos.y + window_state->header_size.y - window_state->scroll_offset
-                > window_state->window_size.y - size.y))
+    if (window_state->window_relative_cursor_pos.y < window_state->scroll_offset -
+        madness_ui_get_default_element_height() ||
+        (window_state->window_relative_cursor_pos.y + window_state->header_size.y - window_state->scroll_offset
+            > window_state->window_size.y - size.y))
+    {
+        if (advance_cursor)
         {
-            if (advance_cursor)
-            {
-                madness_ui_advance_cursor(size);
-            }
-            return true;
+            madness_ui_advance_cursor(size);
         }
+        return true;
+    }
     // }
 
 
@@ -961,7 +957,7 @@ void madness_ui_window_end(void)
     madness_ui_new_scissor_end();
 
     Window_State* state = stack_top(madness_ui->window_states_stack, Window_State*);
-    stack_pop_fast(madness_ui->window_states_stack);
+    stack_pop_discard(madness_ui->window_states_stack);
 
     Madness_UI_Event window_event = madness_ui_event(state->window_node, Madness_UI_Event_Flags_Interaction);
 
@@ -1175,7 +1171,7 @@ vec2s madness_ui_get_window_pos(void)
         return (vec2s){.x = MIN_UI_NODE_WINDOW_SIZE, .y = MIN_UI_NODE_WINDOW_SIZE};
     }
     vec2s out = stack_top(madness_ui->window_pos_stack, vec2s);
-    stack_pop_fast(madness_ui->window_pos_stack);
+    stack_pop_discard(madness_ui->window_pos_stack);
     return out;
 }
 
@@ -1192,7 +1188,7 @@ vec2s madness_ui_get_window_size(void)
         return (vec2s){.x = MIN_UI_NODE_WINDOW_SIZE, .y = MIN_UI_NODE_WINDOW_SIZE};
     }
     vec2s out = stack_top(madness_ui->window_size_stack, vec2s);
-    stack_pop_fast(madness_ui->window_size_stack);
+    stack_pop_discard(madness_ui->window_size_stack);
     return out;
 }
 
@@ -1444,7 +1440,6 @@ UI_Node* madness_ui_c_string(const char* text)
     madness_ui_advance_cursor(ui_node->size);
     return ui_node;
 }
-
 
 
 UI_Node* madness_ui_c_string_format(const char* text, ...)
@@ -1999,12 +1994,12 @@ bool madness_ui_u64(String text, u64* i, u64 increment_value)
     return madness_ui_scalar(text, Madness_UI_Scalar_Type_U64, i, (f64)increment_value);
 }
 
-bool madness_ui_s8(String text, s32* i, u32 increment_value)
+bool madness_ui_s8(String text, s8* i, u32 increment_value)
 {
     return madness_ui_scalar(text, Madness_UI_Scalar_Type_S8, i, (f64)increment_value);
 }
 
-bool madness_ui_s16(String text, s32* i, u32 increment_value)
+bool madness_ui_s16(String text, s16* i, u32 increment_value)
 {
     return madness_ui_scalar(text, Madness_UI_Scalar_Type_S16, i, (f64)increment_value);
 }
@@ -2014,7 +2009,7 @@ bool madness_ui_s32(String text, s32* i, u32 increment_value)
     return madness_ui_scalar(text, Madness_UI_Scalar_Type_S32, i, (f64)increment_value);
 }
 
-bool madness_ui_s64(String text, s32* i, u32 increment_value)
+bool madness_ui_s64(String text, s64* i, u32 increment_value)
 {
     return madness_ui_scalar(text, Madness_UI_Scalar_Type_S64, i, (f64)increment_value);
 }
@@ -2300,13 +2295,14 @@ bool madness_ui_float3(String text, float* x, float* y, float* z, float incremen
 
     String* x_id = string_concat(&text, &STRING("x"), madness_ui->frame_allocator);
     String* y_id = string_concat(&text, &STRING("y"), madness_ui->frame_allocator);
+    String* z_id = string_concat(&text, &STRING("z"), madness_ui->frame_allocator);
 
 
     bool has_moved1 = madness_ui_float_internal(madness_ui, *x_id, x, increment_value);
     madness_ui_same_line();
     bool has_moved2 = madness_ui_float_internal(madness_ui, *y_id, y, increment_value);
     madness_ui_same_line();
-    bool has_moved3 = madness_ui_float_internal(madness_ui, *y_id, y, increment_value);
+    bool has_moved3 = madness_ui_float_internal(madness_ui, *z_id, z, increment_value);
 
 
     if (has_moved1) { return true; }
@@ -2753,7 +2749,6 @@ void madness_ui_menu_bar_begin(String name)
 void madness_ui_menu_bar_end()
 {
     madness_ui_window_end();
-
 }
 
 bool madness_ui_menu_bar_item(String label)
@@ -2769,7 +2764,7 @@ bool madness_ui_menu_bar_item(String label)
     UI_Node* button_node = madness_ui_get_new_node();
     button_node->string_id = label;
     button_node->hash_id = string_hash_u64(&label);
-    button_node->pos.x = (madness_ui->editor_font_size * 2) +  madness_ui->menu_item_size_accumulation;
+    button_node->pos.x = (madness_ui->editor_font_size * 2) + madness_ui->menu_item_size_accumulation;
     button_node->pos.y = 0;
     button_node->size = button_size;
     button_node->flags = UI_FLAG_CLICKABLE;
@@ -3006,28 +3001,28 @@ bool madness_ui_reflection_runtime_registry(Reflection_Registry* reflection_regi
             madness_ui_u32(*custom_name, data, 1);
             break;
         case REFLECTION_TYPE_U64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_u64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S8:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s8(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S16:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s16(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S32:
             madness_ui_s32(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_F32:
             madness_ui_float(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_F64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_double(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_SIZE_T:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_u64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_BOOL:
             madness_ui_check_box(*custom_name, data);
@@ -3114,33 +3109,34 @@ bool madness_ui_reflect_using_data(Reflection_Registry* reflection_registry, Ref
             madness_ui_u32(*custom_name, data, 1);
             break;
         case REFLECTION_TYPE_U64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_u64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S8:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s8(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S16:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s16(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S32:
             madness_ui_s32(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_F32:
             madness_ui_float(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_F64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_double(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_SIZE_T:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_u64(*custom_name, data, 1.0);
             break;
 
         case REFLECTION_TYPE_BOOL:
-            madness_ui_check_box(*custom_name, data);
+            madness_ui_check_box(*custom_name, (bool*)data);
             break;
+
         case REFLECTION_TYPE_STRING:
             madness_ui_text_box(*custom_name);
             break;
@@ -3252,10 +3248,10 @@ bool madness_ui_reflect_material(Asset_Registry* asset_registry, Reflection_Regi
             madness_ui_u64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S8:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s8(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S16:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_s16(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_S32:
             madness_ui_s32(*custom_name, data, 1.0);
@@ -3267,10 +3263,10 @@ bool madness_ui_reflect_material(Asset_Registry* asset_registry, Reflection_Regi
             madness_ui_float(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_F64:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_double(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_SIZE_T:
-            madness_ui_float(*custom_name, data, 1.0);
+            madness_ui_u64(*custom_name, data, 1.0);
             break;
         case REFLECTION_TYPE_BOOL:
             madness_ui_check_box(*custom_name, data);
@@ -3289,8 +3285,6 @@ bool madness_ui_reflect_material(Asset_Registry* asset_registry, Reflection_Regi
 
             // TODO: probably would make sense to use a file picker at some point
             // madness_ui_file_picker(*custom_name);
-
-
 
 
             break;
@@ -3945,7 +3939,7 @@ void madness_ui_example(void)
         madness_ui_float(STRING("Progress float"), &progress_bar, 10);
         madness_ui_progress_bar(STRING("Progress bar"), progress_bar, 100);
 
-        madness_ui_image_handle((Texture_Handle){0,0});
+        madness_ui_image_handle((Texture_Handle){0, 0});
 
 
         static u32 selected_string;
@@ -3972,7 +3966,7 @@ void madness_ui_example(void)
             STRING("wow20"),
         };
         madness_ui_combo_box(STRING("combo box"), &selected_string,
-                                    string_array, ARRAY_SIZE(string_array));
+                             string_array, ARRAY_SIZE(string_array));
 
 
         static u64 val_u64 = 32;
@@ -4017,19 +4011,17 @@ void madness_ui_menu_bar_test()
                 madness_ui_button(STRING("menu sub item"));
                 u64 i = 0;
                 madness_ui_u64(STRING("no"), &i, 0);
-                madness_ui_window_begin(STRING("asdas"),  UI_Window_Flag_Pop_Up);
+                madness_ui_window_begin(STRING("asdas"), UI_Window_Flag_Pop_Up);
                 {
-
                 }
                 madness_ui_window_end();
-
-
             }
             madness_ui_window_end();
         }
         if (madness_ui_menu_bar_item(STRING("option")))
         {
-            madness_ui_window_begin(STRING("option menu"), UI_Window_Flag_Pop_Up/*UI_Window_Flag_Auto_Resize_To_Min_Content*/);
+            madness_ui_window_begin(
+                STRING("option menu"), UI_Window_Flag_Pop_Up/*UI_Window_Flag_Auto_Resize_To_Min_Content*/);
             {
                 madness_ui_button(STRING("menu sub item"));
                 u64 i = 0;
@@ -4039,7 +4031,8 @@ void madness_ui_menu_bar_test()
         }
         if (madness_ui_menu_bar_item(STRING("exit")))
         {
-            madness_ui_window_begin(STRING("exit menu"), UI_Window_Flag_Pop_Up/*UI_Window_Flag_Auto_Resize_To_Min_Content*/);
+            madness_ui_window_begin(
+                STRING("exit menu"), UI_Window_Flag_Pop_Up/*UI_Window_Flag_Auto_Resize_To_Min_Content*/);
             {
                 madness_ui_button(STRING("menu sub item"));
                 u64 i = 0;

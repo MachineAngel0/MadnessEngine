@@ -12,6 +12,7 @@
 #include "ui_madness.h"
 #include "ui_insanity.h"
 #include "../madness_imgui.h"
+#include "../madness_shader_graph.h"
 #include "filesystem.h"
 
 #include "madness_txt.h"
@@ -20,7 +21,7 @@
 
 Editor* editor_init(Memory_System* memory_system, Renderer* renderer,
                     Asset_System* asset_system, Clock* clock, Reflection_Registry* reflection_registry,
-                    Madness_txt* txt)
+                    Madness_txt* txt, Madness_Shader_Graph* shader_graph)
 {
     // editor // allocate memory for the editor
     Editor* editor = memory_system_alloc(memory_system, sizeof(Editor), MEMORY_SUBSYSTEM_EDITOR);
@@ -39,6 +40,7 @@ Editor* editor_init(Memory_System* memory_system, Renderer* renderer,
     editor->clock = clock;
     editor->reflection_registry = reflection_registry;
     editor->memory_system = memory_system;
+    editor->shader_graph = shader_graph;
 
     editor->lowest_ms = INT_MAX;
     editor->highest_ms = 0;
@@ -256,6 +258,15 @@ bool editor_update(Editor* editor)
     if (editor->views[EDITOR_UI_VIEW_INSANITY_UI_TEST])
     {
         insanity_ui_test(editor->clock->delta_time, editor->clock->time_elapsed);
+    }
+    if (editor->views[EDITOR_UI_VIEW_SHADER_GRAPH])
+    {
+        madness_shader_graph_update(editor->shader_graph);
+    }
+    if (editor->views[EDITOR_UI_VIEW_IMGUI_DEMO])
+    {
+        bool open_window = true;
+        ImGui_ShowDemoWindow(&open_window); // Show demo window! :)
     }
 
     PROFILE_ZONE_END(editor_update);

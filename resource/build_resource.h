@@ -16,7 +16,6 @@
 
 #include "particle_system.h"
 
-#include "shader_creation_system.h"
 #include "material_types.h"
 
 #include "scene.h"
@@ -29,7 +28,8 @@
 #include "asset_converter.h"
 #include "asset_system.h"
 
-
+#include "../madness_imgui.h"
+#include "../madness_shader_graph.h"
 
 #include "ui_insanity.h"
 #include "ui_madness.h"
@@ -37,7 +37,7 @@
 #include "ui_chaos_structs_enums.h"
 #include "ui_chaos.h"
 
-#include "../madness_imgui.h"
+
 
 
 

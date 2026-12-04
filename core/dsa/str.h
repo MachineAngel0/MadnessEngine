@@ -2,6 +2,7 @@
 #define STRINGS_H
 
 #include "defines.h"
+#include "allocator.h"
 #include "heap_allocator.h"
 
 //TODO: refactor to ensure immutability, and ease of use with str_builder

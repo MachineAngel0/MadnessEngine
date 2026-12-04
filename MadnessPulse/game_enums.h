@@ -566,7 +566,7 @@ typedef enum Turn_Phase
 
 
 
-typedef enum Game_UI_States
+typedef enum Turn_Based_UI_States
 {
     Game_UI_State_None,
     Game_UI_State_Battle_Log,

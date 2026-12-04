@@ -14,7 +14,7 @@ void lexer_test(void)
 
 Lexer* lexer_init(void)
 {
-    Lexer* lexer = malloc(sizeof(Lexer));
+    Lexer* lexer = platform_allocate(sizeof(Lexer), true);
 
     lexer->position = NULL;
     lexer->line = 0;
@@ -24,6 +24,8 @@ Lexer* lexer_init(void)
     lexer->error_line = 0;
     lexer->tokens = darray_create_reserve(Token, 100);
 
+    // dynamic_array_create_vallocator(Token, 256, 100000);
+
     return lexer;
 }
 
@@ -31,8 +33,11 @@ Lexer* lexer_init(void)
 
 void lexer_free(Lexer* lexer)
 {
+    // dynamic_array_free(lexer->tokens);
     darray_free(lexer->tokens);
-    free(lexer);
+
+    virtual_allocator_released_memory(&lexer->vallocator);
+    platform_free(lexer);
 }
 
 
@@ -49,6 +54,7 @@ void lexer_generate_tokens(Lexer* lexer, const char* file_path)
     fseek(file, 0L, SEEK_SET);
 
     lexer->position = malloc(sz);
+    // lexer->position = virtual_allocator_alloc(lexer->v_allocator, sz, sizeof(size_t));
     fread(lexer->position, 1, sz, file);
 
     fclose(file);
@@ -60,6 +66,7 @@ void lexer_generate_tokens(Lexer* lexer, const char* file_path)
 
         nextToken(lexer, &token);
         darray_push(lexer->tokens, token);
+        // dynamic_array_push(lexer->tokens, &token);
 
         if (token.type == Token_EndOfStream)
         {
@@ -229,6 +236,7 @@ void nextToken(Lexer* lexer, Token* token)
 
     // Initialize token
     token->type = Token_Unknown;
+    //TODO: there is a bug here
     string_builder_append_char(&token->string_builder, *lexer->position);
     token->line = lexer->line;
 

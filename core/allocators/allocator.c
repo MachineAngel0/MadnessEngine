@@ -12,7 +12,7 @@ void allocator_init(Allocator* a, void* backing_buffer, u64 backing_buffer_size,
 
     //we pass in an already allocated chunk of memory in the event,
     //we want to pass in an already allocated allocator memory, say a global allocator, and then one for audio for something similar
-    a->memory = (u8*) backing_buffer;
+    a->memory = (u8*)backing_buffer;
     a->current_offset = 0;
     a->capacity = backing_buffer_size;
     a->name = name;
@@ -38,9 +38,9 @@ void allocator_clear_and_zero(Allocator* a)
 void* allocator_alloc_align(Allocator* a, const u64 mem_request, const u64 align)
 {
     //align the memory
-    uintptr_t curr_ptr = (uintptr_t) a->memory + (uintptr_t) a->current_offset; // get current memory address
+    uintptr_t curr_ptr = (uintptr_t)a->memory + (uintptr_t)a->current_offset; // get current memory address
     uintptr_t offset = align_forward(curr_ptr, align); // offset needed to align memory
-    offset -= (uintptr_t) a->memory; // if zero then memory was already aligned
+    offset -= (uintptr_t)a->memory; // if zero then memory was already aligned
 
     //see if we have space left
     if (offset + mem_request > a->capacity)
@@ -70,6 +70,11 @@ u64 allocator_get_memory_left(const Allocator* a)
     return (a->capacity - a->current_offset);
 }
 
+bool allocator_has_enough_memory_for_request(const Allocator* a, const u64 memory_request)
+{
+    return memory_request + a->current_offset <= a->capacity;
+}
+
 
 void allocator_debug_print(Allocator* a)
 {
@@ -78,7 +83,6 @@ void allocator_debug_print(Allocator* a)
     INFO("ALLOCATOR MEMORY USED: %llu", a->current_offset);
     INFO("ALLOCATOR MEMORY LEFT: %llu", a->capacity - a->current_offset);
 }
-
 
 
 //typically this will be used in local scope, and freed off the stack when done,
@@ -150,5 +154,3 @@ void allocator_test(void)
 
     TEST_REPORT("ALLOCATOR");
 }
-
-

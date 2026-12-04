@@ -14,6 +14,40 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_UNITY_BUILD ON) # UNITY BUILD
 set(UNITY_BUILD_BATCH_SIZE 8)
 
+# TODO: detects the compiler, google clanker generated this
+#[[macro(detect_compilers)
+    # Initialize all flags to FALSE
+    set(COMPILER_IS_MSVC FALSE)
+    set(COMPILER_IS_CLANG_CL FALSE)
+    set(COMPILER_IS_CLANG FALSE)
+    set(COMPILER_IS_APPLE_CLANG FALSE)
+    set(COMPILER_IS_GCC FALSE)
+    set(COMPILER_IS_INTEL FALSE)
+
+    if(MSVC)
+        # MSVC is true for both cl.exe and clang-cl.exe
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+            set(COMPILER_IS_CLANG_CL TRUE)
+        else()
+            set(COMPILER_IS_MSVC TRUE)
+        endif()
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+        set(COMPILER_IS_APPLE_CLANG TRUE)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        set(COMPILER_IS_CLANG TRUE)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        set(COMPILER_IS_GCC TRUE)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Intel|IntelLLVM")
+        set(COMPILER_IS_INTEL TRUE)
+    endif()
+
+    # Optional: Convenience flag for any GCC-like CLI (GCC, Clang, AppleClang)
+    if(COMPILER_IS_GCC OR COMPILER_IS_CLANG OR COMPILER_IS_APPLE_CLANG)
+        set(COMPILER_IS_GNU_LIKE TRUE)
+    else()
+        set(COMPILER_IS_GNU_LIKE FALSE)
+    endif()
+endmacro()]]
 
 if (WIN32)
     set(PKG_CONFIG_EXECUTABLE "C:\\msys64\\mingw64\\bin\\pkg-config.exe")
@@ -81,53 +115,53 @@ find_package(PkgConfig REQUIRED)
 
 include_directories(${Vulkan_INCLUDE_DIRS})
 
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/allocators/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/compiler/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/dsa/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/dsa_threaded/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/maths/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/memory/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/platform/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/core/serialization/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/editor/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/renderer/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/renderer/shaders)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/resource)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/resource/generated)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/Tetris)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR})
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/allocators/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/compiler/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/dsa/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/dsa_threaded/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/maths/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/memory/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/platform/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/core/serialization/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/editor/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/renderer/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/renderer/shaders)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/resource)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/resource/generated)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/Tetris)
 
 #libs
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/cgltf-master)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/ufbx)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/freetype)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main/generated)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main/generated/backends)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui/backends)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes/imnodes)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/cgltf-master)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/ufbx)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/freetype)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main/generated)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/dear_bindings-main/generated/backends)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imgui/backends)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/imgui_lib/imnodes/imnodes)
 
 
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/ability)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/ability_components)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/AI)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/command)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/game_mode)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/unit_component)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/game_serialization)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/z_assets/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/ability)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/ability_components)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/AI)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/command)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/game_mode)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/unit_component)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/game_serialization)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/z_assets/)
 
 
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/MadnessPulse/)
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/Tetris/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/Tetris/)
 
-include_directories(MadnessEngine ${CMAKE_SOURCE_DIR}/lib/tracy_lib/tracy-0.14.1)
-
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/lib/tracy_lib/tracy-0.14.1)
 
 
 add_executable(Madness_Reflection
@@ -232,7 +266,6 @@ set_target_properties(cimgui PROPERTIES
 target_link_libraries(cimgui PUBLIC Vulkan::Vulkan glfw)
 
 
-
 ### CIMNODES ###
 add_library(cimnodes STATIC
         lib/imgui_lib/cimnodes/cimnodes.cpp
@@ -283,6 +316,11 @@ if (WIN32)
     )
     foreach (tgt IN LISTS MADNESS_BUILD_TARGETS)
         target_link_libraries(${tgt} PRIVATE ${MADNESS_WIN_LIBS})
+
+        if (MSVC)
+        target_compile_options(${tgt} PRIVATE /experimental:c11atomics)
+        endif ()
+
     endforeach ()
 endif ()
 if (UNIX)

@@ -230,7 +230,7 @@ spirv_reflect_descriptor_set_info* spriv_reflect_get_descriptor_set(Allocator* f
 spirv_reflect_input_variable_info* spriv_reflect_get_input_variable(Allocator* frame_arena, const char* shader_path)
 {
     //TODO: arena
-    spirv_reflect_input_variable_info* out_reflect_info = malloc(sizeof(spirv_reflect_descriptor_set_info));
+    spirv_reflect_input_variable_info* out_reflect_info = malloc(sizeof(spirv_reflect_input_variable_info));
 
     file_read_data vert_shader_data = {0};
 

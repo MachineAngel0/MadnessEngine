@@ -119,6 +119,10 @@ typedef struct Lexer
     uint32_t error_line;
 
     darray_type(Token)* tokens;
+
+    Virtual_Allocator vallocator;
+
+
 } Lexer;
 
 

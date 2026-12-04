@@ -484,9 +484,9 @@ bool vulkan_device_create2(Renderer* renderer)
     VK_CHECK(vkEnumeratePhysicalDevices(renderer->instance, &physical_device_count, physical_devices));
 
 
-    ARRAY_TYPE(VkPhysicalDevice)* valid_physical_device = array_create(Vulkan_Physical_Device_Suitable,
-                                                                       physical_device_count,
-                                                                       &renderer->allocator); // TODO: scratch alloc
+    ARRAY_TYPE(Vulkan_Physical_Device_Suitable)* valid_physical_device = array_create(Vulkan_Physical_Device_Suitable,
+        physical_device_count,
+        &renderer->allocator); // TODO: scratch alloc
 
 
     // TODO: These requirements should probably be driven by engine configuration.
@@ -1168,10 +1168,7 @@ void vulkan_device_print_info(VkPhysicalDevice current_device, VkSurfaceKHR surf
 
     ARRAY_TYPE(VkExtensionProperties)* available_extensions = array_create(
         VkExtensionProperties, available_extension_count, scratch.allocator);
-    VK_CHECK(vkEnumerateDeviceExtensionProperties(
-        current_device,
-        0,
-        &available_extension_count,
+    VK_CHECK(vkEnumerateDeviceExtensionProperties( current_device, 0, &available_extension_count,
         available_extensions->data));
     available_extensions->num_items = available_extension_count;
 

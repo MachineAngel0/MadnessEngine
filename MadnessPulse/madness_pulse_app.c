@@ -17,6 +17,7 @@
 #include "../resource/particle_system.h"
 #include "../resource/animation_system.h"
 #include "job_system.h"
+#include "../madness_shader_graph.h"
 
 
 bool application_on_resized(const Event_Type code, String sender, String listener_inst, Event_Data context);
@@ -34,6 +35,9 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     app_internal = madness_pulse_app;
     Application_Core* application_core = &madness_pulse_app->application_core;
     Renderer_Plugin* renderer_plugin = &madness_pulse_app->renderer_plugin;
+
+
+    print_toolchain();
 
 
 #ifdef DEBUG_BUILD
@@ -72,9 +76,14 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     //reflection runtimes
     generate_runtime_enums(global_reflection_registry);
     generate_runtime_structs(global_reflection_registry);
+
+    // generate_runtime_enums_madness_pulse_game(global_reflection_registry);
+    // generate_runtime_structs_madness_pulse_game(global_reflection_registry);
+
     generate_runtime_enums_resources(global_reflection_registry);
     generate_runtime_structs_resources(global_reflection_registry);
     generate_runtime_enums_material(global_reflection_registry);
+    generate_runtime_structs_material(global_reflection_registry);
     generate_runtime_structs_material(global_reflection_registry);
     //
     reflection_registry_load_meta_data(global_reflection_registry, Reflection_Runtime_Meta_Data_File_Path);
@@ -150,6 +159,9 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
                   application_core->input_system,
                   application_core->asset_system);
 
+    Madness_Shader_Graph* shader_graph = madness_shader_graph_init(&application_core->memory_system);
+
+
     //NOTE: got moved into the renderer, so we could see renderpass textures
     // madness_imgui_init(&application_core->plat_state, renderer_plugin->renderer);
 
@@ -200,7 +212,7 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
     Editor* editor = editor_init(&application_core->memory_system, renderer_plugin->renderer,
                                  application_core->asset_system,
-                                 &application_core->clock, global_reflection_registry, madness_txt);
+                                 &application_core->clock, global_reflection_registry, madness_txt,shader_graph);
 
 
     filewatcher_init(&application_core->memory_system);
@@ -289,6 +301,7 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
 
         madness_ui_end();
+
 
 
         //render packets

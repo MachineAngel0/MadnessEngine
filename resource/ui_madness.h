@@ -29,12 +29,7 @@
 #define MAX_COMBO_BOX_STATES 100
 #define MAX_EVENT_COUNT 1000
 
-typedef struct PC_UI
-{
-    VkDeviceAddress material_bda;
-    u32 padding1;
-    u32 padding2;
-} PC_UI;
+
 
 typedef struct Material_2D_Param_Data
 {
@@ -541,10 +536,10 @@ MAPI bool madness_ui_u16(String text, u16* i, u32 increment_value);
 MAPI bool madness_ui_u32(String text, u32* i, u32 increment_value);
 MAPI bool madness_ui_u64(String text, u64* i, u64 increment_value);
 
-MAPI bool madness_ui_s8(String text, s32* i, u32 increment_value);
-MAPI bool madness_ui_s16(String text, s32* i, u32 increment_value);
+MAPI bool madness_ui_s8(String text, s8* i, u32 increment_value);
+MAPI bool madness_ui_s16(String text, s16* i, u32 increment_value);
 MAPI bool madness_ui_s32(String text, s32* i, u32 increment_value);
-MAPI bool madness_ui_s64(String text, s32* i, u32 increment_value);
+MAPI bool madness_ui_s64(String text, s64* i, u32 increment_value);
 
 MAPI bool madness_ui_double(String text, double* f, f64 increment_value);
 

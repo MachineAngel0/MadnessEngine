@@ -2,6 +2,7 @@
 #define UI_TYPES_H
 
 
+
 typedef enum UI_Property_Flags
 {
     UI_FLAG_NONE = BITFLAG(0),
@@ -85,6 +86,14 @@ const char* ui_scalar_type_print_fmt[Madness_UI_Scalar_Type_MAX] = {
     [Madness_UI_Scalar_Type_F64] = "%f",
 
 };
+
+
+typedef struct PC_UI
+{
+    VkDeviceAddress material_bda;
+    u32 padding1;
+    u32 padding2;
+} PC_UI;
 
 
 typedef struct UI_Render_Node
