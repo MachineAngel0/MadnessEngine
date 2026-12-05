@@ -70,13 +70,23 @@ typedef enum BUFFER_LAYOUT_TYPE
 } BUFFER_LAYOUT_TYPE;
 
 
-struct SG_Node
+typedef union Shader_Constant_Value
 {
-    int id;
-    const char* name;
-    // node_attribute input_attributes[node_attribute_max];
-    // node_attribute output_attributes[node_attribute_max];
-};
+    u32 u32;
+    f32 f32;
+    vec2s vec2;
+    vec3s vec3;
+    vec4s vec4;
+    mat3s mat3;
+    mat4s mat4;
+} Shader_Constant_Value;
+
+
+typedef struct SG_Shader_Constant
+{
+    Shader_Type type;
+    Shader_Constant_Value value;
+} SG_Shader_Constant;
 
 typedef struct SG_Link
 {
@@ -85,6 +95,25 @@ typedef struct SG_Link
     int end_attr;
 } SG_Link;
 
+typedef struct SG_Node_Slot
+{
+    //NOTE: for ergonomic reasons, im not making them SOA's
+    u32 id;
+    Shader_Type shader_types;
+    const char* display_name;
+} SG_Node_Slot;
+
+typedef struct SG_Node
+{
+    u32 id;
+    const char* node_name;
+
+    SG_Node_Slot* input_slots;
+    u32 input_count;
+
+    SG_Node_Slot* output_slots;
+    u32 output_count;
+} SG_Node;
 
 typedef struct Madness_Shader_Graph
 {
@@ -100,11 +129,14 @@ typedef struct Madness_Shader_Graph
     DYNAMIC_ARRAY_TYPE(SG_Link)* links;
 } Madness_Shader_Graph;
 
+//TODO: at some point dont make it a global static
+static Madness_Shader_Graph* shader_graph;
+
 
 Madness_Shader_Graph* madness_shader_graph_init(Memory_System* memory_system)
 {
-    Madness_Shader_Graph* shader_graph = memory_system_alloc(memory_system, sizeof(Madness_Shader_Graph*),
-                                                             MEMORY_SUBSYSTEM_EDITOR);
+    shader_graph = memory_system_alloc(memory_system, sizeof(Madness_Shader_Graph*),
+                                       MEMORY_SUBSYSTEM_EDITOR);
 
     shader_graph->allocator = memory_system_allocator_create(memory_system, KB(16),
                                                              MEMORY_SUBSYSTEM_EDITOR,
@@ -126,7 +158,7 @@ Madness_Shader_Graph* madness_shader_graph_init(Memory_System* memory_system)
     return shader_graph;
 }
 
-bool madness_shader_graph_shutdown(Madness_Shader_Graph* shader_graph, Memory_System* memory_system)
+bool madness_shader_graph_shutdown(Memory_System* memory_system)
 {
     memory_system_memory_free(memory_system, shader_graph, MEMORY_SUBSYSTEM_EDITOR);
 
@@ -134,7 +166,7 @@ bool madness_shader_graph_shutdown(Madness_Shader_Graph* shader_graph, Memory_Sy
 }
 
 
-void madness_shader_graph_update(Madness_Shader_Graph* shader_graph)
+void madness_shader_graph_update()
 {
     ImGui_Begin("Shader Graph Settings", 0, 0);
     {
@@ -216,13 +248,12 @@ void madness_shader_graph_update(Madness_Shader_Graph* shader_graph)
 
         imnodes_EndNode();
 
+
         for (u32 i = 0; i < shader_graph->links->num_items; i++)
         {
             SG_Link link = dynamic_array_get(shader_graph->links, i, SG_Link);
             imnodes_Link(link.id, link.start_attr, link.end_attr);
-
         }
-
     }
     imnodes_MiniMap(0.2f, ImNodesMiniMapLocation_TopRight, 0, 0);
     imnodes_EndNodeEditor();
@@ -254,8 +285,62 @@ void madness_shader_graph_update(Madness_Shader_Graph* shader_graph)
             }
         }
     }
-
-
 }
+
+
+void node_render(SG_Node* node)
+{
+    imnodes_BeginNode((int)node->id);
+
+    //title bar
+    imnodes_BeginNodeTitleBar();
+    // ImGui_TextUnformatted(node->node_name);
+    ImGui_TextUnformatted("test");
+    imnodes_EndNodeTitleBar();
+
+    static float temp1 = 1.0f;
+    static float temp2 = 1.0f;
+
+    //inputs
+    for (u32 i = 0; i < node->input_count; i++)
+    {
+        imnodes_BeginInputAttribute((int)node->input_slots[i].id, ImNodesPinShape_CircleFilled);
+        ImGui_TextUnformatted(node->input_slots[i].display_name);
+        ImGui_InputFloat("f32", &temp1); // TODO:
+        imnodes_EndInputAttribute();
+    }
+
+    //outputs
+    for (u32 i = 0; i < node->output_count; i++)
+    {
+        imnodes_BeginOutputAttribute((int)node->output_slots[i].id, ImNodesPinShape_CircleFilled);
+        ImGui_TextUnformatted(node->output_slots[i].display_name);
+        ImGui_InputFloat("f32 - 2", &temp2); // TODO:
+        imnodes_EndOutputAttribute();
+    }
+
+    imnodes_EndNode();
+}
+
+
+void node_create(const char* name, SG_Node_Slot* inputs, u32 input_size, SG_Node_Slot* ouputs, u32 ouputs_size)
+{
+}
+
+
+void add_node()
+{
+    SG_Node_Slot inputs[] = {
+        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "value 1"},
+        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "value 2"},
+    };
+
+    SG_Node_Slot ouputs[] = {
+        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "output"},
+    };
+
+    node_create("add", inputs, ARRAY_SIZE(inputs), ouputs, ARRAY_SIZE(ouputs));
+}
+
 
 #endif //MADNESSENGINE_SHADER_GRAPH_H

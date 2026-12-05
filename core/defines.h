@@ -148,7 +148,6 @@ static inline void print_toolchain()
     printf("MTOOLCHAIN_GCC\n");
 #endif
 
-
 }
 
 

@@ -12,7 +12,6 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_UNITY_BUILD ON) # UNITY BUILD
-set(UNITY_BUILD_BATCH_SIZE 8)
 
 # TODO: detects the compiler, google clanker generated this
 #[[macro(detect_compilers)

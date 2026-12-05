@@ -188,10 +188,14 @@ Buffer_Frame_Handle vulkan_buffer_create_frame(Renderer* renderer, Buffer_System
 
 bool vulkan_buffer_destroy(Renderer* renderer, Buffer_Handle handle)
 {
+    MASSERT_FALSE();
+    return true;
 }
 
 bool vulkan_buffer_destroy_frame(Renderer* renderer, Buffer_Frame_Handle handle)
 {
+    MASSERT_FALSE();
+    return true;
 }
 
 Vulkan_Buffer* vulkan_buffer_get(Renderer* renderer, Buffer_Handle buffer_handle)
