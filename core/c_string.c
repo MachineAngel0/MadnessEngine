@@ -230,7 +230,7 @@ bool c_strings_equal(const char* str0, const char* str1)
 }
 
 // Performs variadic string formatting to dest given format string and va_list.
-s32 c_string_format_v(char* dest, const char* format, const va_list va_list)
+s32 c_string_format_v(char* dest, const char* format, va_list va_list)
 {
     // Big, but can fit on the stack.
     char buffer[1024];

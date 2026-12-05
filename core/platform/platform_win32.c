@@ -657,7 +657,7 @@ bool platform_open_file_dialogue(char* out_path, char* start_file_absolute_path)
     }
     ofn.nMaxFile = MAX_PATH;
     ofn.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
-    ofn.lpstrTitle = L"Select an asset";
+    ofn.lpstrTitle = "Select an asset";
 
     return GetOpenFileNameA(&ofn); // returns true if user picked a file
 }

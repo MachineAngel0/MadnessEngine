@@ -1231,7 +1231,7 @@ bool asset_converter_gltf_mesh(Asset_System* asset_system, const char* gltf_path
                 cgltf_node* cgltf_joint = data->skins[skin_idx].joints[joint_idx];
 
                 mat4s* local_mat = &animation_data->resting_pose_local_matrix[joint_idx];
-                cgltf_node_transform_local(cgltf_joint, local_mat->raw); // 16 floats, column-major
+                cgltf_node_transform_local(cgltf_joint, &local_mat->raw[0][0]); // 16 floats, column-major
 
                 size_t parent_idx = 0;
                 if (hash_table_get(joint_name_to_index, cgltf_joint->parent->name, &parent_idx))

@@ -604,8 +604,8 @@ bool ImGui_Reflect_Material(Asset_Registry* asset_registry, Reflection_Registry*
                 ImGui_EndCombo();
             }
 
-            ImGui_DragInt("high", &uuid.high);
-            ImGui_DragInt("low", &uuid.low);
+            ImGui_DragScalar("high",  ImGuiDataType_U64, &uuid.high);
+            ImGui_DragScalar("low",  ImGuiDataType_U64, &uuid.low);
 
             break;
         case REFLECTION_TYPE_MAX:

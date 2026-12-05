@@ -48,8 +48,9 @@
 
 
 //ACTION INTERFACE:
-typedef void (*action_execute)(struct Madness_Pulse_Game*);
-typedef void (*action_skip)(struct Madness_Pulse_Game*);
+typedef struct Madness_Pulse_Game Madness_Pulse_Game;
+typedef void (*action_execute)( Madness_Pulse_Game*);
+typedef void (*action_skip)(Madness_Pulse_Game*);
 
 
 

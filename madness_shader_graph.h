@@ -118,6 +118,7 @@ typedef struct SG_Node
 typedef struct Madness_Shader_Graph
 {
     bool imnodes_init_successful;
+    int current_available_node_id; // TODO: proper management of this
     int current_available_link_id; // TODO: proper management of this
 
 
@@ -127,6 +128,7 @@ typedef struct Madness_Shader_Graph
 
 
     DYNAMIC_ARRAY_TYPE(SG_Link)* links;
+    DYNAMIC_ARRAY_TYPE(SG_Node)* nodes;
 } Madness_Shader_Graph;
 
 //TODO: at some point dont make it a global static
@@ -154,7 +156,7 @@ Madness_Shader_Graph* madness_shader_graph_init(Memory_System* memory_system)
 
     // _dynamic_array_create_vallocator(&shader_graph->links, sizeof(SG_Link), 100, 1000);
     shader_graph->links = dynamic_array_create_allocator(SG_Link, 100, shader_graph->allocator);
-
+    shader_graph->nodes = dynamic_array_create_allocator(SG_Node, 100, shader_graph->allocator);
     return shader_graph;
 }
 
@@ -165,8 +167,39 @@ bool madness_shader_graph_shutdown(Memory_System* memory_system)
     return true;
 }
 
+//forward declare
+void node_render(SG_Node* node);
 
-void madness_shader_graph_update()
+void node_create(const char* name, SG_Node_Slot* inputs, u32 input_size, SG_Node_Slot* outputs, u32 outputs_size)
+{
+    SG_Node node = {};
+    node.id = shader_graph->current_available_node_id++;
+    node.node_name = name;
+    node.input_slots = inputs;
+    node.input_count = input_size;
+    node.output_slots = outputs;
+    node.output_count = outputs_size;
+    dynamic_array_push(shader_graph->nodes, &node);
+
+}
+
+
+void add_node()
+{
+    SG_Node_Slot inputs[] = {
+        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "value 1"},
+        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "value 2"},
+    };
+
+    SG_Node_Slot ouputs[] = {
+        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "output"},
+    };
+
+    node_create("add", inputs, ARRAY_SIZE(inputs), ouputs, ARRAY_SIZE(ouputs));
+}
+
+
+void madness_shader_graph_settings()
 {
     ImGui_Begin("Shader Graph Settings", 0, 0);
     {
@@ -185,68 +218,36 @@ void madness_shader_graph_update()
     }
     ImGui_End();
 
+}
+
+void madness_shader_graph_ui_editor()
+{
+    ImGui_Begin("Shader Graph Editor", 0, 0);
+    {
+        if (ImGui_Button("add node"))
+        {
+            add_node();
+        }
+    }
+    ImGui_End();
+}
+
+
+void madness_shader_graph_update()
+{
+
+    madness_shader_graph_settings();
+    madness_shader_graph_ui_editor();
+
 
     imnodes_BeginNodeEditor();
     {
-        imnodes_BeginNode(1);
-        // inputs
-        imnodes_BeginInputAttribute(0, ImNodesPinShape_CircleFilled);
-        ImGui_Text("input pin");
-        imnodes_EndInputAttribute();
-
-        imnodes_BeginInputAttribute(465, ImNodesPinShape_CircleFilled);
-        ImGui_Text("input pin 2");
-        static float wow;
-        ImGui_InputFloat("value", &wow);
-        imnodes_EndInputAttribute();
-
-        // if (glfwGetKey(window, GLFW_KEY_M) == GLFW_PRESS)
-        // {
-        //     ImNodes::BeginInputAttribute(987);
-        //     ImGui::Text("input pin 2");
-        //     ImNodes::EndInputAttribute();
-        // }
-        imnodes_BeginOutputAttribute(6547, ImNodesPinShape_CircleFilled);
-
-        // ImGui::Text("Out Value");
-
-        ImGui_SetNextItemWidth(shader_graph->node_width);
-        int temp_t = 15;
-        ImGui_InputInt("Add_Output", &temp_t);
-
-        imnodes_EndInputAttribute();
-        imnodes_EndNode();
-
-        imnodes_BeginNode(2);
-        // inputs
-        imnodes_BeginInputAttribute(1, ImNodesPinShape_CircleFilled);
-        ImGui_Text("input pin");
-        imnodes_EndInputAttribute();
-
-        imnodes_BeginInputAttribute(45687, ImNodesPinShape_CircleFilled);
-        ImGui_Text("input pin 2");
-        static float zong;
-        ImGui_InputFloat("value", &zong);
-        imnodes_EndInputAttribute();
-
-        // if (glfwGetKey(window, GLFW_KEY_M) == GLFW_PRESS)
-        // {
-        //     ImNodes::BeginInputAttribute(987);
-        //     ImGui::Text("input pin 2");
-        //     ImNodes::EndInputAttribute();
-        // }
-        imnodes_BeginOutputAttribute(6547, ImNodesPinShape_CircleFilled);
-
-        // ImGui::Text("Out Value");
-
-        ImGui_SetNextItemWidth(shader_graph->node_width);
-        int temp_ts = 64.;
-        ImGui_InputInt("Add_Output", &temp_t);
-
-        imnodes_EndInputAttribute();
-
-
-        imnodes_EndNode();
+        //render nodes
+        for (u32 i = 0; i < shader_graph->nodes->num_items; i++)
+        {
+            SG_Node node = dynamic_array_get(shader_graph->nodes, i, SG_Node);
+            node_render(&node);
+        }
 
 
         for (u32 i = 0; i < shader_graph->links->num_items; i++)
@@ -306,6 +307,7 @@ void node_render(SG_Node* node)
     {
         imnodes_BeginInputAttribute((int)node->input_slots[i].id, ImNodesPinShape_CircleFilled);
         ImGui_TextUnformatted(node->input_slots[i].display_name);
+        ImGui_SetNextItemWidth(shader_graph->node_width);
         ImGui_InputFloat("f32", &temp1); // TODO:
         imnodes_EndInputAttribute();
     }
@@ -315,6 +317,7 @@ void node_render(SG_Node* node)
     {
         imnodes_BeginOutputAttribute((int)node->output_slots[i].id, ImNodesPinShape_CircleFilled);
         ImGui_TextUnformatted(node->output_slots[i].display_name);
+        ImGui_SetNextItemWidth(shader_graph->node_width);
         ImGui_InputFloat("f32 - 2", &temp2); // TODO:
         imnodes_EndOutputAttribute();
     }
@@ -323,24 +326,7 @@ void node_render(SG_Node* node)
 }
 
 
-void node_create(const char* name, SG_Node_Slot* inputs, u32 input_size, SG_Node_Slot* ouputs, u32 ouputs_size)
-{
-}
 
-
-void add_node()
-{
-    SG_Node_Slot inputs[] = {
-        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "value 1"},
-        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "value 2"},
-    };
-
-    SG_Node_Slot ouputs[] = {
-        (SG_Node_Slot){.shader_types = SHADER_TYPE_FLOAT, .display_name = "output"},
-    };
-
-    node_create("add", inputs, ARRAY_SIZE(inputs), ouputs, ARRAY_SIZE(ouputs));
-}
 
 
 #endif //MADNESSENGINE_SHADER_GRAPH_H
