@@ -6,6 +6,9 @@
 #include "ui_madness.h"
 #include "unit_base.h"
 #include "command/command.h"
+#include "dcimgui.h"
+#include "madness_ai.h"
+#include "game_levels.h"
 
 
 void turn_based_game_init(Madness_Pulse_Game* game)

@@ -42,7 +42,7 @@ u64 platform_query_page_size(void)
 void* platform_virtual_allocate_reserve(u64 reserve_size)
 {
     void* memory = mmap(
-        nullptr,
+        NULL,
         (size_t)reserve_size,
         // linux automatically creates the page when you access it, using PROT_NONE means you need to use
         // mprotect(address, size, PROT_READ | PROT_WRITE); to commit it for usage

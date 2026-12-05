@@ -315,11 +315,6 @@ if (WIN32)
     )
     foreach (tgt IN LISTS MADNESS_BUILD_TARGETS)
         target_link_libraries(${tgt} PRIVATE ${MADNESS_WIN_LIBS})
-
-        if (MSVC)
-        target_compile_options(${tgt} PRIVATE /experimental:c11atomics)
-        endif ()
-
     endforeach ()
 endif ()
 if (UNIX)
