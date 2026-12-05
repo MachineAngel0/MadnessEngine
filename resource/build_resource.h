@@ -28,8 +28,8 @@
 #include "asset_converter.h"
 #include "asset_system.h"
 
-#include "../madness_imgui.h"
-#include "../madness_shader_graph.h"
+#include "madness_imgui.h"
+#include "madness_shader_graph.h"
 
 #include "ui_insanity.h"
 #include "ui_madness.h"

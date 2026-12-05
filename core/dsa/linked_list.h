@@ -39,15 +39,12 @@ bool ll_search(Linked_List* linked_list, void* data_to_find, int (*cmp_func)(voi
 //NOTE: YOU CAN PASS IN A STACK ALLOCATED VALUE, but not directly into the params
 // if it is stack allocated, pass it by ref, otherwise if pointer/heap pass directly
 void ll_prepend(Linked_List* linked_list, void* data);
-
 void ll_append(Linked_List* linked_list, void* data);
 
 void ll_insert_before_pos(Linked_List* linked_list, void* data, size_t pos);
-
 void ll_insert_after_pos(Linked_List* linked_list, void* data, size_t pos);
 ;
 void ll_remove_first(Linked_List* linked_list);
-
 void ll_remove_last(Linked_List* linked_list);
 
 // void ll_remove_at(Linked_List* linked_list, int pos){};

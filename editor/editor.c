@@ -11,7 +11,7 @@
 #include "memory/memory_system.h"
 #include "ui_madness.h"
 #include "ui_insanity.h"
-#include "../madness_imgui.h"
+#include "../resource/madness_imgui.h"
 #include "../madness_shader_graph.h"
 #include "filesystem.h"
 

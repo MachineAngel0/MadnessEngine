@@ -17,7 +17,7 @@
 #include "../resource/particle_system.h"
 #include "../resource/animation_system.h"
 #include "job_system.h"
-#include "../madness_shader_graph.h"
+#include "../resource/madness_shader_graph.h"
 
 
 bool application_on_resized(const Event_Type code, String sender, String listener_inst, Event_Data context);
@@ -38,17 +38,6 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
 
     print_toolchain();
-
-
-#ifdef DEBUG_BUILD
-    DEBUG("DEBUG MODE")
-#endif
-#ifdef RELEASE_BUILD
-    DEBUG("RELEASE MODE")
-#endif
-#ifdef TRACY_ENABLE
-    DEBUG("TRACY MODE")
-#endif
 
 
     Platform_Window_Config platform_config;
