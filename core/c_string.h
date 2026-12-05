@@ -1,6 +1,7 @@
 ﻿#ifndef C_STRING_H
 #define C_STRING_H
 
+#include "defines.h"
 
 // Returns the length of the given string.
 MAPI u64 c_string_length(const char* str);

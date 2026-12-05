@@ -4,7 +4,6 @@
 #include "virtual_allocator.h"
 #include "heap_allocator.h"
 #include "array.h"
-#include "Stack_Allocator.h"
 
 
 /* Array layout
