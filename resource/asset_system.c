@@ -445,11 +445,121 @@ bool asset_unload_font(Asset_System* asset_system, Texture_Handle texture_handle
     return false;
 }
 
-Mesh_Handle asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid)
+bool asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid, Mesh_Handle* handle)
 {
-    Mesh_Handle handle = (Mesh_Handle){0};
-    MASSERT(false);
-    return handle;
+    MASSERT(asset_system);
+
+
+    PROFILE_ZONE(asset_load_mesh_uuid)
+
+
+    Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
+
+    Asset_Record* asset_record = allocator_alloc(scratch.allocator, sizeof(Asset_Record));
+    if (!asset_registry_exists_by_uuid(asset_system->asset_registry, uuid, asset_record))
+    {
+        MASSERT_MSG(false, "PLZ CONVERT ASSET")
+        *handle = (Mesh_Handle){0, 0};
+        return false;
+    }
+
+    //TODO: has asset already been loaded
+    // mesh_is_loaded(asset_system, asset_record, out_handle);
+
+
+    //steps:
+    // load mesh and all dependencies like materials
+    // set the data and get back the handle
+    const char* asset_path = string_to_c_string_allocator(asset_record->engine_path, scratch.allocator);
+    FILE* fptr = fopen(asset_path, "rb");
+    Madness_Mesh_Runtime runtime_mesh = {0};
+    asset_mesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
+    fclose(fptr);
+
+
+    //load in the materials and textures
+    Material_Handle* material_handles = allocator_heap_alloc(asset_system->heap_allocator,
+                                                             sizeof(Material_Handle) * runtime_mesh.mesh_count);
+    for (u32 i = 0; i < runtime_mesh.mesh_count; i++)
+    {
+        asset_load_material_uuid(asset_system, runtime_mesh.material_uuid[i], &material_handles[i]);
+    }
+
+
+    if (!mesh_acquire(asset_system, asset_record, &runtime_mesh, handle, material_handles))
+    {
+        MASSERT(false);
+    }
+
+    // Asset_Runtime* mesh_asset = &asset_system->asset_registry->mesh_asset[out_handle->handle];
+    // asset_runtime_set_info_from_record(mesh_asset, out_meta_data, ASSET_STATIC_MESH);
+
+
+    scratch_allocator_end(scratch);
+
+    PROFILE_ZONE_END(asset_load_mesh_uuid)
+
+
+    return true;
+}
+
+bool asset_load_mesh_path_scene(Asset_System* asset_system, const char* engine_asset_path, Mesh_Handle* out_handle)
+{
+    MASSERT(asset_system);
+    MASSERT(engine_asset_path);
+    MASSERT(out_handle);
+
+
+    Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
+    String* asset_path_string = STRING_CREATE_FROM_BUFFER_ALLOCATOR(engine_asset_path, scratch.allocator);
+
+    Asset_Record* asset_record = allocator_alloc(scratch.allocator, sizeof(Asset_Record));
+    if (!asset_registry_exists_by_engine_path(asset_system->asset_registry, asset_path_string, asset_record))
+    {
+        MASSERT_MSG(false, "PLZ CONVERT ASSET")
+        *out_handle = (Mesh_Handle){0, 0};
+        return false;
+    }
+
+    //TODO: has asset already been loaded
+    // mesh_is_loaded(asset_system, asset_record, out_handle);
+
+
+    //steps:
+    // load mesh and all dependencies like materials
+    // set the data and get back the handle
+    FILE* fptr = fopen(engine_asset_path, "rb");
+    Madness_Mesh_Runtime runtime_mesh = {0};
+    asset_mesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
+    fclose(fptr);
+
+
+    //load in the materials and textures
+    Material_Handle* material_handles = allocator_heap_alloc(asset_system->heap_allocator,
+                                                             sizeof(Material_Handle) * runtime_mesh.mesh_count);
+    for (u32 i = 0; i < runtime_mesh.mesh_count; i++)
+    {
+        asset_load_material_uuid(asset_system, runtime_mesh.material_uuid[i], &material_handles[i]);
+    }
+
+
+    if (!mesh_acquire(asset_system, asset_record, &runtime_mesh, out_handle, material_handles))
+    {
+        MASSERT(false);
+    }
+
+    // Asset_Runtime* mesh_asset = &asset_system->asset_registry->mesh_asset[out_handle->handle];
+    // asset_runtime_set_info_from_record(mesh_asset, out_meta_data, ASSET_STATIC_MESH);
+    scratch_allocator_end(scratch);
+
+    scene_add_mesh(asset_system->scene, asset_record->uuid, *out_handle, runtime_mesh.mesh_count, material_handles);
+
+
+
+    return true;
+
+
+
 }
 
 bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_path, Mesh_Handle* out_handle)
@@ -504,6 +614,7 @@ bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_p
 
 
     scratch_allocator_end(scratch);
+
 
     PROFILE_ZONE_END(asset_load_mesh_path)
 

@@ -1678,7 +1678,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.name = "mesh_count",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
-			.offset = offsetof(Madness_Mesh, mesh_count)
+			.offset = offsetof(Madness_Mesh, submesh_count)
 		},
 		{
 			.name = "mesh_uuid",

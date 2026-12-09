@@ -147,6 +147,8 @@ MINLINE bool c_string_is_source_asset_extension(const char* path)
 
 ///////////////// RESOURCES COUNTS //////////////////////
 #define MAX_MESH_COUNT 1024u
+
+// TODO: this is likely to be way lower, since our game only loads in like 20 skinned models at any given time
 #define MAX_SKINNED_MESH_COUNT 1024u
 
 #define MAX_TRANSFORM_COUNT (MAX_MESH_COUNT + MAX_SKINNED_MESH_COUNT)
@@ -262,6 +264,15 @@ typedef struct Particle_Effect_Handle
 
 ///////////////// ASSETS  //////////////////////
 
+typedef enum Asset_Load_State
+{
+    ASSET_LOAD_STATE_UNLOADED,
+    ASSET_LOAD_STATE_LOADING,
+    ASSET_LOAD_STATE_UPLOADING,
+    ASSET_LOAD_STATE_READY,
+    ASSET_LOAD_STATE_FAILED,
+    ASSET_LOAD_STATE_MAX,
+} Asset_Load_State;
 
 typedef enum Asset_Type
 {
@@ -844,9 +855,8 @@ typedef struct Madness_Mesh_Instance{
 }Madness_Mesh_Instance;
 
 
-typedef struct Madness_Mesh
-{
-    u32 mesh_count;
+typedef struct Madness_Mesh{
+    u32 submesh_count;
     MADNESS_UUID mesh_uuid; // just a single value
     Madness_SubMesh* mesh_data;
     MADNESS_UUID* material_uuid;
@@ -1092,6 +1102,32 @@ typedef struct Texture_System
 
 } Texture_System;
 
+
+
+typedef struct Scene_Mesh
+{
+    //load in the original mesh, load in the material if not already loaded, load in the custom material?
+
+    Mesh_Handle mesh_handle;
+    MADNESS_UUID source_mesh_uuid;
+    u32 mesh_index;
+    u32 submesh_count;
+
+
+
+    //instance specific data
+    Transform_Handle transform_handle;
+    Material_Handle* source_material_handles;
+    Shader_Pipeline_Hash* pipeline_hash;
+
+    //TODO: just working on the default with true instancing support, then add custom/override material support
+    //editor data - TODO: we can always strip this if needed
+    MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
+    Material_Asset* material_override;
+    Material_Handle* material_override_handles;
+
+} Scene_Mesh_Instance;
+
 typedef struct Scene
 {
     String* scene_name;
@@ -1106,6 +1142,10 @@ typedef struct Scene
 
     mat4s* world_transforms; //the count is the same as the transform_count
 
+    //an array of every mesh, that gets walked by the renderer
+    //we can remove by doing a remove swap, order is not important, since it gets sorted later
+    Scene_Mesh_Instance* scene_mesh;
+    u32 scene_mesh_count;
 
     //TODO: i dont need it rn but could be useful
     // since we know static doesn't change we can cache the transforms

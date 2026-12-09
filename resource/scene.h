@@ -4,37 +4,11 @@
 #include "resource_types.h"
 
 
-
 //should I keep two representations loaded? one that turns into the engine/editable asset and one thats for runtime?
-typedef struct Scene_Mesh_Instance
-{
-    MADNESS_UUID source_mesh_uuid;
-    MADNESS_UUID mesh_uuid;
-    Mesh_Handle mesh_handle;
 
-    //instance specific data
-    Transform_Handle* transform;
-    Material_Asset* material;
-    Material_Handle* handle;
-} Scene_Mesh_Instance;
+//TODO: a first pass should no worry about the individual overrides but to get a working verision up that supports instancing properly
 
-typedef struct Scene_Mesh
-{
-    MADNESS_UUID* mesh_uuid;
-    Mesh_Handle* mesh_handle;
-
-    //instance specific data
-    Transform* transform;
-    Material_Asset* material; // should the prefab override the material? or should the mesh instance do that?
-    Material_Handle* handle; // should the prefab override the material? or should the mesh instance do that?
-} Scene_Mesh;
-
-
-
-void scene_add_mesh()
-{
-}
-
+//TODO: this should be editable, overwriting the material and position mainly
 
 
 struct Scene_File
@@ -56,7 +30,10 @@ struct Scene_File
     MADNESS_UUID* skinned_meshes;
 
 
-    bool unimplemented;
+    //an array of every mesh, that gets walked by the renderer
+    //we can remove by doing a remove swap, order is not important, since it gets sorted later
+    Scene_Mesh_Instance* scene_mesh;
+    u32 count;
 };
 
 
@@ -74,6 +51,32 @@ void scene_save(Scene* scene);
 void scene_load(Scene* scene, String* scene_to_open);
 
 
+void scene_add_mesh(Asset_System* asset_system, Scene* scene, Madness_Mesh* madness_mesh, Mesh_Handle mesh_handle)
+{
+    Scene_Mesh_Instance* scene_mesh_to_fill = &scene->scene_mesh[scene->scene_mesh_count];
+
+    //source mesh data
+    scene_mesh_to_fill->source_mesh_uuid = madness_mesh->mesh_uuid;
+    scene_mesh_to_fill->mesh_index = mesh_handle.handle;
+    scene_mesh_to_fill->mesh_handle = mesh_handle;
+    scene_mesh_to_fill->submesh_count = madness_mesh->submesh_count;
+
+    //instance data
+    scene_get_transform(scene, scene_mesh_to_fill->transform_handle);
+    //TODO: idk about a copy that seems a little weird
+    scene_mesh_to_fill->source_material_handles = madness_mesh->material_handles;
+    for (size_t submesh_idx = 0; submesh_idx < madness_mesh->submesh_count; submesh_idx++)
+    {
+        scene_mesh_to_fill->pipeline_hash[submesh_idx] = material_system_get_shader_asset(
+                  asset_system, scene_mesh_to_fill->source_material_handles[submesh_idx])->shader_pipeline_hash;
+    }
+
+    //TODO: overrides
+    // MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
+    // Material_Asset* material_override;
+    // Material_Handle* material_override_handles;
+
+}
 
 
 #endif //SCENE_H

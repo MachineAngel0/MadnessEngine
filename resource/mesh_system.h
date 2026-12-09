@@ -84,7 +84,7 @@ bool mesh_acquire(Asset_System* asset_system, Asset_Record* asset_record, Madnes
     //TODO: find a slot for the mesh asset/metadata, also lazy load this asset, if it has already been loaded
     const u32 mesh_asset_index = mesh_system->madness_mesh_count;
     Madness_Mesh* madness_mesh = &mesh_system->madness_mesh[mesh_system->madness_mesh_count++];
-    madness_mesh->mesh_count = mesh_asset->mesh_count;
+    madness_mesh->submesh_count = mesh_asset->mesh_count;
     madness_mesh->mesh_data = mesh_asset->submeshes;
     madness_mesh->material_uuid = mesh_asset->material_uuid;
     madness_mesh->material_handles = in_material_handles;
@@ -143,6 +143,14 @@ bool mesh_acquire(Asset_System* asset_system, Asset_Record* asset_record, Madnes
 
 
     return true;
+}
+
+bool mesh_acquire2(Asset_System* asset_system, Asset_Record* asset_record, Madness_Mesh_Runtime* mesh_asset,
+                  Mesh_Handle* out_handle, Material_Handle* in_material_handles)
+{
+
+
+
 }
 
 

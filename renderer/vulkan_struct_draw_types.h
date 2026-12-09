@@ -155,7 +155,7 @@ typedef struct Vulkan_Skinned_Renderable
     Skinned_GPU_Renderable skinned_render_item;
 } Vulkan_Skinned_Renderable;
 
-typedef struct Vulkav_Mesh_Renderable
+typedef struct Vulkan_Mesh_Renderable
 {
     // Shader_Sort_Key shader_sort_key; // TODO: for another time
     Shader_Pipeline_Hash pipeline_hash;
@@ -254,6 +254,11 @@ typedef struct Vulkan_Skinned_Mesh_Render_List
 // -> oqaque meshes -> sort by pipeline -> create renderables and indirect draws
 // -> transparent meshes -> sort by depth -> create renderables and indirect draws
 // -> shadow meshes -> sort by pipeline -> create renderables and indirect draws
+
+
+
+
+
 
 
 #endif //VULKAN_STRUCT_DRAW_TYPES_H

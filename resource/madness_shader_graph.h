@@ -19,7 +19,7 @@ typedef enum Shader_Type
     SHADER_TYPE_MAX,
 } Shader_Type;
 
-const char* shader_type_lookup[SHADER_TYPE_MAX] =
+const char* const shader_type_lookup[SHADER_TYPE_MAX] =
 {
     [SHADER_TYPE_FLOAT] = "float",
     [SHADER_TYPE_U32] = "uint",
@@ -30,7 +30,7 @@ const char* shader_type_lookup[SHADER_TYPE_MAX] =
     [SHADER_TYPE_MAT4] = "mat4",
 };
 
-const char* shader_type_io_lookup[SHADER_TYPE_MAX] =
+const char* const shader_type_io_lookup[SHADER_TYPE_MAX] =
 {
     [SHADER_TYPE_FLOAT] = "float",
     [SHADER_TYPE_U32] = "flat uint",
@@ -122,8 +122,8 @@ typedef struct SG_Node
     u32 input_count;
     u32 output_count;
 
-    SG_Node_Slot input_slots[SLOT_SIZE];
-    SG_Node_Slot output_slots[SLOT_SIZE];
+    SG_Node_Slot* input_slots;
+    SG_Node_Slot* output_slots;
 
     const char* node_name;
 } SG_Node;
@@ -134,8 +134,7 @@ typedef struct Madness_Shader_Graph
     // TODO: proper management of this
     int current_available_node_id;
     int current_available_link_id;
-    int current_available_input_id;
-    int current_available_output_id;
+    int current_available_attribute_id;
 
 
     f32 node_width;
@@ -162,11 +161,8 @@ void madness_shader_graph_settings();
 void madness_shader_graph_ui_editor();
 
 //node structure
-SG_Node* node_create(const char* name);
-void node_add_input(SG_Node* node, const char* display_name, Shader_Type type, Shader_Constant_Value value);
-void node_add_output(SG_Node* node, const char* display_name, Shader_Type type);
-void node_finalize(SG_Node* node);
-// void node_destroy(SG_Node* node); // probably by id and not node object
+void node_create(const char* display_name, const SG_Node_Slot* inputs, u32 inputs_size, const SG_Node_Slot* outputs,
+                 u32 outputs_size);
 void node_render(SG_Node* node);
 
 //node types
@@ -177,51 +173,7 @@ void node_mul();
 void node_div();
 
 
-bool node_create2(const char* display_name, SG_Node_Slot* inputs, u32 inputs_size, SG_Node_Slot* outputs,
-                  u32 outputs_size)
-{
-    SG_Node node;
-    node.id = shader_graph->current_available_node_id++;
-    node.input_count = inputs_size;
-    node.output_count = outputs_size;
 
-    node.input_slots = allocator_alloc(shader_graph->allocator, inputs_size * sizeof(SG_Node_Slot));
-    node.output_slots =
-
-
-    for (u32 i = 0; i < inputs_size; i++)
-    {
-        SG_Node_Slot* input = &node->input_slots[node->input_count];
-        input->id = shader_graph->current_available_input_id++;
-        input->display_name = c_string_duplicate_allocator(display_name, shader_graph->allocator);
-        input->shader_type = type;
-        input->constant_value = value;
-
-
-        node->input_count++;
-    }
-
-    for (u32 i = 0; i < outputs_size; i++)
-    {
-    }
-
-
-
-
-}
-
-void node_add2()
-{
-    SG_Node_Slot inputs[] = {
-        {.id = 0, .display_name = "val1", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 1.0f,},
-        {.id = 0, .display_name = "val2", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 5.0f,},
-    };
-    SG_Node_Slot outputs[] = {
-        {.id = 0, .display_name = "output", .shader_type = SHADER_TYPE_FLOAT,}
-    };
-
-    node_create2("add", inputs, ARRAY_SIZE(inputs), outputs, ARRAY_SIZE(outputs));
-}
 
 
 #endif //MADNESSENGINE_SHADER_GRAPH_H

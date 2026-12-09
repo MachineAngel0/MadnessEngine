@@ -19,6 +19,8 @@ typedef struct Allocator
     bool uses_virtual_memory;*/
 
     const char* name;
+
+
 } Allocator;
 
 typedef Allocator Frame_Allocator;

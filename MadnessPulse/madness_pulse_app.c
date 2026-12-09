@@ -154,11 +154,16 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     //NOTE: got moved into the renderer, so we could see renderpass textures
     // madness_imgui_init(&application_core->plat_state, renderer_plugin->renderer);
 
-    Mesh_Handle mesh_handle;
-    asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh", &mesh_handle);
+    Mesh_Handle mesh_handle_cube;
+    Mesh_Handle mesh_handle_floor;
+    // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh", &mesh_handle);
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/damaged_helmet_gltf/DamagedHelmet.mmesh", &mesh_handle);
-    asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
-                         &mesh_handle);
+    // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
+                         // &mesh_handle);
+
+    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh", &mesh_handle_cube);
+    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
+                         &mesh_handle_floor);
 
 
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/FlightHelmet_gltf/FlightHelmet.mmesh", &mesh_handle);

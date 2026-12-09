@@ -22,23 +22,19 @@ void vulkan_frame_data_init(Renderer* renderer)
                                                                    transform_buffer_memory_size);
 
 
-
     renderer->material_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
                                                            BUFFER_TYPE_STORAGE_GPU, MATERIAL_BUFFER_SIZE);
 
     renderer->material_record_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
                                                                   BUFFER_TYPE_STORAGE_GPU,
                                                                   sizeof(Material_Record) * MAX_MATERIAL_COUNT);
-
-
 }
 
 
 void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, Vulkan_Command_Buffer* command_buffer)
 {
     vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, "Transform",
-                                              (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
-
+                                                  (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
 
 
     //transform data
@@ -74,7 +70,7 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
 
 
     vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, "Skinned",
-                                              (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
+                                                  (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
 
     //skinned matrix
     if (vulkan_buffer_frame_staging_upload(renderer, renderer->skinned_matrix_buffer,
@@ -112,11 +108,11 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
 
 
     vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, "Material",
-                                              (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
+                                                  (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
     //Material
     vulkan_buffer_frame_staging_upload(renderer, renderer->material_buffer, command_buffer,
-                                   render_packet->material_packet.material_buffer,
-                                   render_packet->material_packet.material_buffer_byte_size);
+                                       render_packet->material_packet.material_buffer,
+                                       render_packet->material_packet.material_buffer_byte_size);
 
     VkBufferMemoryBarrier2 material_barrier = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
@@ -137,8 +133,8 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
 
 
     vulkan_buffer_frame_staging_upload(renderer, renderer->material_record_buffer, command_buffer,
-                               render_packet->material_packet.material_records,
-                               render_packet->material_packet.material_records_byte_size);
+                                       render_packet->material_packet.material_records,
+                                       render_packet->material_packet.material_records_byte_size);
 
     VkBufferMemoryBarrier2 material_record_barrier = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
@@ -159,11 +155,7 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
 
 
     vulkan_command_buffer_debug_label_end(renderer, command_buffer);
-
-
 }
-
-
 
 
 

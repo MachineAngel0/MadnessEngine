@@ -780,7 +780,7 @@ bool asset_converter_gltf_mesh(Asset_System* asset_system, const char* gltf_path
     Madness_Mesh* madness_mesh = allocator_alloc(scratch.allocator,
                                                  sizeof(Madness_Mesh));
 
-    madness_mesh->mesh_count = data->meshes_count;
+    madness_mesh->submesh_count = data->meshes_count;
     madness_mesh->mesh_data = allocator_alloc(scratch.allocator,
                                               sizeof(Madness_SubMesh) * data->meshes_count);
 
@@ -1369,7 +1369,7 @@ bool asset_converter_gltf_mesh(Asset_System* asset_system, const char* gltf_path
     {
         Madness_Skinned_Mesh_Runtime sk_mesh_runtime;
         sk_mesh_runtime.version = 1;
-        sk_mesh_runtime.mesh_count = madness_mesh->mesh_count;
+        sk_mesh_runtime.mesh_count = madness_mesh->submesh_count;
         sk_mesh_runtime.submeshes = madness_mesh->mesh_data;
         sk_mesh_runtime.mesh_gpu_upload = gpu_data;
         sk_mesh_runtime.material_uuid = material_uuids;
@@ -1408,7 +1408,7 @@ bool asset_converter_gltf_mesh(Asset_System* asset_system, const char* gltf_path
         //build our engine format
         Madness_Mesh_Runtime engine_format = {0};
         engine_format.version = 1;
-        engine_format.mesh_count = madness_mesh->mesh_count;
+        engine_format.mesh_count = madness_mesh->submesh_count;
         engine_format.submeshes = madness_mesh->mesh_data;
         engine_format.mesh_gpu_upload = gpu_data;
         engine_format.material_uuid = material_uuids;

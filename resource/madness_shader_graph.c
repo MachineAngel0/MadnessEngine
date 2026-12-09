@@ -17,8 +17,7 @@ Madness_Shader_Graph* madness_shader_graph_init(Memory_System* memory_system)
 
     shader_graph->current_available_node_id = 0;
     shader_graph->current_available_link_id = 0;
-    shader_graph->current_available_input_id = 0;
-    shader_graph->current_available_output_id = 0;
+    shader_graph->current_available_attribute_id = 0;
 
 
     shader_graph->imnodes_init_successful = true;
@@ -63,7 +62,6 @@ void madness_shader_graph_settings()
         {
             //TODO:
         }
-
     }
     ImGui_End();
 }
@@ -92,14 +90,17 @@ void madness_shader_graph_ui_editor()
 
             static Shader_Type add_constant_type1;
             static Shader_Type add_constant_type2;
-            ImGui_ComboChar("add constant type 1", &add_constant_type1, &shader_type_lookup, ARRAY_SIZE(shader_type_lookup));
-            ImGui_ComboChar("add constant type 2", &add_constant_type2, &shader_type_lookup, ARRAY_SIZE(shader_type_lookup));
+            ImGui_ComboChar("add constant type 1", &add_constant_type1, &shader_type_lookup,
+                            ARRAY_SIZE(shader_type_lookup));
+            ImGui_ComboChar("add constant type 2", &add_constant_type2, &shader_type_lookup,
+                            ARRAY_SIZE(shader_type_lookup));
 
             break;
         case SG_NODE_SUB:
             static Shader_Type sub_constant_type1;
             static Shader_Type sub_constant_type2;
-            ImGui_ComboChar("sub constant type 1", &sub_constant_type1, &shader_type_lookup,                            ARRAY_SIZE(shader_type_lookup));
+            ImGui_ComboChar("sub constant type 1", &sub_constant_type1, &shader_type_lookup,
+                            ARRAY_SIZE(shader_type_lookup));
             ImGui_ComboChar("sub constant type 2", &sub_constant_type2, &shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
@@ -108,7 +109,8 @@ void madness_shader_graph_ui_editor()
         case SG_NODE_MUL:
             static Shader_Type mul_constant_type1;
             static Shader_Type mul_constant_type2;
-            ImGui_ComboChar("mul constant type 1", &mul_constant_type1, &shader_type_lookup,                            ARRAY_SIZE(shader_type_lookup));
+            ImGui_ComboChar("mul constant type 1", &mul_constant_type1, &shader_type_lookup,
+                            ARRAY_SIZE(shader_type_lookup));
             ImGui_ComboChar("mul constant type 2", &mul_constant_type2, &shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
@@ -116,7 +118,8 @@ void madness_shader_graph_ui_editor()
         case SG_NODE_DIV:
             static Shader_Type div_constant_type1;
             static Shader_Type div_constant_type2;
-            ImGui_ComboChar("div constant type 1", &div_constant_type1, &shader_type_lookup,                            ARRAY_SIZE(shader_type_lookup));
+            ImGui_ComboChar("div constant type 1", &div_constant_type1, &shader_type_lookup,
+                            ARRAY_SIZE(shader_type_lookup));
             ImGui_ComboChar("div constant type 2", &div_constant_type2, &shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
@@ -207,6 +210,7 @@ void madness_shader_graph_update()
             if (link.id == link_id)
             {
                 dynamic_array_remove_swap(shader_graph->links, i);
+                i--;
             }
         }
     }
@@ -216,6 +220,7 @@ void madness_shader_graph_update()
 void node_render(SG_Node* node)
 {
     imnodes_BeginNode((int)node->id);
+
 
     //title bar
     imnodes_BeginNodeTitleBar();
@@ -229,47 +234,38 @@ void node_render(SG_Node* node)
     //inputs
     for (u32 i = 0; i < node->input_count; i++)
     {
-        SG_Node_Slot* slot = &node->input_slots[i];
-        imnodes_BeginInputAttribute((int)slot->id, ImNodesPinShape_CircleFilled);
-        ImGui_TextUnformatted(slot->display_name);
+        SG_Node_Slot* islot = &node->input_slots[i];
+        imnodes_BeginInputAttribute((int)islot->id, ImNodesPinShape_CircleFilled);
+        ImGui_TextUnformatted(islot->display_name);
         ImGui_SetNextItemWidth(shader_graph->node_width);
-        ImGui_InputFloat(slot->display_name, &temp1); // TODO:
+        ImGui_PushIDInt(islot->id);
+        ImGui_InputFloat(islot->display_name, &islot->constant_value.f32); // TODO:
+        ImGui_PopID();
         imnodes_EndInputAttribute();
     }
 
     //outputs
     for (u32 i = 0; i < node->output_count; i++)
     {
-        SG_Node_Slot* slot = &node->output_slots[i];
-        imnodes_BeginOutputAttribute((int)slot->id, ImNodesPinShape_CircleFilled);
-        ImGui_TextUnformatted(slot->display_name);
+        SG_Node_Slot* oslot = &node->output_slots[i];
+        imnodes_BeginOutputAttribute((int)oslot->id, ImNodesPinShape_CircleFilled);
+        ImGui_TextUnformatted(oslot->display_name);
         ImGui_SetNextItemWidth(shader_graph->node_width);
-        ImGui_InputFloat(slot->display_name, &temp2); // TODO:
+        ImGui_PushIDInt(oslot->id);
+        ImGui_InputFloat(oslot->display_name, &oslot->constant_value.f32); // TODO:
+        ImGui_PopID();
         imnodes_EndOutputAttribute();
     }
+
 
     imnodes_EndNode();
 }
 
 
-SG_Node* node_create(const char* name)
-{
-    SG_Node* node = allocator_alloc(shader_graph->allocator, sizeof(SG_Node));
-    node->id = shader_graph->current_available_node_id++;
-    node->node_name = c_string_duplicate_allocator(name, shader_graph->allocator);
-    node->input_count = 0;
-    node->output_count = 0;
-
-    memset(node->input_slots, 0, sizeof(SG_Node_Slot) * SLOT_SIZE);
-    memset(node->output_slots, 0, sizeof(SG_Node_Slot) * SLOT_SIZE);
-
-    return node;
-}
-
 void node_add_input(SG_Node* node, const char* display_name, const Shader_Type type, const Shader_Constant_Value value)
 {
     SG_Node_Slot* input = &node->input_slots[node->input_count];
-    input->id = shader_graph->current_available_input_id++;
+    input->id = shader_graph->current_available_attribute_id++;
     input->display_name = c_string_duplicate_allocator(display_name, shader_graph->allocator);
     input->shader_type = type;
     input->constant_value = value;
@@ -281,7 +277,7 @@ void node_add_input(SG_Node* node, const char* display_name, const Shader_Type t
 void node_add_output(SG_Node* node, const char* display_name, Shader_Type type)
 {
     SG_Node_Slot* output = &node->output_slots[node->output_count];
-    output->id = shader_graph->current_available_input_id++;
+    output->id = shader_graph->current_available_attribute_id++;
     output->display_name = c_string_duplicate_allocator(display_name, shader_graph->allocator);
     output->shader_type = type;
     output->constant_value.f32 = 0; // TODO: should be a switch based on type
@@ -294,47 +290,104 @@ void node_finalize(SG_Node* node)
     dynamic_array_push(shader_graph->nodes, node);
 }
 
-// void node_destroy(SG_Node* node); // probably by id and not node object
+
+void node_create(const char* display_name, const SG_Node_Slot* inputs, const u32 inputs_size,
+                 const SG_Node_Slot* outputs, const u32 outputs_size)
+{
+    SG_Node node;
+    node.id = shader_graph->current_available_node_id++;
+    node.input_count = inputs_size;
+    node.output_count = outputs_size;
+    node.node_name = c_string_duplicate_allocator(display_name, shader_graph->allocator);
+
+    node.input_slots = allocator_alloc(shader_graph->allocator, inputs_size * sizeof(SG_Node_Slot));
+    node.output_slots = allocator_alloc(shader_graph->allocator, outputs_size * sizeof(SG_Node_Slot));
+
+
+    for (u32 i = 0; i < inputs_size; i++)
+    {
+        SG_Node_Slot in_param_inputs = inputs[i];
+        SG_Node_Slot* node_inputs = &node.input_slots[i];
+
+        node_inputs->id = shader_graph->current_available_attribute_id++;
+        node_inputs->display_name = c_string_duplicate_allocator(in_param_inputs.display_name, shader_graph->allocator);
+        node_inputs->shader_type = in_param_inputs.shader_type;
+        node_inputs->constant_value = in_param_inputs.constant_value;
+    }
+
+    for (u32 i = 0; i < outputs_size; i++)
+    {
+        SG_Node_Slot in_param_outputs = outputs[i];
+        SG_Node_Slot* node_outputs = &node.output_slots[i];
+
+        node_outputs->id = shader_graph->current_available_attribute_id++;
+        node_outputs->display_name = c_string_duplicate_allocator(in_param_outputs.display_name,
+                                                                  shader_graph->allocator);
+        node_outputs->shader_type = in_param_outputs.shader_type;
+        node_outputs->constant_value = in_param_outputs.constant_value;
+    }
+
+    dynamic_array_push(shader_graph->nodes, &node);
+}
+
 
 void node_constant()
 {
-    SG_Node* node = node_create("constant");
-    node_add_output(node, "value", SHADER_TYPE_FLOAT);
-    node_finalize(node);
+    SG_Node_Slot outputs[] = {
+        {.id = 0, .display_name = "output", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 0.0f},
+    };
+
+    node_create("constant", NULL, 0, outputs, ARRAY_SIZE(outputs));
 }
 
 void node_add()
 {
-    SG_Node* node = node_create("add");
-    node_add_input(node, "val1", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 1.0f});
-    node_add_input(node, "val2", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 5.0f});
-    node_add_output(node, "output", SHADER_TYPE_FLOAT);
-    node_finalize(node);
+    SG_Node_Slot inputs[] = {
+        {.id = 0, .display_name = "val1", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 1.0f,},
+        {.id = 0, .display_name = "val2", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 5.0f,},
+    };
+    SG_Node_Slot outputs[] = {
+        {.id = 0, .display_name = "output", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 0.0f},
+    };
+
+    node_create("add", inputs, ARRAY_SIZE(inputs), outputs, ARRAY_SIZE(outputs));
 }
 
 void node_sub()
 {
-    SG_Node* node = node_create("sub");
-    node_add_input(node, "val1", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 1.0f});
-    node_add_input(node, "val2", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 5.0f});
-    node_add_output(node, "output", SHADER_TYPE_FLOAT);
-    node_finalize(node);
+    SG_Node_Slot inputs[] = {
+        {.id = 0, .display_name = "val1", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 1.0f,},
+        {.id = 0, .display_name = "val2", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 5.0f,},
+    };
+    SG_Node_Slot outputs[] = {
+        {.id = 0, .display_name = "output", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 0.0f},
+    };
+
+    node_create("sub", inputs, ARRAY_SIZE(inputs), outputs, ARRAY_SIZE(outputs));
 }
 
 void node_mul()
 {
-    SG_Node* node = node_create("mul");
-    node_add_input(node, "val1", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 1.0f});
-    node_add_input(node, "val2", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 5.0f});
-    node_add_output(node, "output", SHADER_TYPE_FLOAT);
-    node_finalize(node);
+    SG_Node_Slot inputs[] = {
+        {.id = 0, .display_name = "val1", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 1.0f,},
+        {.id = 0, .display_name = "val2", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 5.0f,},
+    };
+    SG_Node_Slot outputs[] = {
+        {.id = 0, .display_name = "output", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 0.0f},
+    };
+
+    node_create("mul", inputs, ARRAY_SIZE(inputs), outputs, ARRAY_SIZE(outputs));
 }
 
 void node_div()
 {
-    SG_Node* node = node_create("div");
-    node_add_input(node, "val1", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 1.0f});
-    node_add_input(node, "val2", SHADER_TYPE_FLOAT, (Shader_Constant_Value){.f32 = 5.0f});
-    node_add_output(node, "output", SHADER_TYPE_FLOAT);
-    node_finalize(node);
+    SG_Node_Slot inputs[] = {
+        {.id = 0, .display_name = "val1", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 1.0f,},
+        {.id = 0, .display_name = "val2", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 5.0f,},
+    };
+    SG_Node_Slot outputs[] = {
+        {.id = 0, .display_name = "output", .shader_type = SHADER_TYPE_FLOAT, .constant_value.f32 = 0.0f},
+    };
+
+    node_create("div", inputs, ARRAY_SIZE(inputs), outputs, ARRAY_SIZE(outputs));
 }
