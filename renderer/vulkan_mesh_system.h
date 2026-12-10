@@ -25,10 +25,7 @@ bool mesh_system_upload_data_into_buffers(Renderer* renderer, Vulkan_Mesh_System
                                           bool is_initial_submit);
 
 
-void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
-                                             Render_Packet* render_packet,
-                                             Vulkan_Command_Buffer* graphics_command_buffer,
-                                             Vulkan_Mesh_Render_List* render_list);
+
 
 void vulkan_mesh_system_construct_skinned_draw_lists(Renderer* renderer,
                                                      Render_Packet* render_packet,

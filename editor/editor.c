@@ -630,7 +630,6 @@ void editor_scene_view(Editor* editor)
         {
             Scene_Mesh_Instance* mesh_instance = &scene->scene_mesh[mesh_idx];
 
-            // ImGui_PushIDInt(mesh_instance->mesh_index);
             ImGui_PushIDInt(mesh_idx);
 
             ImGui_Text("mesh_handle : id: %d gen: %d", mesh_instance->mesh_handle.handle,

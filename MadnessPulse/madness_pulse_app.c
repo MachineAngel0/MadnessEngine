@@ -155,15 +155,19 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     // madness_imgui_init(&application_core->plat_state, renderer_plugin->renderer);
 
     Mesh_Handle mesh_handle_cube;
+    Mesh_Handle mesh_handle_cube2;
     Mesh_Handle mesh_handle_floor;
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh", &mesh_handle);
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/damaged_helmet_gltf/DamagedHelmet.mmesh", &mesh_handle);
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
-                         // &mesh_handle);
+    // &mesh_handle);
 
-    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh", &mesh_handle_cube);
+    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
+                               &mesh_handle_cube);
+    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
+                               &mesh_handle_cube2);
     asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
-                         &mesh_handle_floor);
+                               &mesh_handle_floor);
 
 
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/FlightHelmet_gltf/FlightHelmet.mmesh", &mesh_handle);
@@ -206,7 +210,7 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
     Editor* editor = editor_init(&application_core->memory_system, renderer_plugin->renderer,
                                  application_core->asset_system,
-                                 &application_core->clock, global_reflection_registry, madness_txt,shader_graph);
+                                 &application_core->clock, global_reflection_registry, madness_txt, shader_graph);
 
 
     filewatcher_init(&application_core->memory_system);
@@ -295,7 +299,6 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
 
         madness_ui_end();
-
 
 
         //render packets

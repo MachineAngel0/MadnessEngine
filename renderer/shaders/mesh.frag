@@ -16,6 +16,7 @@ layout(location = 3) in vec3 in_world_position;
 layout(location = 4) in flat uint64_t material_offset;
 layout(location = 5) in vec4 in_world_transform;
 layout(location = 6) in mat4 in_local_transform;
+layout(location = 10) in flat uint in_instance_idx;
 
 
 //look into subpasses/renderpasses for more/different out values

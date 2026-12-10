@@ -20,13 +20,15 @@ layout(location = 3) out vec3 out_world_position;
 layout(location = 4) out flat uint64_t material_offset;
 layout(location = 5) out vec4 out_world_transform;
 layout(location = 6) out mat4 out_local_transform;
+layout(location = 10) out flat uint out_instance_idx;
 
 
 void main() {
 
     uint vertex_idx = gl_VertexIndex;
-    uint instance_idx = gl_DrawIDARB;
-//    uint instance_idx = gl_InstanceIndex;
+//    uint instance_idx = gl_DrawIDARB;
+    uint instance_idx = gl_InstanceIndex;
+    out_instance_idx = instance_idx;
 
     //global mesh data
     vec3 vertex = ubo.vertex_buffer.vertex_data[vertex_idx];

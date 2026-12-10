@@ -100,7 +100,7 @@ typedef struct Particle_Renderable
 } Particle_Renderable;
 
 
-typedef struct Mesh_GPU_Renderable
+typedef struct Mesh_Instance_Renderable
 {
     u32 material_idx;
     u32 transform_idx;
@@ -113,7 +113,7 @@ typedef struct Mesh_GPU_Renderable
     u32 tangent_offset;
 
     u32 padding0;
-} Mesh_GPU_Renderable;
+} Mesh_Instance_Renderable;
 
 
 typedef struct Skinned_Mesh_GPU_Renderable
@@ -168,8 +168,10 @@ typedef struct Vulkan_Mesh_Renderable
     u32 index_count;
     u32 index_offset;
     u32 vertex_offset;
-    Mesh_GPU_Renderable mesh_render_item;
+    Mesh_Instance_Renderable mesh_render_item;
 } Vulkan_Mesh_Renderable;
+
+
 
 
 int vulkan_skinned_mesh_sort_key(const void* render_item1, const void* render_item2)
@@ -212,7 +214,7 @@ int vulkan_mesh_sort_key(const void* render_item1, const void* render_item2)
 typedef struct Vulkan_Render_Command{
     Shader_Pipeline_Hash pipeline_hash;
     u32 offset;
-    u32 range;
+    u32 range; // indirect commands in this pipeline
 }Vulkan_Render_Command;
 
 typedef struct Vulkan_Mesh_Render_List
@@ -228,9 +230,14 @@ typedef struct Vulkan_Mesh_Render_List
     u32 mesh_renderable_count;
     // u32 mesh_renderable_count_max;
 
+    Vulkan_Render_Command* render_command;
+    u32 render_command_count;
+
     Buffer_Frame_Handle indirect_buffer;
-    Buffer_Frame_Handle mesh_draw_data;
+    Buffer_Frame_Handle mesh_instance_draw_data;
     u32 draw_count;
+
+
 
     // Vulkan_Particle_Renderable particle_renderables[1000];
 } Vulkan_Mesh_Render_List;

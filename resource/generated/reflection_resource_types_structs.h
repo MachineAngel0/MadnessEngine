@@ -60,6 +60,7 @@ const char* resources_struct_string_list[] = {
 	"Material_Record", 
 	"Sprite_System", 
 	"Texture_System", 
+	"Scene_Mesh_Instance", 
 	"Scene", 
 	"Mesh_System", 
 	"Animation_System", 
@@ -1675,7 +1676,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	Reflection_Runtime_Struct_Field Madness_Mesh_Fields[] =
 	{
 		{
-			.name = "mesh_count",
+			.name = "submesh_count",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
 			.offset = offsetof(Madness_Mesh, submesh_count)
@@ -2370,6 +2371,74 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Texture_System_Runtime_Struct);
 
+	Reflection_Runtime_Struct_Field Scene_Mesh_Instance_Fields[] =
+	{
+		{
+			.name = "mesh_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Mesh_Handle",
+			.offset = offsetof(Scene_Mesh_Instance, mesh_handle)
+		},
+		{
+			.name = "source_mesh_uuid",
+			.type = REFLECTION_TYPE_UUID,
+			.type_name = "MADNESS_UUID",
+			.offset = offsetof(Scene_Mesh_Instance, source_mesh_uuid)
+		},
+		{
+			.name = "mesh_index",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Mesh_Instance, mesh_index)
+		},
+		{
+			.name = "submesh_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Mesh_Instance, submesh_count)
+		},
+		{
+			.name = "transform_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Transform_Handle",
+			.offset = offsetof(Scene_Mesh_Instance, transform_handle)
+		},
+		{
+			.name = "source_material_handles",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Material_Handle",
+			.offset = offsetof(Scene_Mesh_Instance, source_material_handles)
+		},
+		{
+			.name = "mesh_override_uuid",
+			.type = REFLECTION_TYPE_UUID,
+			.type_name = "MADNESS_UUID",
+			.offset = offsetof(Scene_Mesh_Instance, mesh_override_uuid)
+		},
+		{
+			.name = "material_override",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Material_Asset",
+			.offset = offsetof(Scene_Mesh_Instance, material_override)
+		},
+		{
+			.name = "material_override_handles",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Material_Handle",
+			.offset = offsetof(Scene_Mesh_Instance, material_override_handles)
+		},
+	};
+
+	 Reflection_Runtime_Struct Scene_Mesh_Instance_Runtime_Struct =
+	{
+		.name = "Scene_Mesh_Instance",
+		.fields = Scene_Mesh_Instance_Fields,
+		.field_count = 9,
+		.struct_size = sizeof(Scene_Mesh_Instance)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Scene_Mesh_Instance_Runtime_Struct);
+
 	Reflection_Runtime_Struct_Field Scene_Fields[] =
 	{
 		{
@@ -2377,18 +2446,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type = REFLECTION_TYPE_STRING,
 			.type_name = "String",
 			.offset = offsetof(Scene, scene_name)
-		},
-		{
-			.name = "asset_uuid",
-			.type = REFLECTION_TYPE_UUID,
-			.type_name = "MADNESS_UUID",
-			.offset = offsetof(Scene, asset_uuid)
-		},
-		{
-			.name = "uuid_counts",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Scene, uuid_counts)
 		},
 		{
 			.name = "transform_count",
@@ -2401,6 +2458,18 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type = REFLECTION_TYPE_MAT4,
 			.type_name = "mat4s",
 			.offset = offsetof(Scene, world_transforms)
+		},
+		{
+			.name = "scene_mesh",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Scene_Mesh_Instance",
+			.offset = offsetof(Scene, scene_mesh)
+		},
+		{
+			.name = "scene_mesh_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene, scene_mesh_count)
 		},
 	};
 

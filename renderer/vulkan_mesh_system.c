@@ -574,167 +574,6 @@ void vulkan_mesh_system_upload_new_resources(Renderer* renderer, Vulkan_Mesh_Sys
 }
 
 
-void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
-                                             Render_Packet* render_packet,
-                                             Vulkan_Command_Buffer* graphics_command_buffer,
-                                             Vulkan_Mesh_Render_List* render_list)
-{
-    PROFILE_ZONE(mesh_renderer_construct_draw_lists)
-    //TODO: were going to assume we have already done culling,
-    // but we would need to pass in another structure for actually culled data
-    // or even cull and create the render format at the same time, instead of two seperate arrays
-
-    vulkan_command_buffer_debug_label_begin_color(renderer, graphics_command_buffer, "MESH DRAW GENERATION",
-                                                  (float[4]){1.0, 1.0, 0.0, 1.0});
-    //steps:
-    // 1. cull // TODO:
-    // 2. add items into each appropriate renderpass list
-    // 3. sort each renderpass lists and their items
-    // 4. batch the instances
-    // 5. add the draws into the buffer
-
-
-    // loop through our meshes and create render items for each
-
-    //TODO: TEMP
-    render_list->mesh_renderable = allocator_alloc(&renderer->frame_allocator,
-                                                   1000 * sizeof(Vulkan_Mesh_Renderable));
-    Vulkan_Mesh_Renderable* render_items = render_list->mesh_renderable;
-    render_list->draw_count = 0; // TODO: move out to a frame start
-
-    // Vulkan_Mesh_Draw draw_data = {
-    // .transform_idx = sub_mesh_instance->parent_transform_handle.handle,
-    // .material_instance_handle = sub_mesh_instance->material_handle.buffer_handle,
-    // };
-    render_list->mesh_renderable_count = render_packet->draw_3d_data_packet.mesh_instances_count;
-
-    for (u32 i = 0; i < render_packet->draw_3d_data_packet.mesh_instances_count; i++)
-    {
-        Madness_Mesh_Instance* mesh_instance = &render_packet->draw_3d_data_packet.mesh_instances[i];
-        Mesh_Render_Record* render_record = &renderer->mesh_system->mesh_render_record[mesh_instance->
-            madness_mesh_index];
-
-        //check if its valid for uploading
-        if (!render_record->is_uploaded)
-        {
-            continue;
-        }
-
-        //TODO: check if material upload is valid yet, when we get around to that,
-        //NOTE: YOU CAN JUST ASSUME MATERIALS and TEXTURES ARE VALID
-
-
-        for (u32 submesh_idx = 0; submesh_idx < mesh_instance->submesh_count; submesh_idx++)
-        {
-            Vulkan_Mesh_Renderable* render_inst = &render_items[render_list->draw_count];
-            render_list->draw_count++;
-
-            *render_inst = (Vulkan_Mesh_Renderable){
-                //TODO: each sort key should vary based on pass, as they are being added into the list
-                // .shader_sort_key = sort_key_create_oqaque(mesh_instance->pipeline_hash[i], mesh_instance->permutation[i]),
-                .pipeline_hash = mesh_instance->pipeline_hash[submesh_idx],
-                .render_pass_masks = 0,
-                .mesh_id = mesh_instance->madness_mesh_index,
-                .visible = true,
-                .index_count = render_record->index_count[submesh_idx],
-                .index_offset = render_record->index_offset_count[submesh_idx],
-                .vertex_offset = render_record->vertex_count_offset[submesh_idx],
-                .mesh_render_item = (Mesh_GPU_Renderable){
-                    .material_idx = mesh_instance->material_handles[submesh_idx].handle,
-                    .transform_idx = mesh_instance->transform_handle.handle,
-                    .normal_offset = render_record->normal_bytes_offset[submesh_idx],
-                    .uv_offset = render_record->uv_bytes_offset[submesh_idx],
-                    .tangent_offset = render_record->tangent_bytes_offset[submesh_idx],
-                }
-            };
-        }
-    }
-
-    //TODO: append to each render pass type
-
-
-    //TODO: sort the meshes by sort key
-    qsort(render_items, render_list->draw_count, sizeof(Vulkan_Mesh_Renderable), vulkan_mesh_sort_key);
-
-
-    //TODO/ OPTIMIZE : when a render item doesn't match, that means we move onto the next batch
-    // we can also upload based on that range instead of individual uploads
-
-    VkDrawIndexedIndirectCommand indirect_draw = {0};
-
-    for (u32 i = 0; i < render_list->draw_count; i++)
-    {
-        //TODO: check if material upload is valid yet, when we get around to that
-        Vulkan_Mesh_Renderable* mesh_item = &render_items[i];
-
-        // Vulkan_Shader* shader = vulkan_shader_system_get_by_pipeline_hash(renderer, mesh_item->pipeline_hash);
-
-        //TODO: batch instances, basically figure it out
-        indirect_draw = (VkDrawIndexedIndirectCommand){
-            .indexCount = mesh_item->index_count,
-            .firstIndex = mesh_item->index_offset,
-            .vertexOffset = mesh_item->vertex_offset,
-            .instanceCount = 1,
-            .firstInstance = 0
-        };
-
-        vulkan_buffer_frame_staging_upload(
-            renderer, render_list->mesh_draw_data,
-            graphics_command_buffer,
-            &mesh_item->mesh_render_item,
-            sizeof(Mesh_GPU_Renderable));
-
-
-        vulkan_buffer_frame_staging_upload(
-            renderer, render_list->indirect_buffer,
-            graphics_command_buffer,
-            &indirect_draw,
-            sizeof(VkDrawIndexedIndirectCommand));
-
-
-    }
-
-
-    VkBufferMemoryBarrier2 mesh_draw_data_barrier = {
-        .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
-        .srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT,
-        .srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT,
-
-        .dstStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-        .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT,
-        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-
-        .buffer = vulkan_buffer_get_frame(renderer, render_list->mesh_draw_data)->handle,
-        .offset = 0,
-        .size = VK_WHOLE_SIZE,
-    };
-
-
-    VkBufferMemoryBarrier2 indirect_buffer_barrier = {
-        .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
-        .srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT,
-        .srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT,
-
-        .dstStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-        .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT,
-        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-
-        .buffer = vulkan_buffer_get_frame(renderer, render_list->indirect_buffer)->handle,
-        .offset = 0,
-        .size = VK_WHOLE_SIZE,
-    };
-
-
-    vulkan_command_add_buffer_barrier(graphics_command_buffer, mesh_draw_data_barrier);
-    vulkan_command_add_buffer_barrier(graphics_command_buffer, indirect_buffer_barrier);
-
-    vulkan_command_buffer_debug_label_end(renderer, graphics_command_buffer);
-
-    PROFILE_ZONE_END(mesh_renderer_construct_draw_lists)
-}
-
 void vulkan_mesh_system_construct_skinned_draw_lists(Renderer* renderer, Render_Packet* render_packet,
                                                      Vulkan_Command_Buffer* graphics_command_buffer,
                                                      Vulkan_Skinned_Mesh_Render_List* render_list)
@@ -891,8 +730,8 @@ void vulkan_mesh_system_construct_skinned_draw_lists(Renderer* renderer, Render_
 }
 
 
-void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_renderer,
-                              Vulkan_Command_Buffer* command_buffer, Vulkan_Mesh_Render_List* render_list)
+void mesh_renderer_batch_draw_new(Renderer* renderer, Vulkan_Mesh_System* mesh_renderer,
+                                  Vulkan_Command_Buffer* command_buffer, Vulkan_Mesh_Render_List* render_list)
 {
     PROFILE_ZONE(mesh_renderer_batch_draw)
     //only bind the vertex and index, the storage buffers are bda, so either in the ubo or the push constant
@@ -902,10 +741,11 @@ void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_rende
 
     Vulkan_Buffer* indirect_buffer = vulkan_buffer_get_frame(renderer, render_list->indirect_buffer);
 
-    for (u32 draw_idx = 0; draw_idx < render_list->draw_count; ++draw_idx)
+    for (u32 draw_idx = 0; draw_idx < render_list->render_command_count; ++draw_idx)
     {
+        const Vulkan_Render_Command* render_command = &render_list->render_command[draw_idx];
         Vulkan_Shader_Batch* vulkan_shader = vulkan_shader_system_get_by_pipeline_hash(
-            renderer, render_list->mesh_renderable[draw_idx].pipeline_hash);
+            renderer, render_command->pipeline_hash);
 
         if (!vulkan_shader)
         {
@@ -923,7 +763,7 @@ void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_rende
         if (renderer->wireframe_mode)
         {
             pipeline = vulkan_shader->wireframe_pipeline.handle;
-            layout = vulkan_shader->wireframe_pipeline.pipeline_layout;;
+            layout = vulkan_shader->wireframe_pipeline.pipeline_layout;
         }
 
 
@@ -955,7 +795,7 @@ void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_rende
 
 
         PC_General pc_data = {
-            .draw_data_buffer = vulkan_buffer_get_frame_device_address(renderer, render_list->mesh_draw_data),
+            .draw_data_buffer = vulkan_buffer_get_frame_device_address(renderer, render_list->mesh_instance_draw_data),
             .extra_buffer = 0,
         };
 
@@ -975,18 +815,130 @@ void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_rende
         if (renderer->features2.features.multiDrawIndirect)
         {
             vkCmdDrawIndexedIndirect(command_buffer->handle,
-                                     indirect_buffer->handle, 0,
-                                     render_list->draw_count,
+                                     indirect_buffer->handle,
+                                     render_command->offset * sizeof(VkDrawIndexedIndirectCommand),
+                                     render_command->range,
                                      sizeof(VkDrawIndexedIndirectCommand));
         }
         else
         {
             // If multi draw is not available, we must issue separate draw commands
-            for (u64 j = 0; j < render_list->draw_count; j++)
+            for (u64 j = 0; j < render_command->range; j++)
             {
                 vkCmdDrawIndexedIndirect(command_buffer->handle,
                                          indirect_buffer->handle,
-                                         j * sizeof(VkDrawIndexedIndirectCommand), 1,
+                                         (render_command->offset + j) * sizeof(VkDrawIndexedIndirectCommand),
+                                         1,
+                                         sizeof(VkDrawIndexedIndirectCommand));
+            }
+        }
+    }
+
+
+    vulkan_command_buffer_debug_label_end(renderer, command_buffer);
+
+    PROFILE_ZONE_END(mesh_renderer_batch_draw)
+}
+
+void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_renderer,
+                              Vulkan_Command_Buffer* command_buffer, Vulkan_Mesh_Render_List* render_list)
+{
+    PROFILE_ZONE(mesh_renderer_batch_draw)
+    //only bind the vertex and index, the storage buffers are bda, so either in the ubo or the push constant
+
+    vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, "MESH",
+                                                  (float[4]){1.0, 1.0, 0.0, 1.0});
+
+    Vulkan_Buffer* indirect_buffer = vulkan_buffer_get_frame(renderer, render_list->indirect_buffer);
+
+    for (u32 draw_idx = 0; draw_idx < render_list->render_command_count; ++draw_idx)
+    {
+        const Vulkan_Render_Command* render_command = &render_list->render_command[draw_idx];
+        Vulkan_Shader_Batch* vulkan_shader = vulkan_shader_system_get_by_pipeline_hash(
+            renderer, render_command->pipeline_hash);
+
+        if (!vulkan_shader)
+        {
+            FATAL("mesh_renderer_batch_draw: could not find vulkan shader")
+            continue;
+        }
+
+        Vulkan_Buffer* index_buffer = vulkan_buffer_get(renderer, mesh_renderer->index_buffer_handle);
+
+        //get pipeline
+        VkPipeline pipeline = vulkan_shader->pipeline.handle;
+        VkPipelineLayout layout = vulkan_shader->pipeline.pipeline_layout;
+
+        //check if we are using wireframe_mode
+        if (renderer->wireframe_mode)
+        {
+            pipeline = vulkan_shader->wireframe_pipeline.handle;
+            layout = vulkan_shader->wireframe_pipeline.pipeline_layout;
+        }
+
+
+        //UBER SHADER MESH INDIRECT DRAW
+        vkCmdBindPipeline(command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                          pipeline);
+
+        //uniform
+        vkCmdBindDescriptorSets(command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                layout, 0, 1,
+                                &renderer->descriptor_system->uniform_descriptors.descriptor_sets[renderer->
+                                    current_frame_index], 0, 0);
+        //texturess
+        vkCmdBindDescriptorSets(command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                layout, 1, 1,
+                                &renderer->descriptor_system->texture_descriptors.descriptor_sets[0], 0, 0);
+
+        //storage buffers
+        vkCmdBindDescriptorSets(command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                layout, 2, 1,
+                                &renderer->descriptor_system->storage_descriptors.descriptor_sets[renderer->
+                                    current_frame_index], 0, 0);
+
+        // vkCmdBindVertexBuffers(command_buffer->handle, 0, 1, &vertex_buffer->handle,
+        // pOffsets);
+
+        vkCmdBindIndexBuffer(command_buffer->handle, index_buffer->handle, 0,
+                             VK_INDEX_TYPE_UINT16);
+
+
+        PC_General pc_data = {
+            .draw_data_buffer = vulkan_buffer_get_frame_device_address(renderer, render_list->mesh_instance_draw_data),
+            .extra_buffer = 0,
+        };
+
+
+        VkPushConstantsInfo push_constant_info = {0};
+        push_constant_info.sType = VK_STRUCTURE_TYPE_PUSH_CONSTANTS_INFO;
+        push_constant_info.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+        push_constant_info.layout = layout;
+        push_constant_info.offset = 0;
+        push_constant_info.size = sizeof(PC_General);
+        // push_constant_info.size = sizeof(draw_data->general); // make sure its not a pointer if i use this
+        push_constant_info.pValues = &pc_data;
+        push_constant_info.pNext = NULL;
+        vkCmdPushConstants2(command_buffer->handle, &push_constant_info);
+
+
+        if (renderer->features2.features.multiDrawIndirect)
+        {
+            vkCmdDrawIndexedIndirect(command_buffer->handle,
+                                     indirect_buffer->handle,
+                                     render_command->offset * sizeof(VkDrawIndexedIndirectCommand),
+                                     render_command->range,
+                                     sizeof(VkDrawIndexedIndirectCommand));
+        }
+        else
+        {
+            // If multi draw is not available, we must issue separate draw commands
+            for (u64 j = 0; j < render_command->range; j++)
+            {
+                vkCmdDrawIndexedIndirect(command_buffer->handle,
+                                         indirect_buffer->handle,
+                                         (render_command->offset + j) * sizeof(VkDrawIndexedIndirectCommand),
+                                         1,
                                          sizeof(VkDrawIndexedIndirectCommand));
             }
         }
@@ -1004,7 +956,7 @@ void mesh_renderer_batch_draw_custom_pipeline(Renderer* renderer, Vulkan_Mesh_Sy
                                               Vulkan_Shader_Pipeline* vulkan_pipeline,
                                               Vulkan_Mesh_Render_List* render_list, const char* name)
 {
-    PROFILE_ZONE(mesh_renderer_batch_draw)
+    PROFILE_ZONE(mesh_renderer_batch_draw_custom_pipeline)
     //only bind the vertex and index, the storage buffers are bda, so either in the ubo or the push constant
 
     vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, name,
@@ -1012,13 +964,16 @@ void mesh_renderer_batch_draw_custom_pipeline(Renderer* renderer, Vulkan_Mesh_Sy
 
     Vulkan_Buffer* indirect_buffer = vulkan_buffer_get_frame(renderer, render_list->indirect_buffer);
 
-    for (u32 draw_idx = 0; draw_idx < render_list->draw_count; ++draw_idx)
+    for (u32 draw_idx = 0; draw_idx < render_list->render_command_count; ++draw_idx)
     {
+        const Vulkan_Render_Command* render_command = &render_list->render_command[draw_idx];
+
         Vulkan_Buffer* index_buffer = vulkan_buffer_get(renderer, mesh_renderer->index_buffer_handle);
 
         //get pipeline
         VkPipeline pipeline = vulkan_pipeline->handle;
         VkPipelineLayout layout = vulkan_pipeline->pipeline_layout;
+        //check if we are using wireframe_mode
 
 
         //UBER SHADER MESH INDIRECT DRAW
@@ -1049,7 +1004,7 @@ void mesh_renderer_batch_draw_custom_pipeline(Renderer* renderer, Vulkan_Mesh_Sy
 
 
         PC_General pc_data = {
-            .draw_data_buffer = vulkan_buffer_get_frame_device_address(renderer, render_list->mesh_draw_data),
+            .draw_data_buffer = vulkan_buffer_get_frame_device_address(renderer, render_list->mesh_instance_draw_data),
             .extra_buffer = 0,
         };
 
@@ -1069,18 +1024,20 @@ void mesh_renderer_batch_draw_custom_pipeline(Renderer* renderer, Vulkan_Mesh_Sy
         if (renderer->features2.features.multiDrawIndirect)
         {
             vkCmdDrawIndexedIndirect(command_buffer->handle,
-                                     indirect_buffer->handle, 0,
-                                     render_list->draw_count,
+                                     indirect_buffer->handle,
+                                     render_command->offset * sizeof(VkDrawIndexedIndirectCommand),
+                                     render_command->range,
                                      sizeof(VkDrawIndexedIndirectCommand));
         }
         else
         {
             // If multi draw is not available, we must issue separate draw commands
-            for (u64 j = 0; j < render_list->draw_count; j++)
+            for (u64 j = 0; j < render_command->range; j++)
             {
                 vkCmdDrawIndexedIndirect(command_buffer->handle,
                                          indirect_buffer->handle,
-                                         j * sizeof(VkDrawIndexedIndirectCommand), 1,
+                                         (render_command->offset + j) * sizeof(VkDrawIndexedIndirectCommand),
+                                         1,
                                          sizeof(VkDrawIndexedIndirectCommand));
             }
         }
@@ -1089,7 +1046,7 @@ void mesh_renderer_batch_draw_custom_pipeline(Renderer* renderer, Vulkan_Mesh_Sy
 
     vulkan_command_buffer_debug_label_end(renderer, command_buffer);
 
-    PROFILE_ZONE_END(mesh_renderer_batch_draw)
+    PROFILE_ZONE_END(mesh_renderer_batch_draw_custom_pipeline)
 }
 
 
@@ -1100,7 +1057,7 @@ void mesh_renderer_batch_draw_custom_pipeline_and_push_constant(Renderer* render
                                                                 void* push_constant, u32 push_constant_size,
                                                                 const char* name)
 {
-    PROFILE_ZONE(mesh_renderer_batch_draw)
+    PROFILE_ZONE(mesh_renderer_batch_draw_custom_pipeline_and_push_constant)
     //only bind the vertex and index, the storage buffers are bda, so either in the ubo or the push constant
 
     vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, name,
@@ -1108,8 +1065,10 @@ void mesh_renderer_batch_draw_custom_pipeline_and_push_constant(Renderer* render
 
     Vulkan_Buffer* indirect_buffer = vulkan_buffer_get_frame(renderer, render_list->indirect_buffer);
 
-    for (u32 draw_idx = 0; draw_idx < render_list->draw_count; ++draw_idx)
+    for (u32 draw_idx = 0; draw_idx < render_list->render_command_count; ++draw_idx)
     {
+        const Vulkan_Render_Command* render_command = &render_list->render_command[draw_idx];
+
         Vulkan_Buffer* index_buffer = vulkan_buffer_get(renderer, mesh_renderer->index_buffer_handle);
 
         //get pipeline
@@ -1156,21 +1115,24 @@ void mesh_renderer_batch_draw_custom_pipeline_and_push_constant(Renderer* render
         vkCmdPushConstants2(command_buffer->handle, &push_constant_info);
 
 
+
         if (renderer->features2.features.multiDrawIndirect)
         {
             vkCmdDrawIndexedIndirect(command_buffer->handle,
-                                     indirect_buffer->handle, 0,
-                                     render_list->draw_count,
+                                     indirect_buffer->handle,
+                                     render_command->offset * sizeof(VkDrawIndexedIndirectCommand),
+                                     render_command->range,
                                      sizeof(VkDrawIndexedIndirectCommand));
         }
         else
         {
             // If multi draw is not available, we must issue separate draw commands
-            for (u64 j = 0; j < render_list->draw_count; j++)
+            for (u64 j = 0; j < render_command->range; j++)
             {
                 vkCmdDrawIndexedIndirect(command_buffer->handle,
                                          indirect_buffer->handle,
-                                         j * sizeof(VkDrawIndexedIndirectCommand), 1,
+                                         (render_command->offset + j) * sizeof(VkDrawIndexedIndirectCommand),
+                                         1,
                                          sizeof(VkDrawIndexedIndirectCommand));
             }
         }
@@ -1179,7 +1141,7 @@ void mesh_renderer_batch_draw_custom_pipeline_and_push_constant(Renderer* render
 
     vulkan_command_buffer_debug_label_end(renderer, command_buffer);
 
-    PROFILE_ZONE_END(mesh_renderer_batch_draw)
+    PROFILE_ZONE_END(mesh_renderer_batch_draw_custom_pipeline_and_push_constant)
 }
 
 

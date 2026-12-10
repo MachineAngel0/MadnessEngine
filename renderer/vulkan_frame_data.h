@@ -28,6 +28,8 @@ void vulkan_frame_data_init(Renderer* renderer)
     renderer->material_record_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
                                                                   BUFFER_TYPE_STORAGE_GPU,
                                                                   sizeof(Material_Record) * MAX_MATERIAL_COUNT);
+
+
 }
 
 
@@ -156,7 +158,6 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
 
     vulkan_command_buffer_debug_label_end(renderer, command_buffer);
 }
-
 
 
 #endif //VK_FRAME_DATA_H

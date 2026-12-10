@@ -523,8 +523,10 @@ bool asset_load_mesh_path_scene(Asset_System* asset_system, const char* engine_a
         return false;
     }
 
-    //TODO: has asset already been loaded
-    // mesh_is_loaded(asset_system, asset_record, out_handle);
+    if (mesh_is_loaded(asset_system, asset_record, out_handle))
+    {
+        return true;
+    }
 
 
     //steps:

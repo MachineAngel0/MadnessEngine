@@ -818,7 +818,7 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
 
         PC_Point_Light pc_data = {
             .draw_data_buffer = vulkan_buffer_get_frame_device_address(
-                renderer, renderer->mesh_render_list.mesh_draw_data),
+                renderer, renderer->mesh_render_list.mesh_instance_draw_data),
             .point_light_face_index = face_index,
             .bindless_texture_index = renderer->point_light_shadow_texture.cubemap_bindless_index,
         };

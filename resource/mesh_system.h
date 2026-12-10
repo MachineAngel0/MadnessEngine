@@ -12,39 +12,36 @@ bool mesh_system_shutdown(Mesh_System* mesh_system, Memory_System* memory_system
 
 bool mesh_is_loaded(Asset_System* asset_system, Asset_Record* asset_record, Mesh_Handle* out_handle)
 {
-    /*Mesh_System* mesh_system = asset_system->mesh_system;
+    Mesh_System* mesh_system = asset_system->mesh_system;
+    // TODO: fix this garbage later
     //check the runtime assets
     for (u32 i = 0; i < MAX_MESH_COUNT; i++)
     {
         Asset_Runtime* runtime = &mesh_system->mesh_asset[i];
 
-        if (runtime->hash == asset_record->hash)
+        if (madness_uuid_compare(runtime->uuid, asset_record->uuid)) // check if our asset exists or not
+        // if (runtime->hash == asset_record->hash) // TODO: use a hash
         {
-            // TODO: fix this garbage later
-            // TODO: create a new mesh instance
             runtime->reference_count++;
             runtime->asset_handles.mesh_handle;
 
 
+            //find the mesh asset
             for (u32 madness_mesh_idx = 0; madness_mesh_idx < MAX_MESH_COUNT; madness_mesh_idx++)
             {
-                mesh_system->madness_mesh[madness_mesh_idx].mesh_uuid ==
+                if (madness_uuid_compare(mesh_system->madness_mesh[madness_mesh_idx].mesh_uuid,  asset_record->uuid))
+                {
+                    //add new instance to the scene
+                    out_handle->handle = madness_mesh_idx;
+                    out_handle->generation = runtime->generation;
+                    runtime->reference_count++;
+                    scene_add_mesh(asset_system, asset_system->scene, &mesh_system->madness_mesh[madness_mesh_idx], *out_handle);
+                }
             }
-
-
-            Madness_Mesh_Instance mesh_instance = {
-                .madness_mesh_index = ,
-                .transform_handle = ,
-                .submesh_count = ,
-                .material_handles = ,
-                .pipeline_hash = ,
-            };
-
 
             return true;
         }
     }
-    */
     return false;
 }
 
@@ -98,7 +95,7 @@ bool mesh_acquire(Asset_System* asset_system, Asset_Record* asset_record, Madnes
     mesh_inst->submesh_count = mesh_asset->mesh_count;
     // mesh_inst->first_submesh = mesh_asset->mesh_count;
     mesh_inst->madness_mesh_index = mesh_asset_index;
-    scene_get_new_transform(asset_system->scene, &mesh_inst->transform_handle, mesh_asset->mesh_uuid);
+    scene_get_new_transform(asset_system->scene, &mesh_inst->transform_handle);
 
 
     // the submesh index is different from the upload data, since that allocated data starting at 0 and eventually needs to be freed
@@ -183,7 +180,7 @@ bool skinned_mesh_acquire(Asset_System* asset_system, Asset_Record* record, Madn
     Skinned_Mesh_Instance* mesh_inst = &mesh_system->skinned_mesh_instance[skinned_mesh_instance_idx];
     mesh_inst->madness_mesh_index = mesh_asset_index;
     mesh_inst->submesh_count = madness_mesh->mesh_count;
-    scene_get_new_transform(asset_system->scene, &mesh_inst->transform_handle, madness_mesh->skinned_mesh_uuid);
+    scene_get_new_transform(asset_system->scene, &mesh_inst->transform_handle);
     // the submesh index is different from the upload data, since that allocated data starting at 0 and eventually needs to be freed
 
     //TODO: figure out a better way to allocate this

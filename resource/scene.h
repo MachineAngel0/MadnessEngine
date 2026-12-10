@@ -42,7 +42,7 @@ Scene* scene_init(Memory_System* memory_system);
 bool scene_shutdown(Scene* scene, Memory_System* memory_system);
 
 
-bool scene_get_new_transform(Scene* scene, Transform_Handle* transform_handle, MADNESS_UUID asset_uuid);
+bool scene_get_new_transform(Scene* scene, Transform_Handle* transform_handle);
 Transform* scene_get_transform(Scene* scene, Transform_Handle handle);
 
 void scene_update(Scene* scene, Asset_System* resource_system);
@@ -62,7 +62,7 @@ void scene_add_mesh(Asset_System* asset_system, Scene* scene, const Madness_Mesh
     scene_mesh_to_fill->submesh_count = madness_mesh->submesh_count;
 
     //instance data
-    scene_get_transform(scene, scene_mesh_to_fill->transform_handle);
+    scene_get_new_transform(scene, &scene_mesh_to_fill->transform_handle);
     //TODO: idk about a copy that seems a little weird
     scene_mesh_to_fill->source_material_handles = madness_mesh->material_handles;
 
@@ -81,6 +81,11 @@ void scene_add_mesh(Asset_System* asset_system, Scene* scene, const Madness_Mesh
     // MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
     // Material_Asset* material_override;
     // Material_Handle* material_override_handles;
+}
+
+void scene_remove_mesh(Asset_System* asset_system, Scene* scene, Mesh_Handle mesh_handle)
+{
+    //ordering matters so leave a hole, or use a specific allocator for it and then free the whole thing instead
 }
 
 

@@ -864,6 +864,8 @@ typedef struct Madness_Mesh{
     //TODO:
     // Permutation_Mask* permutation; // set to a default from a dcc, but manually changed by us
 
+
+
 } Madness_Mesh;
 
 
@@ -1104,7 +1106,7 @@ typedef struct Texture_System
 
 
 
-typedef struct Scene_Mesh
+typedef struct Scene_Mesh_Instance
 {
     //load in the original mesh, load in the material if not already loaded, load in the custom material?
 
@@ -1132,10 +1134,6 @@ typedef struct Scene
 {
     String* scene_name;
 
-
-    // String** engine_file;
-    MADNESS_UUID* asset_uuid;
-    u32 uuid_counts;
 
     Transform* transforms;
     int transform_count;

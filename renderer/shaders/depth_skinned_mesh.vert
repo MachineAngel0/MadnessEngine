@@ -17,8 +17,8 @@ void main() {
 
 
     uint draw_idx = gl_VertexIndex;
-    uint instance_idx = gl_DrawIDARB;
-    //    uint instance_idx = gl_InstanceIndex; // at some point this needs to be used for the mesh data
+    //    uint instance_idx = gl_DrawIDARB;
+    uint instance_idx = gl_InstanceIndex;
 
     Skinned_Renderable mesh_renderable = pc_skinned_mesh.skinned_draw_data_buffer.skinned_draw_data[instance_idx];
 

@@ -2,6 +2,15 @@
 #include "runtime_registry.h"
 #include "../resource/resource_types.h"
 
+const char* Asset_Load_State_enum_string[] = {
+	[ASSET_LOAD_STATE_UNLOADED]= "ASSET_LOAD_STATE_UNLOADED", 
+	[ASSET_LOAD_STATE_LOADING]= "ASSET_LOAD_STATE_LOADING", 
+	[ASSET_LOAD_STATE_UPLOADING]= "ASSET_LOAD_STATE_UPLOADING", 
+	[ASSET_LOAD_STATE_READY]= "ASSET_LOAD_STATE_READY", 
+	[ASSET_LOAD_STATE_FAILED]= "ASSET_LOAD_STATE_FAILED", 
+	[ASSET_LOAD_STATE_MAX]= "ASSET_LOAD_STATE_MAX", 
+};
+
 const char* Asset_Type_enum_string[] = {
 	[ASSET_TEXTURE]= "ASSET_TEXTURE", 
 	[ASSET_FONT]= "ASSET_FONT", 
@@ -79,6 +88,16 @@ const char* Index_Type_enum_string[] = {
 
 void generate_runtime_enums_resources(Reflection_Registry* reflection_registry)
 {
+	const Reflection_Runtime_Enum Asset_Load_State_enum =
+	{
+		.name = "Asset_Load_State",
+		.enum_names = Asset_Load_State_enum_string,
+		.count = 6,
+		.type = Reflection_Enum_Type_Normal,
+		.bitflag_values = NULL, //filled in the function if applicable
+	};
+	reflection_registry_add_enums(reflection_registry, Asset_Load_State_enum);
+
 	const Reflection_Runtime_Enum Asset_Type_enum =
 	{
 		.name = "Asset_Type",
