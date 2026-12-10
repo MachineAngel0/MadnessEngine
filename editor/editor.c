@@ -210,7 +210,7 @@ bool editor_update(Editor* editor)
 
     if (editor->views[EDITOR_UI_VIEW_ENGINE_STATS])
     {
-        editor_ui_stats(editor);
+        editor_engine_stats(editor);
     }
 
     if (editor->views[EDITOR_UI_VIEW_RENDERER])
@@ -219,7 +219,7 @@ bool editor_update(Editor* editor)
     }
     if (editor->views[EDITOR_UI_VIEW_SCENE])
     {
-        editor_ui_scene(editor);
+        editor_scene_view(editor);
     }
 
     if (editor->views[EDITOR_UI_VIEW_TEXTURE_VIEWER])
@@ -233,7 +233,7 @@ bool editor_update(Editor* editor)
     }
     if (editor->views[EDITOR_UI_VIEW_ANIMATION])
     {
-        editor_ui_animation(editor);
+        editor_animation_view(editor);
     }
     if (editor->views[EDITOR_UI_VIEW_ASSET_METADATA])
     {
@@ -267,6 +267,15 @@ bool editor_update(Editor* editor)
     {
         bool open_window = true;
         ImGui_ShowDemoWindow(&open_window); // Show demo window! :)
+    }
+
+    if (editor->views[EDITOR_UI_VIEW_LIGHTS])
+    {
+        editor_lights_view(editor);
+    }
+    if (editor->views[EDITOR_UI_VIEW_CAMERA])
+    {
+        editor_camera_view(editor);
     }
 
     PROFILE_ZONE_END(editor_update);
@@ -396,7 +405,7 @@ void editor_madness_ui_debug(Editor* editor)
     madness_ui_window_end();
 }
 
-void editor_ui_stats(Editor* editor)
+void editor_engine_stats(Editor* editor)
 {
     Clock* clock = editor->clock;
     Memory_System* memory_system = editor->memory_system;
@@ -480,7 +489,7 @@ void editor_ui_stats(Editor* editor)
     ImGui_End(); /* always called, even if Begin returned false */
 }
 
-void editor_ui_animation(Editor* editor)
+void editor_animation_view(Editor* editor)
 {
     Animation_System* animation_system = editor->asset_system->animation_system;
     ImGui_Begin("Animation Data", 0, 0);
@@ -516,204 +525,12 @@ void editor_ui_animation(Editor* editor)
 }
 
 
-void editor_ui_scene(Editor* editor)
+void editor_scene_view(Editor* editor)
 {
     Light_System* light_system = editor->renderer->light_system;
 
     ImGui_SetWindowPos((ImVec2){50, 50}, ImGuiCond_FirstUseEver);
-    ImGui_Begin("Scene", 0, 0);
-    {
-        for (int i = 0; i < editor->asset_system->scene->transform_count; i++)
-        {
-            char buffer_transform[50];
-            char buffer_rotation[50];
-            char buffer_scale[50];
-            snprintf(buffer_transform, 50, "pos%d", i);
-            snprintf(buffer_rotation, 50, "rotation%d", i);
-            snprintf(buffer_scale, 50, "scale%d", i);
 
-            //TODO: have the uuid here to identify the thing in the world
-
-            /*if (madness_ui_vec3(STRING(buffer_transform), &editor->asset_system->scene->transforms[i].position,
-                                1.0f))
-            {
-                transform_mark_dirty(&editor->asset_system->scene->transforms[i]);
-            }*/
-
-            if (ImGui_DragFloat3(buffer_transform, editor->asset_system->scene->transforms[i].position.raw))
-            {
-                transform_mark_dirty(&editor->asset_system->scene->transforms[i]);
-            }
-            if (ImGui_DragFloat3(buffer_rotation, editor->asset_system->scene->transforms[i].euler_angles.raw))
-            {
-                transform_rotate_euler(&editor->asset_system->scene->transforms[i]);
-            }
-
-            if (ImGui_DragFloat3(buffer_scale, editor->asset_system->scene->transforms[i].scale.raw))
-            {
-                transform_mark_dirty(&editor->asset_system->scene->transforms[i]);
-            }
-        }
-
-        // madness_scroll_box_end();
-    }
-    ImGui_End();
-
-    ImGui_SetWindowPos((ImVec2){400, 50}, ImGuiCond_FirstUseEver);
-    ImGui_Begin("Lights", 0, 0);
-    {
-        // madness_scroll_box_begin(STRING("Lights Scroll Box"));
-        for (u32 i = 0; i < light_system->directional_light_count; ++i)
-        {
-            ImGui_PushIDInt(i);
-            ImGui_Separator();
-            ImGui_Text("Directional light %d", i);
-
-            Directional_Light* directional_light = &light_system->directional_lights[i];
-
-
-            ImGui_DragFloat("DL Orthographic extent", &directional_light->orthobox_extent);
-            ImGui_DragFloat3("DL Position (doesn't do anything)", directional_light->position.raw);
-            ImGui_DragFloat3("DL Direction", directional_light->direction.raw);
-            ImGui_ColorEdit3("DL Color", directional_light->color.raw, 0.1f);
-
-            ImGui_DragFloat("DL Diffuse", &directional_light->diffuse);
-            ImGui_DragFloat("DL Specular", &directional_light->specular);
-
-            Sprite_Data directional_light_sprite = {
-                .flags = 0,
-                .pos = (vec4s){
-                    directional_light->position.x, directional_light->position.y, directional_light->position.z, 1.0f
-                },
-                .size = (vec2s){1, 1},
-                .rotation = 0.f,
-                .uv_offset = 0.f,
-                .uv_size = (vec2s){1, 1},
-                .color = GLMS_VEC3_ONE,
-                .texture_index = editor->directional_light_texture.handle,
-            };
-
-            directional_light_sprite.flags |= SPRITE_FLAG_TEXTURE;
-
-            sprite_transient_draw(editor->asset_system->sprite_system, directional_light_sprite);
-
-
-            vec3s pos = directional_light->position;
-            vec3s dir = glms_vec3_normalize(directional_light->direction);
-            f32 length = 5.0f;
-            vec3s direction = glms_vec3_scale(dir, length);
-            debug_draw_line(pos, glms_vec3_add(pos, direction), glms_vec4(directional_light->color, 1.0f));
-            ImGui_PopID();
-        }
-        for (u32 i = 0; i < light_system->point_light_count; ++i)
-        {
-            ImGui_Separator();
-
-            ImGui_Text("point light %d", i);
-
-            Point_Light* point_light = &light_system->point_lights[i];
-            ImGui_DragFloat4("Position", point_light->position.raw);
-            ImGui_ColorEdit4("Color", point_light->color.raw, 0.1f);
-            ImGui_DragFloat("PL Range", &point_light->range);
-
-            ImGui_DragFloat("Constant", &point_light->constant);
-            ImGui_DragFloat("linear", &point_light->linear);
-            ImGui_DragFloat("quadratic", &point_light->quadratic);
-            ImGui_DragFloat("diffuse", &point_light->diffuse);
-            ImGui_DragFloat("specular", &point_light->specular);
-
-
-            Sprite_Data point_light_sprite = {
-                .flags = 0,
-                .pos = point_light->position,
-                .size = (vec2s){1, 1},
-                .rotation = 0.f,
-                .uv_offset = 0.f,
-                .uv_size = (vec2s){1, 1},
-                .color = GLMS_VEC3_ONE,
-                .texture_index = editor->directional_light_texture.handle,
-            };
-
-            point_light_sprite.flags |= SPRITE_FLAG_TEXTURE;
-
-            sprite_transient_draw(editor->asset_system->sprite_system, point_light_sprite);
-
-
-            vec3s pos = glms_vec4_copy3(point_light->position);
-            debug_draw_sphere(pos, point_light->range, point_light->color);
-        }
-
-
-        for (u32 i = 0; i < light_system->spot_light_count; ++i)
-        {
-            ImGui_Separator();
-
-            ImGui_PushIDInt(i);
-            Spot_Light* spot_light = &light_system->spot_lights[i];
-            ImGui_Text("spot_light %d", i);
-
-
-            ImGui_DragFloat4("Position", spot_light->position.raw);
-            ImGui_ColorEdit4("Color", spot_light->color.raw, 0.1f);
-            ImGui_DragFloat3("Direction", spot_light->direction.raw);
-
-            ImGui_DragFloat("Range", &spot_light->range);
-            ImGui_DragFloat("Cut Off", &spot_light->angle_cut_off);
-            ImGui_DragFloat("Outer Cut Off", &spot_light->angle_outer_cut_off);
-            ImGui_DragFloat("Constant", &spot_light->constant);
-            ImGui_DragFloat("Linear", &spot_light->linear);
-            ImGui_DragFloat("Quadratic", &spot_light->quadratic);
-            ImGui_DragFloat("Specular", &spot_light->specular);
-
-            ImGui_PopID();
-
-
-            Sprite_Data spot_light_sprite = {
-                .flags = 0,
-                .pos = (vec4s){spot_light->position.x, spot_light->position.y, spot_light->position.z, 1.0f},
-                .size = (vec2s){1, 1},
-                .rotation = 0.f,
-                .uv_offset = 0.f,
-                .uv_size = (vec2s){1, 1},
-                .color = GLMS_VEC3_ONE,
-                .texture_index = editor->directional_light_texture.handle,
-            };
-
-            spot_light_sprite.flags |= SPRITE_FLAG_TEXTURE;
-
-            sprite_transient_draw(editor->asset_system->sprite_system, spot_light_sprite);
-
-            vec3s pos = glms_vec4_copy3(spot_light->position);
-            vec3s dir = glms_vec3_normalize(spot_light->direction);
-            f32 length = 5.0f;
-            vec3s direction = glms_vec3_scale(dir, length);
-            debug_draw_line(pos, glms_vec3_add(pos, direction), spot_light->color);
-        }
-    }
-    ImGui_End();
-
-    ImGui_Begin("Camera", 0, 0);
-    {
-        Camera* camera = &editor->renderer->main_camera;
-
-
-        ImGui_DragFloat3("Rotation", camera->rotation.raw);
-        ImGui_DragFloat3("Position", camera->pos.raw);
-
-        ImGui_DragFloat("Rotation Speed", &camera->rotation_speed);
-        ImGui_DragFloat("Move Speed", &camera->move_speed);
-
-        ImGui_DragFloat("Fov", &camera->fov);
-        ImGui_DragFloat("Z Near", &camera->znear);
-        ImGui_DragFloat("Z Far", &camera->zfar);
-
-        ImGui_DragFloat("Pitch", &camera->pitch);
-        ImGui_DragFloat("Yaw", &camera->yaw);
-
-        // mat4s projection;
-        // mat4s view;
-    }
-    ImGui_End();
 
 
     // scene serialization
@@ -800,6 +617,54 @@ void editor_ui_scene(Editor* editor)
             Mesh_Handle handle;
             asset_load_mesh_path(editor->asset_system,
                                  string_to_c_string(&editor->madness_mesh_list->strings[path_index]), &handle);
+        }
+    }
+    ImGui_End();
+
+
+    //Scene mesh list
+    ImGui_Begin("Scene Mesh List", 0, 0);
+    {
+        Scene* scene = editor->asset_system->scene;
+        for (u32 mesh_idx = 0; mesh_idx < scene->scene_mesh_count; mesh_idx++)
+        {
+            Scene_Mesh_Instance* mesh_instance = &scene->scene_mesh[mesh_idx];
+
+            // ImGui_PushIDInt(mesh_instance->mesh_index);
+            ImGui_PushIDInt(mesh_idx);
+
+            ImGui_Text("mesh_handle : id: %d gen: %d", mesh_instance->mesh_handle.handle,
+                       mesh_instance->mesh_handle.generation);
+            ImGui_Madness_UUID(mesh_instance->source_mesh_uuid);
+            ImGui_Text("mesh index: %d", mesh_instance->mesh_index);
+            ImGui_Text("mesh index: %d", mesh_instance->mesh_index);
+            ImGui_Text("submesh_count", mesh_instance->submesh_count);
+
+
+            Transform* transform = scene_get_transform(scene, mesh_instance->transform_handle);
+            ImGui_transform(transform);
+
+
+            //instance specific data
+            for (u32 submesh_idx = 0; submesh_idx < mesh_instance->submesh_count; submesh_idx++)
+            {
+                //TODO: get the actual material data, and allow for changing it on the spot and serializing it out
+                ImGui_Text("Material Handle: ID: %d, GEN: %d",
+                           mesh_instance->source_material_handles[submesh_idx].handle,
+                           mesh_instance->source_material_handles[submesh_idx].generation);
+
+                ImGui_Text("Material Handle: ID: %llu, GEN: %d",
+                           mesh_instance->pipeline_hash[submesh_idx]);
+            }
+
+
+            //TODO:
+            // MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
+            // Material_Asset* material_override;
+            // Material_Handle* material_override_handles;
+
+            ImGui_PopID();
+            ImGui_Separator();
         }
     }
     ImGui_End();
@@ -1257,7 +1122,8 @@ void editor_render_view(Editor* editor)
                         ARRAY_SIZE(render_mode_enum_string));
 
         ImGui_Text("Texture Memory Usage: \n %llu Bytes \n %llu KB \n %llu MB ",
-                   renderer->texture_system->texture_memory_usage, renderer->texture_system->texture_memory_usage / KB(1),
+                   renderer->texture_system->texture_memory_usage,
+                   renderer->texture_system->texture_memory_usage / KB(1),
                    renderer->texture_system->texture_memory_usage / MB(1));
     }
     ImGui_End();
@@ -1741,4 +1607,176 @@ void editor_ui_reflection_ability_view(Editor* editor)
         madness_ui_reflection_runtime_registry(material_reflection_registry, "Material_Default", "1");
     }
     madness_ui_window_end();
+}
+
+
+void editor_lights_view(Editor* editor)
+{
+    Light_System* light_system = editor->renderer->light_system;
+
+    ImGui_SetWindowPos((ImVec2){400, 50}, ImGuiCond_FirstUseEver);
+    ImGui_Begin("Lights", 0, 0);
+    {
+        // madness_scroll_box_begin(STRING("Lights Scroll Box"));
+        for (u32 i = 0; i < light_system->directional_light_count; ++i)
+        {
+            ImGui_PushIDInt(i);
+            ImGui_Separator();
+            ImGui_Text("Directional light %d", i);
+
+            Directional_Light* directional_light = &light_system->directional_lights[i];
+
+
+            ImGui_DragFloat("DL Orthographic extent", &directional_light->orthobox_extent);
+            ImGui_DragFloat3("DL Position (doesn't do anything)", directional_light->position.raw);
+            ImGui_DragFloat3("DL Direction", directional_light->direction.raw);
+            ImGui_ColorEdit3("DL Color", directional_light->color.raw, 0.1f);
+
+            ImGui_DragFloat("DL Diffuse", &directional_light->diffuse);
+            ImGui_DragFloat("DL Specular", &directional_light->specular);
+
+            Sprite_Data directional_light_sprite = {
+                .flags = 0,
+                .pos = (vec4s){
+                    directional_light->position.x, directional_light->position.y, directional_light->position.z,
+                    1.0f
+                },
+                .size = (vec2s){1, 1},
+                .rotation = 0.f,
+                .uv_offset = 0.f,
+                .uv_size = (vec2s){1, 1},
+                .color = GLMS_VEC3_ONE,
+                .texture_index = editor->directional_light_texture.handle,
+            };
+
+            directional_light_sprite.flags |= SPRITE_FLAG_TEXTURE;
+
+            sprite_transient_draw(editor->asset_system->sprite_system, directional_light_sprite);
+
+
+            vec3s pos = directional_light->position;
+            vec3s dir = glms_vec3_normalize(directional_light->direction);
+            f32 length = 5.0f;
+            vec3s direction = glms_vec3_scale(dir, length);
+            debug_draw_line(pos, glms_vec3_add(pos, direction), glms_vec4(directional_light->color, 1.0f));
+            ImGui_PopID();
+        }
+        for (u32 i = 0; i < light_system->point_light_count; ++i)
+        {
+            ImGui_Separator();
+
+            ImGui_Text("point light %d", i);
+
+            Point_Light* point_light = &light_system->point_lights[i];
+            ImGui_DragFloat4("Position", point_light->position.raw);
+            ImGui_ColorEdit4("Color", point_light->color.raw, 0.1f);
+            ImGui_DragFloat("PL Range", &point_light->range);
+
+            ImGui_DragFloat("Constant", &point_light->constant);
+            ImGui_DragFloat("linear", &point_light->linear);
+            ImGui_DragFloat("quadratic", &point_light->quadratic);
+            ImGui_DragFloat("diffuse", &point_light->diffuse);
+            ImGui_DragFloat("specular", &point_light->specular);
+
+
+            Sprite_Data point_light_sprite = {
+                .flags = 0,
+                .pos = point_light->position,
+                .size = (vec2s){1, 1},
+                .rotation = 0.f,
+                .uv_offset = 0.f,
+                .uv_size = (vec2s){1, 1},
+                .color = GLMS_VEC3_ONE,
+                .texture_index = editor->directional_light_texture.handle,
+            };
+
+            point_light_sprite.flags |= SPRITE_FLAG_TEXTURE;
+
+            sprite_transient_draw(editor->asset_system->sprite_system, point_light_sprite);
+
+
+            vec3s pos = glms_vec4_copy3(point_light->position);
+            debug_draw_sphere(pos, point_light->range, point_light->color);
+        }
+
+
+        for (u32 i = 0; i < light_system->spot_light_count; ++i)
+        {
+            ImGui_Separator();
+
+            ImGui_PushIDInt(i);
+            Spot_Light* spot_light = &light_system->spot_lights[i];
+            ImGui_Text("spot_light %d", i);
+
+
+            ImGui_DragFloat4("Position", spot_light->position.raw);
+            ImGui_ColorEdit4("Color", spot_light->color.raw, 0.1f);
+            ImGui_DragFloat3("Direction", spot_light->direction.raw);
+
+            ImGui_DragFloat("Range", &spot_light->range);
+            ImGui_DragFloat("Cut Off", &spot_light->angle_cut_off);
+            ImGui_DragFloat("Outer Cut Off", &spot_light->angle_outer_cut_off);
+            ImGui_DragFloat("Constant", &spot_light->constant);
+            ImGui_DragFloat("Linear", &spot_light->linear);
+            ImGui_DragFloat("Quadratic", &spot_light->quadratic);
+            ImGui_DragFloat("Specular", &spot_light->specular);
+
+            ImGui_PopID();
+
+
+            Sprite_Data spot_light_sprite = {
+                .flags = 0,
+                .pos = (vec4s){spot_light->position.x, spot_light->position.y, spot_light->position.z, 1.0f},
+                .size = (vec2s){1, 1},
+                .rotation = 0.f,
+                .uv_offset = 0.f,
+                .uv_size = (vec2s){1, 1},
+                .color = GLMS_VEC3_ONE,
+                .texture_index = editor->directional_light_texture.handle,
+            };
+
+            spot_light_sprite.flags |= SPRITE_FLAG_TEXTURE;
+
+            sprite_transient_draw(editor->asset_system->sprite_system, spot_light_sprite);
+
+            vec3s pos = glms_vec4_copy3(spot_light->position);
+            vec3s dir = glms_vec3_normalize(spot_light->direction);
+            f32 length = 5.0f;
+            vec3s direction = glms_vec3_scale(dir, length);
+            debug_draw_line(pos, glms_vec3_add(pos, direction), spot_light->color);
+        }
+    }
+    ImGui_End();
+}
+
+
+
+void editor_camera_view(Editor* editor)
+{
+    ImGui_Begin("Camera", 0, 0);
+    {
+        Camera* camera = &editor->renderer->main_camera;
+
+
+        ImGui_DragFloat3("Rotation", camera->rotation.raw);
+        ImGui_DragFloat3("Position", camera->pos.raw);
+
+        ImGui_DragFloat("Rotation Speed", &camera->rotation_speed);
+        ImGui_DragFloat("Move Speed", &camera->move_speed);
+
+        ImGui_DragFloat("Fov", &camera->fov);
+        ImGui_DragFloat("Z Near", &camera->znear);
+        ImGui_DragFloat("Z Far", &camera->zfar);
+
+        ImGui_DragFloat("Pitch", &camera->pitch);
+        ImGui_DragFloat("Yaw", &camera->yaw);
+
+        // mat4s projection;
+        // mat4s view;
+    }
+    ImGui_End();
+
+
+
+
 }

@@ -117,8 +117,10 @@ bool asset_system_generate_render_packet(Asset_System* asset_system)
     material_system_render_packet(asset_system->material_system, asset_system->render_packet);
     shader_system_render_packet(asset_system->shader_system, asset_system->render_packet);
 
-    scene_update(asset_system->scene, asset_system);
 
+    //scene
+    scene_update(asset_system->scene, asset_system);
+    asset_system->render_packet->draw_3d_data_packet.scene = asset_system->scene;
 
     //animation
     asset_system->render_packet->draw_3d_data_packet.world_space_matrix_array = asset_system->scene->
@@ -552,7 +554,9 @@ bool asset_load_mesh_path_scene(Asset_System* asset_system, const char* engine_a
     // asset_runtime_set_info_from_record(mesh_asset, out_meta_data, ASSET_STATIC_MESH);
     scratch_allocator_end(scratch);
 
-    scene_add_mesh(asset_system->scene, asset_record->uuid, *out_handle, runtime_mesh.mesh_count, material_handles);
+
+    //TODO: temp replace get the madness mesh asset properly, or maybe not, this is kinda fine
+    scene_add_mesh(asset_system, asset_system->scene, &asset_system->mesh_system->madness_mesh[out_handle->handle], *out_handle);
 
 
 

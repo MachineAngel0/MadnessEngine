@@ -12,6 +12,10 @@ Scene* scene_init(Memory_System* memory_system)
     scene->asset_uuid = memory_system_alloc(memory_system, sizeof(Transform) * MAX_TRANSFORM_COUNT,
                                         MEMORY_SUBSYSTEM_RESOURCE);
 
+    scene->scene_mesh = memory_system_alloc(memory_system, sizeof(Scene_Mesh_Instance) * MAX_MESH_COUNT,
+                                    MEMORY_SUBSYSTEM_RESOURCE);
+    scene->scene_mesh_count = 0;
+
     scene->transform_count = 0;
     for (int i = 0; i < MAX_TRANSFORM_COUNT; ++i)
     {

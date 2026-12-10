@@ -600,7 +600,6 @@ void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
     render_list->mesh_renderable = allocator_alloc(&renderer->frame_allocator,
                                                    1000 * sizeof(Vulkan_Mesh_Renderable));
     Vulkan_Mesh_Renderable* render_items = render_list->mesh_renderable;
-    u32 render_item_count = 0;
     render_list->draw_count = 0; // TODO: move out to a frame start
 
     // Vulkan_Mesh_Draw draw_data = {
@@ -627,7 +626,8 @@ void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
 
         for (u32 submesh_idx = 0; submesh_idx < mesh_instance->submesh_count; submesh_idx++)
         {
-            Vulkan_Mesh_Renderable* render_inst = &render_items[render_item_count++];
+            Vulkan_Mesh_Renderable* render_inst = &render_items[render_list->draw_count];
+            render_list->draw_count++;
 
             *render_inst = (Vulkan_Mesh_Renderable){
                 //TODO: each sort key should vary based on pass, as they are being added into the list
@@ -654,7 +654,7 @@ void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
 
 
     //TODO: sort the meshes by sort key
-    qsort(render_items, render_item_count, sizeof(Vulkan_Mesh_Renderable), vulkan_mesh_sort_key);
+    qsort(render_items, render_list->draw_count, sizeof(Vulkan_Mesh_Renderable), vulkan_mesh_sort_key);
 
 
     //TODO/ OPTIMIZE : when a render item doesn't match, that means we move onto the next batch
@@ -662,7 +662,7 @@ void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
 
     VkDrawIndexedIndirectCommand indirect_draw = {0};
 
-    for (u32 i = 0; i < render_item_count; i++)
+    for (u32 i = 0; i < render_list->draw_count; i++)
     {
         //TODO: check if material upload is valid yet, when we get around to that
         Vulkan_Mesh_Renderable* mesh_item = &render_items[i];
@@ -691,7 +691,7 @@ void vulkan_mesh_system_construct_draw_lists(Renderer* renderer,
             &indirect_draw,
             sizeof(VkDrawIndexedIndirectCommand));
 
-        render_list->draw_count++; // TODO: modify it later to count each instance draw
+
     }
 
 

@@ -32,8 +32,6 @@ bool renderer_on_key(const Event_Type code, String sender, String listener_inst,
 }
 
 
-
-
 Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config platform_config,
                         Memory_System* memory_system,
                         Input_System* input_system)
@@ -83,6 +81,13 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
 
 
     camera_init(&renderer->main_camera);
+    renderer->main_camera; // TODO: temp code
+    renderer->main_camera.pos = (vec3s){-2.4f, 3.8f, 3.8f};
+
+    renderer->main_camera.pitch = -25.0f;
+    renderer->main_camera.yaw = 148.0f;
+
+
     renderer->is_init = false;
     renderer->draw_debug_axis = true;
     // vulkan_context vulkan_context;
@@ -213,7 +218,7 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
 
     //SHADOW PASS TEXTURES
     VkFormat shadow_depth_format = VK_FORMAT_D32_SFLOAT; //; // VK_FORMAT_D32_SFLOAT_S8_UINT
-    vulkan_texture_create_shadowmap(renderer, 2048*2, 2048*2, shadow_depth_format /*renderer->depth_format*/,
+    vulkan_texture_create_shadowmap(renderer, 2048 * 2, 2048 * 2, shadow_depth_format /*renderer->depth_format*/,
                                     &renderer->directional_shadow_texture);
     vulkan_pipeline_shadowmap_create(renderer, "shadow_directional", &renderer->directional_shadow_mesh_pipeline,
                                      shadow_depth_format,
@@ -497,8 +502,11 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
 
 
     // We are ready to start preparing our draw data
-    vulkan_mesh_system_construct_draw_lists(renderer, render_packet, graphics_command_buffer,
-                                            &renderer->mesh_render_list);
+    // vulkan_mesh_system_construct_draw_lists(renderer, render_packet, graphics_command_buffer,
+                                            // &renderer->mesh_render_list);
+
+    renderer_walk_scene(renderer, render_packet, &renderer->mesh_render_list, graphics_command_buffer);
+
     vulkan_mesh_system_construct_skinned_draw_lists(renderer, render_packet, graphics_command_buffer,
                                                     &renderer->skinned_render_list);
 

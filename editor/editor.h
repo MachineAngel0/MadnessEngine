@@ -15,6 +15,8 @@ typedef enum Editor_UI_Views
     EDITOR_UI_VIEW_MATERIAL_EDITOR,
     // EDITOR_UI_STATE_MADNESS_UI_TEST,
     EDITOR_UI_VIEW_SCENE,
+    EDITOR_UI_VIEW_LIGHTS,
+    EDITOR_UI_VIEW_CAMERA,
     EDITOR_UI_VIEW_TEXTURE_VIEWER,
     EDITOR_UI_VIEW_ANIMATION,
     EDITOR_UI_VIEW_ASSET_METADATA,
@@ -24,6 +26,7 @@ typedef enum Editor_UI_Views
     EDITOR_UI_VIEW_INSANITY_UI_TEST,
     EDITOR_UI_VIEW_SHADER_GRAPH,
     EDITOR_UI_VIEW_IMGUI_DEMO,
+
     // EDITOR_UI_STATE_CHAOS_UI_TEST,
     EDITOR_UI_VIEW_MAX,
 } Editor_UI_Views;
@@ -36,23 +39,26 @@ const char* Editor_UI_State_ENUM_String[EDITOR_UI_VIEW_MAX] = {
     [EDITOR_UI_VIEW_MATERIAL_CREATION] = "Material Creation View ",
     // [EDITOR_UI_STATE_MADNESS_UI_TEST] = "EDITOR_UI_STATE_MADNESS_UI_TEST",
     [EDITOR_UI_VIEW_SCENE] = "Scene View",
+    [EDITOR_UI_VIEW_LIGHTS] = "Lights",
+    [EDITOR_UI_VIEW_CAMERA] = "Camera",
     [EDITOR_UI_VIEW_TEXTURE_VIEWER] = "Texture View",
     [EDITOR_UI_VIEW_ANIMATION] = "Animation View",
     [EDITOR_UI_VIEW_ASSET_METADATA] = "Asset Metadata View",
     [EDITOR_UI_VIEW_MESH_VIEWER] = "Mesh View",
-    [EDITOR_UI_VIEW_AUDIO] = "Audio View",
+    [EDITOR_UI_VIEW_AUDIO] = "Audio",
     [EDITOR_UI_VIEW_REFLECTION_ABILITY] = "Reflection Ability View",
     [EDITOR_UI_VIEW_INSANITY_UI_TEST] = "Insanity UI View",
     [EDITOR_UI_VIEW_MATERIAL_EDITOR] = "Materiel Editor View",
     [EDITOR_UI_VIEW_SHADER_GRAPH] = "Shader Graph View",
     [EDITOR_UI_VIEW_IMGUI_DEMO] = "IMGUI DEMO WINDOW VIEW",
+
     // [EDITOR_UI_STATE_CHAOS_UI_TEST] = "EDITOR_UI_STATE_CHAOS_UI_TEST",
 };
 
 typedef struct Editor_Serialization
 {
     bool views[EDITOR_UI_VIEW_MAX];
-}Editor_Serialization;
+} Editor_Serialization;
 
 typedef struct Editor
 {
@@ -84,7 +90,6 @@ typedef struct Editor
     bool views[EDITOR_UI_VIEW_MAX];
 
 
-
     Texture_Handle directional_light_texture;
 
 
@@ -106,8 +111,6 @@ typedef struct Editor
 
     //Material asset
     Asset_List_Scan* material_asset_list;
-
-
 } Editor;
 
 
@@ -128,13 +131,15 @@ MAPI bool editor_update(Editor* editor);
 MAPI bool editor_shutdown(Editor* editor);
 
 
-//UI_States
+//UI View functions
 void editor_madness_ui_debug(Editor* editor);
-void editor_ui_scene(Editor* editor);
+void editor_scene_view(Editor* editor);
+void editor_lights_view(Editor* editor);
+void editor_camera_view(Editor* editor);
 void editor_texture_view(Editor* editor);
 void editor_meta_data_view(Editor* editor);
-void editor_ui_stats(Editor* editor);
-void editor_ui_animation(Editor* editor);
+void editor_engine_stats(Editor* editor);
+void editor_animation_view(Editor* editor);
 void editor_material_asset_view(Editor* editor);
 void editor_mesh_view(Editor* editor);
 void editor_particle_view(Editor* editor);

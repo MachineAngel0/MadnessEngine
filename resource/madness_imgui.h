@@ -29,7 +29,6 @@ static void check_vk_result(VkResult err)
     fprintf(stderr, "[vulkan] Error: VkResult = %d\n", err);
     if (err < 0)
         abort();
-
 }
 
 ImNodesContext* imnodes_context;
@@ -37,7 +36,6 @@ ImNodesContext* imnodes_context;
 //call after renderer init
 void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
 {
-
     // Setup Dear ImGui context
     CIMGUI_CHECKVERSION();
     ImGuiContext* imgui_context = ImGui_CreateContext(NULL);
@@ -78,7 +76,6 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
     {
         MASSERT_FALSE()
     }
-
 
 
     // cImGui_ImplGlfw_InitForVulkan(GLFWwindow* window, bool install_callbacks);
@@ -154,15 +151,11 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
 
     imnodes_context = imnodes_CreateContext();
     imnodes_GetIO()->LinkDetachWithModifierClick.Modifier = &ImGui_GetIO()->KeyCtrl;
-
-
 }
 
 //call before shutting anything else in the renderer down
 void madness_imgui_shutdown(void)
 {
-
-
     imnodes_DestroyContext(imnodes_context);
 
     cImGui_ImplVulkan_Shutdown();
@@ -193,9 +186,7 @@ void madness_imgui_frame_start()
     ImGui_NewFrame();
 
 
-
     PROFILE_ZONE_END(madness_imgui_frame_start)
-
 }
 
 void madness_imgui_render(Vulkan_Command_Buffer* command_buffer)
@@ -208,13 +199,37 @@ void madness_imgui_render(Vulkan_Command_Buffer* command_buffer)
     ImGui_UpdatePlatformWindows();
     ImGui_RenderPlatformWindowsDefault();
     PROFILE_ZONE_END(madness_imgui_render)
-
 }
+
+
+////////////////  CUSTOM IMGUI FUNCTIONS ////////////////
 
 void ImGui_String(const String* string)
 {
     ImGui_TextUnformattedEx(string->chars, string->chars + string->length);
 }
+
+void ImGui_Madness_UUID(const MADNESS_UUID uuid)
+{
+    ImGui_Text("UUID: High: %llu, Low: %llu", uuid.high, uuid.low);
+}
+
+void ImGui_transform(Transform* transform)
+{
+    if (ImGui_DragFloat3("Position", transform->position.raw))
+    {
+        transform_mark_dirty(transform);
+    }
+    if (ImGui_DragFloat3("Rotation", transform->euler_angles.raw))
+    {
+        transform_mark_dirty(transform);
+    }
+    if (ImGui_DragFloat3("Scale", transform->scale.raw))
+    {
+        transform_mark_dirty(transform);
+    }
+}
+
 
 bool ImGui_file_picker(const char* label, char* out_path, size_t path_size, const char* start_dir)
 {
@@ -242,9 +257,8 @@ bool ImGui_file_picker(const char* label, char* out_path, size_t path_size, cons
 }
 
 
-void ImGui_Combo_String(const char* label,  u32 path_index, const String* string_array, const u32 string_count)
+void ImGui_Combo_String(const char* label, u32 path_index, const String* string_array, const u32 string_count)
 {
-
     const char* combo_preview_value = string_array[path_index].chars;
     if (ImGui_BeginCombo(label, combo_preview_value, 0))
     {
@@ -267,10 +281,8 @@ void ImGui_Combo_String(const char* label,  u32 path_index, const String* string
 }
 
 
-
-
 bool Imgui_Reflect_Using_Data(Reflection_Registry* reflection_registry, Reflection_Runtime_Struct struct_info,
-                                   void* passing_data, const char* id, Allocator* allocator)
+                              void* passing_data, const char* id, Allocator* allocator)
 {
     //TODO: return a struct of what exactly changed, like if it was texture or just a param
     ImGui_TextUnformattedEx(struct_info.name, NULL);
@@ -378,7 +390,8 @@ bool Imgui_Reflect_Using_Data(Reflection_Registry* reflection_registry, Reflecti
 
             break;
         case REFLECTION_TYPE_STRUCT:
-            Reflection_Runtime_Struct reflection_struct = reflection_registry_get_struct(reflection_registry, field_info.type_name);
+            Reflection_Runtime_Struct reflection_struct = reflection_registry_get_struct(
+                reflection_registry, field_info.type_name);
             Imgui_Reflect_Using_Data(reflection_registry, reflection_struct, data, id, allocator);
             break;
 
@@ -604,8 +617,8 @@ bool ImGui_Reflect_Material(Asset_Registry* asset_registry, Reflection_Registry*
                 ImGui_EndCombo();
             }
 
-            ImGui_DragScalar("high",  ImGuiDataType_U64, &uuid.high);
-            ImGui_DragScalar("low",  ImGuiDataType_U64, &uuid.low);
+            ImGui_DragScalar("high", ImGuiDataType_U64, &uuid.high);
+            ImGui_DragScalar("low", ImGuiDataType_U64, &uuid.low);
 
             break;
         case REFLECTION_TYPE_MAX:

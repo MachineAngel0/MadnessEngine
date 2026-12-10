@@ -32,9 +32,10 @@ void renderer_walk_scene(Renderer* renderer, Render_Packet* render_packet, Vulka
 {
     Scene* scene = render_packet->draw_3d_data_packet.scene;
 
-    Vulkan_Mesh_Renderable* mesh_renderables = allocator_alloc(&renderer->frame_allocator,
+    render_list->mesh_renderable = allocator_alloc(&renderer->frame_allocator,
                                                               sizeof(Vulkan_Mesh_Renderable) * scene->scene_mesh_count);
     u32 render_item_count = 0;
+    render_list->draw_count = 0; // TODO: move out to a frame start
     for (u32 i = 0; i < scene->scene_mesh_count; i++)
     {
         const Scene_Mesh_Instance* scene_mesh_instance = &scene->scene_mesh[i];
@@ -53,7 +54,7 @@ void renderer_walk_scene(Renderer* renderer, Render_Packet* render_packet, Vulka
 
         for (u32 submesh_idx = 0; submesh_idx < scene_mesh_instance->submesh_count; submesh_idx++)
         {
-            Vulkan_Mesh_Renderable* render_inst = &mesh_renderables[render_item_count++];
+            Vulkan_Mesh_Renderable* render_inst = &render_list->mesh_renderable[render_item_count++];
 
             *render_inst = (Vulkan_Mesh_Renderable){
                 //TODO: each sort key should vary based on pass, as they are being added into the list
@@ -80,14 +81,16 @@ void renderer_walk_scene(Renderer* renderer, Render_Packet* render_packet, Vulka
 
 
     //TODO: sort the meshes by sort key
-    qsort(mesh_renderables, render_item_count, sizeof(Vulkan_Mesh_Renderable), vulkan_mesh_sort_key);
+    qsort(render_list->mesh_renderable, render_item_count, sizeof(Vulkan_Mesh_Renderable), vulkan_mesh_sort_key);
 
+    float color[4] = {1.0,0.0,0.0,0.0};
+    vulkan_command_buffer_debug_label_begin(renderer, command_buffer, color);
     VkDrawIndexedIndirectCommand indirect_draw = {0};
 
     for (u32 i = 0; i < render_item_count; i++)
     {
         //TODO: check if material upload is valid yet, when we get around to that
-        Vulkan_Mesh_Renderable* mesh_item = &mesh_renderables[i];
+        Vulkan_Mesh_Renderable* mesh_item = &render_list->mesh_renderable[i];
 
         // Vulkan_Shader* shader = vulkan_shader_system_get_by_pipeline_hash(renderer, mesh_item->pipeline_hash);
 
