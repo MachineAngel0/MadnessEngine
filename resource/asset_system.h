@@ -53,12 +53,15 @@ Texture_Handle asset_load_font_uuid(Asset_System* asset_system, MADNESS_UUID uui
 bool asset_unload_font(Asset_System* asset_system, Texture_Handle texture_handle);
 
 
-bool asset_load_mesh_path_scene(Asset_System* asset_system, const char* engine_asset_path, Mesh_Handle* out_handle);
-
+bool _asset_load_mesh(Asset_System* asset_system, Asset_Record* asset_record, Mesh_Handle* out_handle, Scratch_Allocator* scratch);
 bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_path, Mesh_Handle* out_handle);
-bool asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid, Mesh_Handle* handle);
+bool asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid, Mesh_Handle* out_handle);
 
-bool asset_load_skmesh(Asset_System* asset_system, const char* engine_asset_path, Skinned_Mesh_Handle* out_handle);
+
+
+
+bool _asset_load_skmesh(Asset_System* asset_system, Asset_Record* asset_record, Skinned_Mesh_Handle* out_handle, Scratch_Allocator* scratch);
+bool asset_load_skmesh_path(Asset_System* asset_system, const char* engine_asset_path, Skinned_Mesh_Handle* out_handle);
 
 
 //NOTE: we dont unload shaders
@@ -118,7 +121,7 @@ bool runtime_asset_release(Asset_Runtime* asset)
         asset->engine_path = NULL;
         asset->uuid = (MADNESS_UUID){0,0};
         asset->type = ASSET_TYPE_MAX;
-        asset->generation++;
+        asset->asset_gen++;
         return true;
     }
 

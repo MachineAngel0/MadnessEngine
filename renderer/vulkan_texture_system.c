@@ -40,10 +40,9 @@ Vulkan_Texture_System* vulkan_texture_system_init(Renderer* renderer)
                                          renderer->graphics_queue);*/
 
     //NOTE: handled when buffer system shuts down
-    // texture_system->texture_table_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
-                                                                      // BUFFER_TYPE_STORAGE_GPU,
-                                                                      // sizeof(u32) * MAX_TEXTURE_COUNT);
-    texture_system->texture_table_buffer = (Buffer_Frame_Handle){0};
+    texture_system->texture_table_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
+                                                                      BUFFER_TYPE_STORAGE_GPU,
+                                                                      sizeof(u32) * MAX_TEXTURE_COUNT);
 
     texture_system->texture_table_max_size = MAX_TEXTURE_COUNT;
 

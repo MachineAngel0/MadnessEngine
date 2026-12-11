@@ -73,10 +73,10 @@ void transform_set_scale(Transform* t, const vec3s scale)
     t->is_dirty = true;
 };
 
-void transform_set_parent(Transform* t, Transform* parent)
+void transform_set_parent(Transform* child_transform, Transform* parent)
 {
-    t->parent = parent;
-};
+    child_transform->parent = parent;
+}
 
 
 //perform operation

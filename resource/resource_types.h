@@ -229,6 +229,7 @@ typedef struct Mesh_Handle
 typedef struct Skinned_Mesh_Handle
 {
     u32 handle;
+    u32 generation;
 } Skinned_Mesh_Handle;
 
 
@@ -253,13 +254,13 @@ typedef struct Animation_Handle
 typedef struct Particle_Emitter_Handle
 {
     u32 handle;
-    u32 gen;
+    u32 generation;
 } Particle_Emitter_Handle;
 
 typedef struct Particle_Effect_Handle
 {
     u32 handle;
-    u32 gen;
+    u32 generation;
 } Particle_Effect_Handle;
 
 ///////////////// ASSETS  //////////////////////
@@ -345,13 +346,14 @@ typedef struct Asset_Runtime
     //runtime format for assets
     MADNESS_UUID uuid;
     UUID_HASH hash; //should change this into the uuid hash, it will be faster, and generally won't change
-    u64 generation;
     s32 reference_count;
     Asset_Type type;
     String* engine_path; // should just be a reference, mainly for debugging
     // bool auto_release;
 
-    Asset_Handles asset_handles;
+    u32 asset_idx;
+    u32 asset_gen;
+
 } Asset_Runtime;
 
 ///////////////// Texture  //////////////////////
@@ -844,15 +846,7 @@ typedef struct Madness_SubMesh
 } Madness_SubMesh;
 
 
-typedef struct Madness_Mesh_Instance{
-    u32 madness_mesh_index;
-    Transform_Handle transform_handle; // only need one
 
-    u32 submesh_count;
-    Material_Handle* material_handles; // overrides for each submesh
-    Shader_Pipeline_Hash* pipeline_hash;
-    // Shader_Renderpass_Type* renderpass_mask:  TODO:
-}Madness_Mesh_Instance;
 
 
 typedef struct Madness_Mesh{
@@ -865,14 +859,20 @@ typedef struct Madness_Mesh{
     // Permutation_Mask* permutation; // set to a default from a dcc, but manually changed by us
 
 
-
 } Madness_Mesh;
+
 
 
 
 typedef struct Madness_Animation
 {
     GLTF_Animation_Data* animation_data; // pointer to the anim data
+} Madness_Animation;
+
+typedef struct Madness_Animation_Instance
+{
+    u32 animation_idx; // reference back to the animation data
+    u32 joint_count;
 
     //generated every frame
     mat4s* gpu_matrix;
@@ -883,13 +883,13 @@ typedef struct Madness_Animation
     versors* local_rotation;
     vec3s* local_scale;
 
-    u32 joint_count;
+
 
     //current animation data
     u32 current_animation_index;
     float current_time;
     bool looping;
-} Madness_Animation;
+} Madness_Animation_Instance;
 
 
 typedef struct Madness_Skinned_SubMesh
@@ -901,7 +901,7 @@ typedef struct Madness_Skinned_SubMesh
 
 typedef struct Madness_Skinned_Mesh
 {
-    u32 mesh_count;
+    u32 submesh_count;
     MADNESS_UUID skinned_mesh_uuid;
     Madness_SubMesh* mesh_data;
     MADNESS_UUID* material_uuids;
@@ -911,23 +911,6 @@ typedef struct Madness_Skinned_Mesh
     Madness_Skinned_SubMesh* skinned_mesh_data;
     GLTF_Animation_Data* animation_data;
 } Madness_Skinned_Mesh;
-
-
-typedef struct Skinned_Mesh_Instance
-{
-    u32 madness_mesh_index;
-
-    u32 submesh_count;
-    Transform_Handle transform_handle;
-    Material_Handle* material_handles; // overrides for each submesh
-    Shader_Pipeline_Hash* pipeline_hash;
-    Permutation_Mask* permutation;
-
-    Animation_Handle animation_handle;
-    u32 skinned_matrix_count_offset;
-
-    // Shader_Renderpass_Type* renderpass_mask:  TODO:
-} Skinned_Mesh_Instance;
 
 
 
@@ -1110,12 +1093,9 @@ typedef struct Scene_Mesh_Instance
 {
     //load in the original mesh, load in the material if not already loaded, load in the custom material?
 
-    Mesh_Handle mesh_handle;
     MADNESS_UUID source_mesh_uuid;
     u32 mesh_index;
     u32 submesh_count;
-
-
 
     //instance specific data
     Transform_Handle transform_handle;
@@ -1129,6 +1109,30 @@ typedef struct Scene_Mesh_Instance
     Material_Handle* material_override_handles;
 
 } Scene_Mesh_Instance;
+
+typedef struct Scene_Skinned_Mesh_Instance
+{
+    //load in the original mesh, load in the material if not already loaded, load in the custom material?
+
+    MADNESS_UUID source_mesh_uuid;
+    u32 skinned_mesh_index;
+    u32 submesh_count;
+
+
+
+    //instance specific data
+    Animation_Handle animation_handle;
+    u32 skinned_matrix_count_offset;
+    Transform_Handle transform_handle;
+    Material_Handle* source_material_handles;
+    Shader_Pipeline_Hash* pipeline_hash;
+
+    //TODO: just working on the default with true instancing support, then add custom/override material support
+    //editor data - TODO: we can always strip this if needed
+    MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
+    Material_Asset* material_override;
+    Material_Handle* material_override_handles;
+} Scene_Skinned_Mesh_Instance;
 
 typedef struct Scene
 {
@@ -1145,7 +1149,10 @@ typedef struct Scene
     Scene_Mesh_Instance* scene_mesh;
     u32 scene_mesh_count;
 
-    //TODO: i dont need it rn but could be useful
+    Scene_Skinned_Mesh_Instance* scene_skinned_mesh;
+    u32 scene_skinned_mesh_count;
+
+    //TODO: we dont need it rn but could be useful
     // since we know static doesn't change we can cache the transforms
     // Transform* static_transform;
     // Transform* dynamic_transform;
@@ -1160,19 +1167,18 @@ typedef struct Mesh_System
     //mesh_asset (has all the data) -> mesh_parent_instance (contains pointers to all the submeshes, is the thing we want the game to manipulate, also allows us to make material changes quickly)
     //-> mesh_instance (inside the material batches)
 
+    //TODO:
+    Mesh_Handle default_mesh_handle;
+    Skinned_Mesh_Handle default_skinned_mesh_handle;
+
     //mesh
     Madness_Mesh madness_mesh[MAX_MESH_COUNT];
     u32 madness_mesh_count;
 
-    Madness_Mesh_Instance mesh_instance[MAX_MESH_COUNT];
-    u32 mesh_instance_count;
 
     //skinned
     Madness_Skinned_Mesh madness_skinned_mesh[MAX_SKINNED_MESH_COUNT];
     u32 madness_sk_mesh_count;
-
-    Skinned_Mesh_Instance skinned_mesh_instance[MAX_SKINNED_MESH_COUNT];
-    u32 skinned_mesh_instance_count;
 
 
     // data*, offset, byte_size ->for all the types
@@ -1190,12 +1196,18 @@ typedef struct Animation_System
 {
     Frame_Allocator* frame_allocator;
 
-    size_t skinned_matrix_offset_count; //counts in mat4s
+    Array* skinned_matrix_array; // sent to the gpu
 
-    Array* skinned_matrix_array; // sent to the gup
+    size_t skinned_matrix_offset_count2; //counts in mat4s
 
+    //this is tied to the lifetime of the skinned mesh
     Madness_Animation animation_data[MAX_SKINNED_MESH_COUNT];
     u32 animation_count;
+
+    //this is the individual data of any given instance
+    Madness_Animation_Instance animation_instance[MAX_SKINNED_MESH_COUNT/*can in theory be more but problem for later*/];
+    u32 animation_instance_count;
+
 } Animation_System;
 
 
@@ -1281,20 +1293,8 @@ typedef struct Material_System2
 //these are all just references to the data, they do not own anything
 typedef struct Render_Packet_3D
 {
-    Scene* scene;
-
-
     //geometry data for indirect draws
-
-
-
-    Madness_Mesh_Instance* mesh_instances;
-    u32 mesh_instances_count;
-
-
-    Skinned_Mesh_Instance* skinned_instances;
-    u32 skinned_instances_count;
-
+    Scene* scene;
 
     mat4s* world_space_matrix_array;
     u32 world_space_matrix_count;

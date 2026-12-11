@@ -27,10 +27,7 @@ bool mesh_system_upload_data_into_buffers(Renderer* renderer, Vulkan_Mesh_System
 
 
 
-void vulkan_mesh_system_construct_skinned_draw_lists(Renderer* renderer,
-                                                     Render_Packet* render_packet,
-                                                     Vulkan_Command_Buffer* graphics_command_buffer,
-                                                     Vulkan_Skinned_Mesh_Render_List* render_list);
+
 
 
 void mesh_renderer_batch_draw(Renderer* renderer, Vulkan_Mesh_System* mesh_renderer,
@@ -55,10 +52,11 @@ void mesh_renderer_skinned_batch_draw(Renderer* renderer, Vulkan_Mesh_System* me
                                       Vulkan_Command_Buffer* command_buffer,
                                       Vulkan_Skinned_Mesh_Render_List* render_list);
 
+
 void mesh_renderer_skinned_batch_draw_custom_pipeline(Renderer* renderer, Vulkan_Mesh_System* mesh_renderer,
                                                       Vulkan_Command_Buffer* command_buffer,
                                                       Vulkan_Shader_Pipeline* vulkan_pipeline,
-                                                      Vulkan_Skinned_Mesh_Render_List* render_list);
+                                                      Vulkan_Skinned_Mesh_Render_List* render_list, const char* name);
 
 
 #endif //VULKAN_MESH_SYSTEM_H

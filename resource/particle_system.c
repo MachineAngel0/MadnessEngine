@@ -19,7 +19,8 @@ Particle_System* particle_system_init(Asset_System* asset_system, Memory_System*
     ps->emitter_count_max = MAX_PARTICLE_EMITTER_COUNT;
 
 
-    ps->particles = memory_system_alloc(memory_system, sizeof(Particle) * ps->particles_count, MEMORY_SUBSYSTEM_PARTICLE);
+    ps->particles = memory_system_alloc(memory_system, sizeof(Particle) * ps->particles_count,
+                                        MEMORY_SUBSYSTEM_PARTICLE);
 
 
     asset_converter_texture(asset_system,
@@ -51,8 +52,6 @@ Particle_System* particle_system_init(Asset_System* asset_system, Memory_System*
                                                MEMORY_SUBSYSTEM_PARTICLE);;
 
     ps->free_effects_queue = ring_queue_create_allocator(sizeof(u32), ps->particle_effects_count_max, ps->allocator);
-
-
 
 
     //emitters
@@ -95,7 +94,7 @@ Particle_System* particle_system_init(Asset_System* asset_system, Memory_System*
         .blend_mode = Shader_Blend_Mode_Default,
         .two_sided = false,
     };
-    shader_create_or_get(asset_system, &default_particle_material_info, &shader_handle );
+    shader_create_or_get(asset_system, &default_particle_material_info, &shader_handle);
 
     material_create_or_get(asset_system, shader_handle, "default_emitter", &ps->default_emitter->material_handle);
 
@@ -107,13 +106,12 @@ Particle_System* particle_system_init(Asset_System* asset_system, Memory_System*
     ps->default_effect->emitters_end[0] = 5.0f;
 
     //default handles
-    ps->default_effect_handle = (Particle_Effect_Handle){0,0};
-    ps->default_emitter_handle = (Particle_Emitter_Handle){0,0};
+    ps->default_effect_handle = (Particle_Effect_Handle){0, 0};
+    ps->default_emitter_handle = (Particle_Emitter_Handle){0, 0};
 
     u32 default_index = 0;
     array_push(ps->active_effects, &default_index);
     array_push(ps->active_emitters, &default_index);
-
 
 
     return ps;
@@ -249,10 +247,12 @@ Particle_Emitter* particle_emitter_acquire(Particle_System* ps, Asset_Record* re
 
     Asset_Runtime runtime = ps->particle_emitter_asset[free_index];
     asset_runtime_set_info_from_record(&runtime, record, ASSET_PARTICLE_EMITTER);
-    runtime.asset_handles.particle_emitter_handle = (Particle_Emitter_Handle){free_index, runtime.generation};
+    runtime.asset_idx = free_index;
+    runtime.asset_gen++;
 
     //set emitter
-    *out_handle = runtime.asset_handles.particle_emitter_handle;
+    out_handle->handle = free_index;
+    out_handle->generation = runtime.asset_gen;
 
     array_push(ps->active_emitters, &free_index);
 
@@ -279,7 +279,7 @@ bool particle_emitter_release(Particle_System* ps, Particle_Emitter_Handle handl
     }
 
     Asset_Runtime* runtime = &ps->particle_emitter_asset[handle.handle];
-    if (runtime->generation != handle.gen)
+    if (runtime->asset_gen != handle.generation)
     {
         MASSERT_MSG_FALSE("particle_emitter_release: INVALID TEXTURE GENERATION SHOULD NEVER IDEALLY HAPPEN");
         return false;
@@ -351,7 +351,6 @@ void particle_emitter_update(Particle_System* ps, Particle_Emitter* emitter, flo
             ps->particles[particle_index].gravity.z = emitter->data.gravity.z;
 
 
-
             ps->particles[particle_index].material_idx = emitter->material_handle.handle;
         }
     }
@@ -373,7 +372,8 @@ bool particle_system_does_emitter_exist(Particle_System* ps, Asset_Record* recor
         Asset_Runtime* asset_runtime = &ps->particle_emitter_asset[i];
         if (madness_uuid_compare(asset_runtime->uuid, record->uuid))
         {
-            *out_emitter_handle = asset_runtime->asset_handles.particle_emitter_handle;
+            out_emitter_handle->handle = asset_runtime->asset_idx;
+            out_emitter_handle->generation = asset_runtime->asset_gen;
             return true;
         }
     }
@@ -389,7 +389,8 @@ bool particle_system_does_effect_exist(Particle_System* ps, Asset_Record* record
         Asset_Runtime* asset_runtime = &ps->particle_effect_asset[i];
         if (madness_uuid_compare(asset_runtime->uuid, record->uuid))
         {
-            *out_effect_handle = asset_runtime->asset_handles.particle_effect_handle;
+            out_effect_handle->handle = asset_runtime->asset_idx;
+            out_effect_handle->generation = asset_runtime->asset_gen;
             return true;
         }
     }
@@ -416,10 +417,12 @@ Particle_Effect* particle_effect_acquire(Particle_System* ps, Asset_Record* asse
 
     Asset_Runtime runtime = ps->particle_emitter_asset[free_index];
     asset_runtime_set_info_from_record(&runtime, asset_record, ASSET_PARTICLE_EMITTER);
-    runtime.asset_handles.particle_effect_handle = (Particle_Effect_Handle){free_index, runtime.generation};
+    runtime.asset_idx = free_index;
+    runtime.asset_gen++;
 
 
-    *out_handle = runtime.asset_handles.particle_effect_handle;
+    out_handle->handle = runtime.asset_idx;
+    out_handle->generation = runtime.asset_gen;
 
     array_push(ps->active_effects, &free_index);
 
@@ -446,7 +449,7 @@ bool particle_effect_release(Particle_System* ps, Particle_Effect_Handle handle)
     }
 
     Asset_Runtime* runtime = &ps->particle_emitter_asset[handle.handle];
-    if (runtime->generation != handle.gen)
+    if (runtime->asset_gen != handle.generation)
     {
         MASSERT_MSG_FALSE("particle_effect_release: INVALID TEXTURE GENERATION SHOULD NEVER IDEALLY HAPPEN");
         return false;
@@ -457,7 +460,6 @@ bool particle_effect_release(Particle_System* ps, Particle_Effect_Handle handle)
         ring_enqueue(ps->free_effects_queue, &handle.handle);
     }
     return true;
-
 }
 
 

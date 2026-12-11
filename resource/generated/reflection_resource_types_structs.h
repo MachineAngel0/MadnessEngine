@@ -43,12 +43,11 @@ const char* resources_struct_string_list[] = {
 	"Particle_Emitter", 
 	"Particle_Effect", 
 	"Madness_SubMesh", 
-	"Madness_Mesh_Instance", 
 	"Madness_Mesh", 
 	"Madness_Animation", 
+	"Madness_Animation_Instance", 
 	"Madness_Skinned_SubMesh", 
 	"Madness_Skinned_Mesh", 
-	"Skinned_Mesh_Instance", 
 	"Madness_Mesh_GPU_Data", 
 	"Madness_Skinned_GPU_Data", 
 	"Mesh_GPU_Upload", 
@@ -61,6 +60,7 @@ const char* resources_struct_string_list[] = {
 	"Sprite_System", 
 	"Texture_System", 
 	"Scene_Mesh_Instance", 
+	"Scene_Skinned_Mesh_Instance", 
 	"Scene", 
 	"Mesh_System", 
 	"Animation_System", 
@@ -211,13 +211,19 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "u32",
 			.offset = offsetof(Skinned_Mesh_Handle, handle)
 		},
+		{
+			.name = "generation",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Skinned_Mesh_Handle, generation)
+		},
 	};
 
 	 Reflection_Runtime_Struct Skinned_Mesh_Handle_Runtime_Struct =
 	{
 		.name = "Skinned_Mesh_Handle",
 		.fields = Skinned_Mesh_Handle_Fields,
-		.field_count = 1,
+		.field_count = 2,
 		.struct_size = sizeof(Skinned_Mesh_Handle)
 	};
 
@@ -310,10 +316,10 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Particle_Emitter_Handle, handle)
 		},
 		{
-			.name = "gen",
+			.name = "generation",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
-			.offset = offsetof(Particle_Emitter_Handle, gen)
+			.offset = offsetof(Particle_Emitter_Handle, generation)
 		},
 	};
 
@@ -336,10 +342,10 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Particle_Effect_Handle, handle)
 		},
 		{
-			.name = "gen",
+			.name = "generation",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
-			.offset = offsetof(Particle_Effect_Handle, gen)
+			.offset = offsetof(Particle_Effect_Handle, generation)
 		},
 	};
 
@@ -400,12 +406,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Asset_Runtime, uuid)
 		},
 		{
-			.name = "generation",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u64",
-			.offset = offsetof(Asset_Runtime, generation)
-		},
-		{
 			.name = "reference_count",
 			.type = REFLECTION_TYPE_S32,
 			.type_name = "s32",
@@ -423,13 +423,25 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "String",
 			.offset = offsetof(Asset_Runtime, engine_path)
 		},
+		{
+			.name = "asset_idx",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Asset_Runtime, asset_idx)
+		},
+		{
+			.name = "asset_gen",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Asset_Runtime, asset_gen)
+		},
 	};
 
 	 Reflection_Runtime_Struct Asset_Runtime_Runtime_Struct =
 	{
 		.name = "Asset_Runtime",
 		.fields = Asset_Runtime_Fields,
-		.field_count = 5,
+		.field_count = 6,
 		.struct_size = sizeof(Asset_Runtime)
 	};
 
@@ -1635,44 +1647,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Madness_SubMesh_Runtime_Struct);
 
-	Reflection_Runtime_Struct_Field Madness_Mesh_Instance_Fields[] =
-	{
-		{
-			.name = "madness_mesh_index",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Madness_Mesh_Instance, madness_mesh_index)
-		},
-		{
-			.name = "transform_handle",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Transform_Handle",
-			.offset = offsetof(Madness_Mesh_Instance, transform_handle)
-		},
-		{
-			.name = "submesh_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Madness_Mesh_Instance, submesh_count)
-		},
-		{
-			.name = "material_handles",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Material_Handle",
-			.offset = offsetof(Madness_Mesh_Instance, material_handles)
-		},
-	};
-
-	 Reflection_Runtime_Struct Madness_Mesh_Instance_Runtime_Struct =
-	{
-		.name = "Madness_Mesh_Instance",
-		.fields = Madness_Mesh_Instance_Fields,
-		.field_count = 4,
-		.struct_size = sizeof(Madness_Mesh_Instance)
-	};
-
-	reflection_registry_add_struct(reflection_registry, Madness_Mesh_Instance_Runtime_Struct);
-
 	Reflection_Runtime_Struct_Field Madness_Mesh_Fields[] =
 	{
 		{
@@ -1719,65 +1693,85 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	Reflection_Runtime_Struct_Field Madness_Animation_Fields[] =
 	{
-		{
-			.name = "gpu_matrix",
-			.type = REFLECTION_TYPE_MAT4,
-			.type_name = "mat4s",
-			.offset = offsetof(Madness_Animation, gpu_matrix)
-		},
-		{
-			.name = "skinned_matrix_offset",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u64",
-			.offset = offsetof(Madness_Animation, skinned_matrix_offset)
-		},
-		{
-			.name = "local_translation",
-			.type = REFLECTION_TYPE_VEC3,
-			.type_name = "vec3s",
-			.offset = offsetof(Madness_Animation, local_translation)
-		},
-		{
-			.name = "local_scale",
-			.type = REFLECTION_TYPE_VEC3,
-			.type_name = "vec3s",
-			.offset = offsetof(Madness_Animation, local_scale)
-		},
-		{
-			.name = "joint_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Madness_Animation, joint_count)
-		},
-		{
-			.name = "current_animation_index",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Madness_Animation, current_animation_index)
-		},
-		{
-			.name = "current_time",
-			.type = REFLECTION_TYPE_F32,
-			.type_name = "float",
-			.offset = offsetof(Madness_Animation, current_time)
-		},
-		{
-			.name = "looping",
-			.type = REFLECTION_TYPE_BOOL,
-			.type_name = "bool",
-			.offset = offsetof(Madness_Animation, looping)
-		},
 	};
 
 	 Reflection_Runtime_Struct Madness_Animation_Runtime_Struct =
 	{
 		.name = "Madness_Animation",
 		.fields = Madness_Animation_Fields,
-		.field_count = 8,
+		.field_count = 0,
 		.struct_size = sizeof(Madness_Animation)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Madness_Animation_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Madness_Animation_Instance_Fields[] =
+	{
+		{
+			.name = "animation_idx",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Madness_Animation_Instance, animation_idx)
+		},
+		{
+			.name = "joint_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Madness_Animation_Instance, joint_count)
+		},
+		{
+			.name = "gpu_matrix",
+			.type = REFLECTION_TYPE_MAT4,
+			.type_name = "mat4s",
+			.offset = offsetof(Madness_Animation_Instance, gpu_matrix)
+		},
+		{
+			.name = "skinned_matrix_offset",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u64",
+			.offset = offsetof(Madness_Animation_Instance, skinned_matrix_offset)
+		},
+		{
+			.name = "local_translation",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Madness_Animation_Instance, local_translation)
+		},
+		{
+			.name = "local_scale",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Madness_Animation_Instance, local_scale)
+		},
+		{
+			.name = "current_animation_index",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Madness_Animation_Instance, current_animation_index)
+		},
+		{
+			.name = "current_time",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "float",
+			.offset = offsetof(Madness_Animation_Instance, current_time)
+		},
+		{
+			.name = "looping",
+			.type = REFLECTION_TYPE_BOOL,
+			.type_name = "bool",
+			.offset = offsetof(Madness_Animation_Instance, looping)
+		},
+	};
+
+	 Reflection_Runtime_Struct Madness_Animation_Instance_Runtime_Struct =
+	{
+		.name = "Madness_Animation_Instance",
+		.fields = Madness_Animation_Instance_Fields,
+		.field_count = 9,
+		.struct_size = sizeof(Madness_Animation_Instance)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Madness_Animation_Instance_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Madness_Skinned_SubMesh_Fields[] =
 	{
@@ -1808,10 +1802,10 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	Reflection_Runtime_Struct_Field Madness_Skinned_Mesh_Fields[] =
 	{
 		{
-			.name = "mesh_count",
+			.name = "submesh_count",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
-			.offset = offsetof(Madness_Skinned_Mesh, mesh_count)
+			.offset = offsetof(Madness_Skinned_Mesh, submesh_count)
 		},
 		{
 			.name = "skinned_mesh_uuid",
@@ -1854,56 +1848,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	};
 
 	reflection_registry_add_struct(reflection_registry, Madness_Skinned_Mesh_Runtime_Struct);
-
-	Reflection_Runtime_Struct_Field Skinned_Mesh_Instance_Fields[] =
-	{
-		{
-			.name = "madness_mesh_index",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Skinned_Mesh_Instance, madness_mesh_index)
-		},
-		{
-			.name = "submesh_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Skinned_Mesh_Instance, submesh_count)
-		},
-		{
-			.name = "transform_handle",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Transform_Handle",
-			.offset = offsetof(Skinned_Mesh_Instance, transform_handle)
-		},
-		{
-			.name = "material_handles",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Material_Handle",
-			.offset = offsetof(Skinned_Mesh_Instance, material_handles)
-		},
-		{
-			.name = "animation_handle",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Animation_Handle",
-			.offset = offsetof(Skinned_Mesh_Instance, animation_handle)
-		},
-		{
-			.name = "skinned_matrix_count_offset",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Skinned_Mesh_Instance, skinned_matrix_count_offset)
-		},
-	};
-
-	 Reflection_Runtime_Struct Skinned_Mesh_Instance_Runtime_Struct =
-	{
-		.name = "Skinned_Mesh_Instance",
-		.fields = Skinned_Mesh_Instance_Fields,
-		.field_count = 6,
-		.struct_size = sizeof(Skinned_Mesh_Instance)
-	};
-
-	reflection_registry_add_struct(reflection_registry, Skinned_Mesh_Instance_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Madness_Mesh_GPU_Data_Fields[] =
 	{
@@ -2374,12 +2318,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	Reflection_Runtime_Struct_Field Scene_Mesh_Instance_Fields[] =
 	{
 		{
-			.name = "mesh_handle",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Mesh_Handle",
-			.offset = offsetof(Scene_Mesh_Instance, mesh_handle)
-		},
-		{
 			.name = "source_mesh_uuid",
 			.type = REFLECTION_TYPE_UUID,
 			.type_name = "MADNESS_UUID",
@@ -2433,11 +2371,85 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Scene_Mesh_Instance",
 		.fields = Scene_Mesh_Instance_Fields,
-		.field_count = 9,
+		.field_count = 8,
 		.struct_size = sizeof(Scene_Mesh_Instance)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Scene_Mesh_Instance_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Scene_Skinned_Mesh_Instance_Fields[] =
+	{
+		{
+			.name = "source_mesh_uuid",
+			.type = REFLECTION_TYPE_UUID,
+			.type_name = "MADNESS_UUID",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, source_mesh_uuid)
+		},
+		{
+			.name = "skinned_mesh_index",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, skinned_mesh_index)
+		},
+		{
+			.name = "submesh_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, submesh_count)
+		},
+		{
+			.name = "animation_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Animation_Handle",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, animation_handle)
+		},
+		{
+			.name = "skinned_matrix_count_offset",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, skinned_matrix_count_offset)
+		},
+		{
+			.name = "transform_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Transform_Handle",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, transform_handle)
+		},
+		{
+			.name = "source_material_handles",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Material_Handle",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, source_material_handles)
+		},
+		{
+			.name = "mesh_override_uuid",
+			.type = REFLECTION_TYPE_UUID,
+			.type_name = "MADNESS_UUID",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, mesh_override_uuid)
+		},
+		{
+			.name = "material_override",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Material_Asset",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, material_override)
+		},
+		{
+			.name = "material_override_handles",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Material_Handle",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, material_override_handles)
+		},
+	};
+
+	 Reflection_Runtime_Struct Scene_Skinned_Mesh_Instance_Runtime_Struct =
+	{
+		.name = "Scene_Skinned_Mesh_Instance",
+		.fields = Scene_Skinned_Mesh_Instance_Fields,
+		.field_count = 10,
+		.struct_size = sizeof(Scene_Skinned_Mesh_Instance)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Scene_Skinned_Mesh_Instance_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Scene_Fields[] =
 	{
@@ -2471,13 +2483,25 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "u32",
 			.offset = offsetof(Scene, scene_mesh_count)
 		},
+		{
+			.name = "scene_skinned_mesh",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Scene_Skinned_Mesh_Instance",
+			.offset = offsetof(Scene, scene_skinned_mesh)
+		},
+		{
+			.name = "scene_skinned_mesh_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene, scene_skinned_mesh_count)
+		},
 	};
 
 	 Reflection_Runtime_Struct Scene_Runtime_Struct =
 	{
 		.name = "Scene",
 		.fields = Scene_Fields,
-		.field_count = 5,
+		.field_count = 7,
 		.struct_size = sizeof(Scene)
 	};
 
@@ -2485,6 +2509,18 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	Reflection_Runtime_Struct_Field Mesh_System_Fields[] =
 	{
+		{
+			.name = "default_mesh_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Mesh_Handle",
+			.offset = offsetof(Mesh_System, default_mesh_handle)
+		},
+		{
+			.name = "default_skinned_mesh_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Skinned_Mesh_Handle",
+			.offset = offsetof(Mesh_System, default_skinned_mesh_handle)
+		},
 		{
 			.name = "madness_mesh",
 			.type = REFLECTION_TYPE_STRUCT,
@@ -2498,18 +2534,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Mesh_System, madness_mesh_count)
 		},
 		{
-			.name = "mesh_instance",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Madness_Mesh_Instance",
-			.offset = offsetof(Mesh_System, mesh_instance)
-		},
-		{
-			.name = "mesh_instance_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Mesh_System, mesh_instance_count)
-		},
-		{
 			.name = "madness_skinned_mesh",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Madness_Skinned_Mesh",
@@ -2520,18 +2544,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
 			.offset = offsetof(Mesh_System, madness_sk_mesh_count)
-		},
-		{
-			.name = "skinned_mesh_instance",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Skinned_Mesh_Instance",
-			.offset = offsetof(Mesh_System, skinned_mesh_instance)
-		},
-		{
-			.name = "skinned_mesh_instance_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Mesh_System, skinned_mesh_instance_count)
 		},
 		{
 			.name = "mesh_asset",
@@ -2551,7 +2563,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Mesh_System",
 		.fields = Mesh_System_Fields,
-		.field_count = 10,
+		.field_count = 8,
 		.struct_size = sizeof(Mesh_System)
 	};
 
@@ -2560,10 +2572,10 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	Reflection_Runtime_Struct_Field Animation_System_Fields[] =
 	{
 		{
-			.name = "skinned_matrix_offset_count",
+			.name = "skinned_matrix_offset_count2",
 			.type = REFLECTION_TYPE_SIZE_T,
 			.type_name = "size_t",
-			.offset = offsetof(Animation_System, skinned_matrix_offset_count)
+			.offset = offsetof(Animation_System, skinned_matrix_offset_count2)
 		},
 		{
 			.name = "animation_data",
@@ -2577,13 +2589,25 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "u32",
 			.offset = offsetof(Animation_System, animation_count)
 		},
+		{
+			.name = "animation_instance",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Madness_Animation_Instance",
+			.offset = offsetof(Animation_System, animation_instance)
+		},
+		{
+			.name = "animation_instance_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Animation_System, animation_instance_count)
+		},
 	};
 
 	 Reflection_Runtime_Struct Animation_System_Runtime_Struct =
 	{
 		.name = "Animation_System",
 		.fields = Animation_System_Fields,
-		.field_count = 3,
+		.field_count = 5,
 		.struct_size = sizeof(Animation_System)
 	};
 
@@ -2788,30 +2812,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Render_Packet_3D, scene)
 		},
 		{
-			.name = "mesh_instances",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Madness_Mesh_Instance",
-			.offset = offsetof(Render_Packet_3D, mesh_instances)
-		},
-		{
-			.name = "mesh_instances_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Render_Packet_3D, mesh_instances_count)
-		},
-		{
-			.name = "skinned_instances",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Skinned_Mesh_Instance",
-			.offset = offsetof(Render_Packet_3D, skinned_instances)
-		},
-		{
-			.name = "skinned_instances_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Render_Packet_3D, skinned_instances_count)
-		},
-		{
 			.name = "world_space_matrix_array",
 			.type = REFLECTION_TYPE_MAT4,
 			.type_name = "mat4s",
@@ -2829,7 +2829,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Render_Packet_3D",
 		.fields = Render_Packet_3D_Fields,
-		.field_count = 7,
+		.field_count = 3,
 		.struct_size = sizeof(Render_Packet_3D)
 	};
 

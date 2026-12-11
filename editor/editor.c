@@ -492,36 +492,48 @@ void editor_engine_stats(Editor* editor)
 void editor_animation_view(Editor* editor)
 {
     Animation_System* animation_system = editor->asset_system->animation_system;
-    ImGui_Begin("Animation Data", 0, 0);
+    /*
+    ImGui_Begin("Animation Source Data", 0, 0);
     {
         for (u32 i = 0; i < animation_system->animation_count; i++)
         {
             Madness_Animation* madness_animation = &animation_system->animation_data[i];
             GLTF_Animation_Data* animation_data = madness_animation->animation_data;
-            madness_animation->current_animation_index;
 
-            char buffer[100];
-            char buffer2[100];
-            snprintf(buffer, 100, "Animation Index %d", i);
-            snprintf(buffer2, 100, "Animation Looping %d", i);
+        }
+    }
+    ImGui_End();
+    */
 
-            ImGui_Text("Animation Current Time: %f", &madness_animation->current_time);
 
-            if (ImGui_DragScalar(buffer, ImGuiDataType_U32, &madness_animation->current_animation_index))
+    ImGui_Begin("Animation Instance Data", 0, 0);
+    {
+        for (u32 i = 0; i < animation_system->animation_instance_count; i++)
+        {
+            Madness_Animation_Instance* animation_instance = &animation_system->animation_instance[i];
+            Madness_Animation* madness_animation = &animation_system->animation_data[animation_instance->animation_idx];
+            GLTF_Animation_Data* animation_data = madness_animation->animation_data;
+
+
+            ImGui_Text("Animation Current Time: %f", animation_instance->current_time);
+
+            if (ImGui_DragScalar("Animation Index", ImGuiDataType_U32, &animation_instance->current_animation_index))
             {
-                madness_animation->current_animation_index = clamp_u32(
-                    madness_animation->current_animation_index, 0,
+                animation_instance->current_animation_index = clamp_u32(
+                    animation_instance->current_animation_index, 0,
                     animation_data->animations_count - 1);
 
-                madness_animation->current_time = 0;
+                animation_instance->current_time = 0;
             }
-            if (!ImGui_Checkbox(buffer2, &madness_animation->looping))
+            if (ImGui_Checkbox("Animation Looping ", &animation_instance->looping))
             {
-                madness_animation->current_time = 0;
+                animation_instance->current_time = 0;
             }
         }
     }
     ImGui_End();
+
+
 }
 
 
@@ -632,10 +644,7 @@ void editor_scene_view(Editor* editor)
 
             ImGui_PushIDInt(mesh_idx);
 
-            ImGui_Text("mesh_handle : id: %d gen: %d", mesh_instance->mesh_handle.handle,
-                       mesh_instance->mesh_handle.generation);
             ImGui_Madness_UUID(mesh_instance->source_mesh_uuid);
-            ImGui_Text("mesh index: %d", mesh_instance->mesh_index);
             ImGui_Text("mesh index: %d", mesh_instance->mesh_index);
             ImGui_Text("submesh_count", mesh_instance->submesh_count);
 
@@ -667,6 +676,48 @@ void editor_scene_view(Editor* editor)
         }
     }
     ImGui_End();
+
+    ImGui_Begin("Scene Skinned Mesh List", 0, 0);
+    {
+        Scene* scene = editor->asset_system->scene;
+        for (u32 mesh_idx = 0; mesh_idx < scene->scene_skinned_mesh_count; mesh_idx++)
+        {
+            Scene_Skinned_Mesh_Instance* mesh_instance = &scene->scene_skinned_mesh[mesh_idx];
+
+            ImGui_PushIDInt(mesh_idx);
+
+            ImGui_Madness_UUID(mesh_instance->source_mesh_uuid);
+            ImGui_Text("skinned mesh index: %d", mesh_instance->skinned_mesh_index);
+            ImGui_Text("submesh_count", mesh_instance->submesh_count);
+
+
+            Transform* transform = scene_get_transform(scene, mesh_instance->transform_handle);
+            ImGui_transform(transform);
+
+            //instance specific data
+            for (u32 submesh_idx = 0; submesh_idx < mesh_instance->submesh_count; submesh_idx++)
+            {
+                //TODO: get the actual material data, and allow for changing it on the spot and serializing it out
+                ImGui_Text("Material Handle: ID: %d, GEN: %d",
+                           mesh_instance->source_material_handles[submesh_idx].handle,
+                           mesh_instance->source_material_handles[submesh_idx].generation);
+
+                ImGui_Text("Material Handle: ID: %llu, GEN: %d",
+                           mesh_instance->pipeline_hash[submesh_idx]);
+            }
+
+
+            //TODO:
+            // MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
+            // Material_Asset* material_override;
+            // Material_Handle* material_override_handles;
+
+            ImGui_PopID();
+            ImGui_Separator();
+        }
+    }
+    ImGui_End();
+
 }
 
 

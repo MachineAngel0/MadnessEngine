@@ -15,6 +15,15 @@ Scene* scene_init(Memory_System* memory_system)
                                     MEMORY_SUBSYSTEM_RESOURCE);
     scene->scene_mesh_count = 0;
 
+
+    scene->scene_skinned_mesh = memory_system_alloc(memory_system, sizeof(Scene_Skinned_Mesh_Instance) * MAX_SKINNED_MESH_COUNT,
+                                    MEMORY_SUBSYSTEM_RESOURCE);
+    scene->scene_skinned_mesh_count =0 ;
+
+
+
+
+
     scene->transform_count = 0;
     for (int i = 0; i < MAX_TRANSFORM_COUNT; ++i)
     {

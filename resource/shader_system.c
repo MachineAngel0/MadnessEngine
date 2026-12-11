@@ -185,7 +185,7 @@ bool shader_is_loaded(Shader_System* shader_system, Asset_Record* asset_record, 
     {
         if (shader_system->runtime_asset[i].hash == asset_record->hash)
         {
-            *out_handle = shader_system->runtime_asset[i].asset_handles.shader_handle;
+            out_handle->handle = shader_system->runtime_asset[i].asset_idx;
             shader_system->runtime_asset[i].reference_count++;
             return true;
         }
@@ -250,8 +250,7 @@ void shader_acquire(Shader_System* shader_system, Asset_Record* record, FILE* fi
     //TODO: make sure only one unique shader is loaded at a time
     Asset_Runtime* runtime = &shader_system->runtime_asset[shader_system->runtime_asset_count++];
     asset_runtime_set_info_from_record(runtime, record, ASSET_TEXTURE);
-    runtime->asset_handles.shader_handle = (Shader_Handle){shader_system->shader_asset_count};
-
+    runtime->asset_idx = shader_system->shader_asset_count;
 
     shader_system->shader_asset_count++;
 }

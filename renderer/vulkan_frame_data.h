@@ -28,8 +28,6 @@ void vulkan_frame_data_init(Renderer* renderer)
     renderer->material_record_buffer = vulkan_buffer_create_frame(renderer, renderer->buffer_system,
                                                                   BUFFER_TYPE_STORAGE_GPU,
                                                                   sizeof(Material_Record) * MAX_MATERIAL_COUNT);
-
-
 }
 
 
@@ -75,32 +73,31 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
                                                   (float[4]){0.0, 1.0, 0.0, 1.0}); // green color
 
     //skinned matrix
-    if (vulkan_buffer_frame_staging_upload(renderer, renderer->skinned_matrix_buffer,
-                                           command_buffer,
-                                           render_packet->draw_3d_data_packet.skinned_matrix->data,
-                                           array_get_byte_size(render_packet->draw_3d_data_packet.skinned_matrix)))
-    {
-        //successful data uploads need a barrier
-        Vulkan_Buffer* skinned_buffer = vulkan_buffer_get_frame(renderer, renderer->skinned_matrix_buffer);
-        VkBufferMemoryBarrier2 skinned_buffer_barrier = {
-            .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
 
-            .srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT,
-            .srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT,
+    vulkan_buffer_frame_staging_upload(renderer, renderer->skinned_matrix_buffer,
+                                       command_buffer,
+                                       render_packet->draw_3d_data_packet.skinned_matrix->data,
+                                       array_get_byte_size(render_packet->draw_3d_data_packet.skinned_matrix));
+    //successful data uploads need a barrier
+    Vulkan_Buffer* skinned_buffer = vulkan_buffer_get_frame(renderer, renderer->skinned_matrix_buffer);
+    VkBufferMemoryBarrier2 skinned_buffer_barrier = {
+        .sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2,
 
-            .dstStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT |
-            VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
-            .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT,
+        .srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT,
+        .srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT,
 
-            .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-            .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT |
+        VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT,
+        .dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT,
 
-            .buffer = skinned_buffer->handle,
-            .offset = 0,
-            .size = skinned_buffer->current_offset,
-        };
-        vulkan_command_add_buffer_barrier(command_buffer, skinned_buffer_barrier);
-    }
+        .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+        .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+
+        .buffer = skinned_buffer->handle,
+        .offset = 0,
+        .size = VK_WHOLE_SIZE,
+    };
+    vulkan_command_add_buffer_barrier(command_buffer, skinned_buffer_barrier);
 
     vulkan_command_flush_barriers(command_buffer);
     vulkan_command_buffer_debug_label_end(renderer, command_buffer);

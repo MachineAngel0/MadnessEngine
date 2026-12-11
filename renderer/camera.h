@@ -13,6 +13,17 @@ typedef enum Camera_Movement
     CAMERA_MOVEMENT_RIGHT
 } Camera_Movement;
 
+typedef enum Camera_Type
+{
+    //temp until we figure it out properly
+    CAMERA_TYPE_PERSPECTIVE,
+    CAMERA_TYPE_ORTHO,
+    CAMERA_TYPE_FPS,
+    CAMERA_TYPE_3D_PERSON,
+    CAMERA_TYPE_FIXED,
+    CAMERA_TYPE_ETC,
+}Camera_Type;
+
 
 typedef struct Camera
 {

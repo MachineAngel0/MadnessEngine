@@ -35,7 +35,6 @@ bool texture_system_init(Asset_System* asset_system, Texture_System* texture_sys
     // texture_system->hash_map_loaded_texture = HASH_MAP_CREATE(sizeof(UUID_HASH), sizeof(Texture_Handle), MAX_TEXTURE_COUNT*2, asset_system->allocator);
 
 
-
     //create our debug texture
     asset_converter_texture(asset_system, "../z_assets/textures/error_texture.png",
                             &texture_system->default_texture_uuid);
@@ -70,7 +69,7 @@ bool texture_system_get_texture(Texture_System* texture_system, Texture_Handle h
 {
     Asset_Runtime* asset = &texture_system->texture_asset[handle.handle];
 
-    if (asset->generation != handle.generation)
+    if (asset->asset_gen != handle.generation)
     {
         WARN("texture_system_get_texture: trying to get a font. use get_font");
         // out_texture = &texture_system->textures[0];
@@ -87,8 +86,6 @@ bool texture_system_get_texture(Texture_System* texture_system, Texture_Handle h
     *out_texture = texture_system->textures[handle.handle];
     return true;
 }
-
-
 
 
 Texture_Handle texture_system_get_default_texture(Texture_System* texture_system)
@@ -112,7 +109,8 @@ bool texture_system_does_texture_exist(Texture_System* texture_system, Asset_Rec
         if (runtime->hash == asset->hash)
         {
             runtime->reference_count++;
-            *out_handle = runtime->asset_handles.texture_handle;
+            out_handle->handle = runtime->asset_idx;
+            out_handle->generation = runtime->asset_gen;
             PROFILE_ZONE_END(texture_system_does_texture_exist);
             return true;
         }
@@ -136,8 +134,6 @@ bool texture_system_get_font(Texture_System* texture_system, const Texture_Handl
     *out_font = texture_system->font_textures[texture->font_index];
     return true;
 }
-
-
 
 
 bool texture_system_acquire(Asset_System* asset_system, Asset_Record* record,
@@ -177,11 +173,12 @@ bool texture_system_acquire(Asset_System* asset_system, Asset_Record* record,
 
     Asset_Runtime* runtime = &texture_system->texture_asset[free_index];
     asset_runtime_set_info_from_record(runtime, record, ASSET_TEXTURE);
-    runtime->asset_handles.texture_handle = (Texture_Handle){free_index, runtime->generation};
+    runtime->asset_idx = free_index;
+    runtime->asset_gen++;
 
     //fill out the handle
     out_handle->handle = free_index;
-    out_handle->generation = runtime->generation;
+    out_handle->generation = runtime->asset_gen;
 
     texture_system->in_use_textures_count++;
 
@@ -196,7 +193,7 @@ bool texture_system_release(Asset_System* asset_system, Texture_Handle handle)
 
 
     Asset_Runtime* runtime = &texture_system->texture_asset[handle.handle];
-    if (runtime->generation != handle.generation)
+    if (runtime->asset_gen != handle.generation)
     {
         MASSERT_MSG_FALSE("texture_system_release: INVALID TEXTURE GENERATION SHOULD NEVER IDEALLY HAPPEN");
         return false;
@@ -274,15 +271,15 @@ bool texture_system_acquire_font(Asset_System* asset_system,
     Asset_Runtime* runtime = &texture_system->texture_asset[free_index];
     asset_runtime_set_info_from_record(runtime, record, ASSET_FONT);
 
-    runtime->asset_handles.texture_handle = (Texture_Handle){free_index, runtime->generation};
+    runtime->asset_idx = free_index;
+    runtime->asset_gen = runtime->asset_gen;
 
     //fill out the handle
-    *out_handle = (Texture_Handle){free_index, runtime->generation};
+    *out_handle = (Texture_Handle){free_index, runtime->asset_gen};
 
 
     return true;
 }
-
 
 
 bool texture_reload(Asset_System* asset_system, Texture_System* texture_system, const char* file_path)
@@ -320,7 +317,6 @@ bool texture_reload(Asset_System* asset_system, Texture_System* texture_system, 
     if (!fptr)
     {
         //TODO: since were in the editor, we should at least try to find the asset in our asset folder
-        PROFILE_ZONE_END(asset_load_texture_uuid)
         WARN("TEXTURE RELOAD: FAILED TO LOAD FILE")
         return false;
     }

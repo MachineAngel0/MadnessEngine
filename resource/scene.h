@@ -51,14 +51,17 @@ void scene_save(Scene* scene);
 void scene_load(Scene* scene, String* scene_to_open);
 
 
-void scene_add_mesh(Asset_System* asset_system, Scene* scene, const Madness_Mesh* madness_mesh, Mesh_Handle mesh_handle)
+void scene_add_mesh(Asset_System* asset_system, Scene* scene, Madness_Mesh* madness_mesh, u32 mesh_index, Mesh_Handle* mesh_handle)
 {
+    //TODO: free list
     Scene_Mesh_Instance* scene_mesh_to_fill = &scene->scene_mesh[scene->scene_mesh_count];
+    mesh_handle->handle = scene->scene_mesh_count;
+    mesh_handle->generation = 0;
     scene->scene_mesh_count++;
+
     //source mesh data
     scene_mesh_to_fill->source_mesh_uuid = madness_mesh->mesh_uuid;
-    scene_mesh_to_fill->mesh_index = mesh_handle.handle;
-    scene_mesh_to_fill->mesh_handle = mesh_handle;
+    scene_mesh_to_fill->mesh_index = mesh_index;
     scene_mesh_to_fill->submesh_count = madness_mesh->submesh_count;
 
     //instance data
@@ -86,6 +89,55 @@ void scene_add_mesh(Asset_System* asset_system, Scene* scene, const Madness_Mesh
 void scene_remove_mesh(Asset_System* asset_system, Scene* scene, Mesh_Handle mesh_handle)
 {
     //ordering matters so leave a hole, or use a specific allocator for it and then free the whole thing instead
+}
+
+
+
+Scene_Mesh_Instance* scene_get_mesh(Asset_System* asset_system, Mesh_Handle mesh_handle)
+{
+    //TODO: check generation
+    return &asset_system->scene->scene_mesh[mesh_handle.handle];
+}
+
+
+void scene_add_skinned_mesh(Asset_System* asset_system, Scene* scene,
+                              Madness_Skinned_Mesh* madness_skinned_mesh, u32 mesh_idx, Skinned_Mesh_Handle* skinned_mesh_handle)
+{
+    //TODO: free list
+    Scene_Skinned_Mesh_Instance* scene_mesh_to_fill = &scene->scene_skinned_mesh[scene->scene_skinned_mesh_count];
+    skinned_mesh_handle->handle = scene->scene_skinned_mesh_count;
+    skinned_mesh_handle->generation;
+    scene->scene_skinned_mesh_count++;
+
+
+    //source mesh data
+    scene_mesh_to_fill->source_mesh_uuid = madness_skinned_mesh->skinned_mesh_uuid;
+    scene_mesh_to_fill->skinned_mesh_index = mesh_idx;
+    scene_mesh_to_fill->submesh_count = madness_skinned_mesh->submesh_count;
+
+    //instance data
+    scene_get_new_transform(scene, &scene_mesh_to_fill->transform_handle);
+    scene_mesh_to_fill->source_material_handles = madness_skinned_mesh->material_handles;
+
+    animation_acquire_instance(asset_system, mesh_idx, &scene_mesh_to_fill->animation_handle,
+                     &scene_mesh_to_fill->skinned_matrix_count_offset);
+
+
+
+    //TODO: figure out proper allocation
+    scene_mesh_to_fill->pipeline_hash = allocator_alloc(asset_system->allocator,
+                                                   sizeof(Shader_Pipeline_Hash) * scene_mesh_to_fill->
+                                                   submesh_count);
+    for (size_t submesh_idx = 0; submesh_idx < madness_skinned_mesh->submesh_count; submesh_idx++)
+    {
+        scene_mesh_to_fill->pipeline_hash[submesh_idx] = material_system_get_shader_asset(
+            asset_system, scene_mesh_to_fill->source_material_handles[submesh_idx])->shader_pipeline_hash;
+    }
+
+    //TODO: overrides
+    // MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
+    // Material_Asset* material_override;
+    // Material_Handle* material_override_handles;
 }
 
 

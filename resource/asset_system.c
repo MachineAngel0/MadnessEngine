@@ -135,18 +135,6 @@ bool asset_system_generate_render_packet(Asset_System* asset_system)
     asset_system->render_packet->particle_packet = particle_system_generate_render_packet(
         asset_system->particle_system);
 
-    //mesh
-    asset_system->render_packet->draw_3d_data_packet.mesh_instances = asset_system->mesh_system->
-        mesh_instance;
-    asset_system->render_packet->draw_3d_data_packet.mesh_instances_count = asset_system->mesh_system->
-        mesh_instance_count;
-
-
-    asset_system->render_packet->draw_3d_data_packet.skinned_instances = asset_system->mesh_system->
-        skinned_mesh_instance;
-    asset_system->render_packet->draw_3d_data_packet.skinned_instances_count = asset_system->mesh_system->
-        skinned_mesh_instance_count;
-
 
     PROFILE_ZONE_END(asset_system_update_and_create_render_packet)
 
@@ -155,7 +143,6 @@ bool asset_system_generate_render_packet(Asset_System* asset_system)
 
 bool asset_unload_material(Asset_System* asset_system, const char* asset_path)
 {
-
 }
 
 
@@ -447,32 +434,35 @@ bool asset_unload_font(Asset_System* asset_system, Texture_Handle texture_handle
     return false;
 }
 
-bool asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid, Mesh_Handle* handle)
+
+bool _asset_load_mesh(Asset_System* asset_system, Asset_Record* asset_record, Mesh_Handle* out_handle,
+                      Scratch_Allocator* scratch)
 {
-    MASSERT(asset_system);
+    Mesh_System* mesh_system = asset_system->mesh_system;
 
-
-    PROFILE_ZONE(asset_load_mesh_uuid)
-
-
-    Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
-
-    Asset_Record* asset_record = allocator_alloc(scratch.allocator, sizeof(Asset_Record));
-    if (!asset_registry_exists_by_uuid(asset_system->asset_registry, uuid, asset_record))
+    // if (runtime->hash == asset_record->hash) // TODO: use a hash
+    for (u32 i = 0; i < MAX_MESH_COUNT; i++)
     {
-        MASSERT_MSG(false, "PLZ CONVERT ASSET")
-        *handle = (Mesh_Handle){0, 0};
-        return false;
-    }
+        Asset_Runtime* runtime = &mesh_system->mesh_asset[i];
 
-    //TODO: has asset already been loaded
-    // mesh_is_loaded(asset_system, asset_record, out_handle);
+        // check if our asset exists or not, if so create a new instance
+        if (madness_uuid_compare(runtime->uuid, asset_record->uuid))
+        {
+            u32 mesh_idx = runtime->asset_idx;
+
+            //add instance to the scene
+            scene_add_mesh(asset_system, asset_system->scene, &mesh_system->madness_mesh[mesh_idx], mesh_idx, out_handle);
+            runtime->reference_count++;
+
+            return true;
+        }
+    }
 
 
     //steps:
     // load mesh and all dependencies like materials
     // set the data and get back the handle
-    const char* asset_path = string_to_c_string_allocator(asset_record->engine_path, scratch.allocator);
+    const char* asset_path = string_to_c_string_allocator(asset_record->engine_path, scratch->allocator);
     FILE* fptr = fopen(asset_path, "rb");
     Madness_Mesh_Runtime runtime_mesh = {0};
     asset_mesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
@@ -487,85 +477,74 @@ bool asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid, Mesh_Ha
         asset_load_material_uuid(asset_system, runtime_mesh.material_uuid[i], &material_handles[i]);
     }
 
+    //create the asset
+    const u32 mesh_asset_index = mesh_system->madness_mesh_count;
+    Madness_Mesh* madness_mesh = &mesh_system->madness_mesh[mesh_system->madness_mesh_count++];
+    madness_mesh->submesh_count = runtime_mesh.mesh_count;
+    madness_mesh->mesh_data = runtime_mesh.submeshes;
+    madness_mesh->material_uuid = runtime_mesh.material_uuid;
+    madness_mesh->material_handles = material_handles;
+    madness_mesh->mesh_uuid = runtime_mesh.mesh_uuid;
 
-    if (!mesh_acquire(asset_system, asset_record, &runtime_mesh, handle, material_handles))
-    {
-        MASSERT(false);
-    }
+    // the submesh index is different from the upload data, since that allocated data starting at 0 and eventually needs to be freed
 
-    // Asset_Runtime* mesh_asset = &asset_system->asset_registry->mesh_asset[out_handle->handle];
-    // asset_runtime_set_info_from_record(mesh_asset, out_meta_data, ASSET_STATIC_MESH);
+    //send to the gpu
+    Mesh_GPU_Upload upload = {
+        .mesh_id = mesh_asset_index,
+        .submesh_count = madness_mesh->submesh_count,
+        .submesh = runtime_mesh.submeshes,
+        .gpu_data = runtime_mesh.mesh_gpu_upload,
+        .mesh_memory_allocator = asset_system->mesh_allocator,
+    };
+    ring_enqueue(mesh_system->mesh_ring_queue, &upload);
 
 
-    scratch_allocator_end(scratch);
+    //add to the loaded assets list
+    Asset_Runtime* runtime = &asset_system->mesh_system->mesh_asset[mesh_asset_index];
+    asset_runtime_set_info_from_record(runtime, asset_record, ASSET_STATIC_MESH);
+    runtime->asset_idx = mesh_asset_index;
 
-    PROFILE_ZONE_END(asset_load_mesh_uuid)
 
+    scene_add_mesh(asset_system, asset_system->scene, &asset_system->mesh_system->madness_mesh[mesh_asset_index], mesh_asset_index,
+                   out_handle);
 
     return true;
 }
 
-bool asset_load_mesh_path_scene(Asset_System* asset_system, const char* engine_asset_path, Mesh_Handle* out_handle)
+
+bool asset_load_mesh_uuid(Asset_System* asset_system, MADNESS_UUID uuid, Mesh_Handle* out_handle)
 {
     MASSERT(asset_system);
-    MASSERT(engine_asset_path);
-    MASSERT(out_handle);
+
+
+    PROFILE_ZONE(asset_load_mesh_uuid)
 
 
     Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
-    String* asset_path_string = STRING_CREATE_FROM_BUFFER_ALLOCATOR(engine_asset_path, scratch.allocator);
 
     Asset_Record* asset_record = allocator_alloc(scratch.allocator, sizeof(Asset_Record));
-    if (!asset_registry_exists_by_engine_path(asset_system->asset_registry, asset_path_string, asset_record))
+    if (!asset_registry_exists_by_uuid(asset_system->asset_registry, uuid, asset_record))
     {
         MASSERT_MSG(false, "PLZ CONVERT ASSET")
         *out_handle = (Mesh_Handle){0, 0};
         return false;
     }
 
-    if (mesh_is_loaded(asset_system, asset_record, out_handle))
+
+    if (!_asset_load_mesh(asset_system, asset_record, out_handle, &scratch))
     {
-        return true;
+        MASSERT_MSG(false, "MESH ASSET LOAD FAILED")
+        return false;
     }
 
 
-    //steps:
-    // load mesh and all dependencies like materials
-    // set the data and get back the handle
-    FILE* fptr = fopen(engine_asset_path, "rb");
-    Madness_Mesh_Runtime runtime_mesh = {0};
-    asset_mesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
-    fclose(fptr);
-
-
-    //load in the materials and textures
-    Material_Handle* material_handles = allocator_heap_alloc(asset_system->heap_allocator,
-                                                             sizeof(Material_Handle) * runtime_mesh.mesh_count);
-    for (u32 i = 0; i < runtime_mesh.mesh_count; i++)
-    {
-        asset_load_material_uuid(asset_system, runtime_mesh.material_uuid[i], &material_handles[i]);
-    }
-
-
-    if (!mesh_acquire(asset_system, asset_record, &runtime_mesh, out_handle, material_handles))
-    {
-        MASSERT(false);
-    }
-
-    // Asset_Runtime* mesh_asset = &asset_system->asset_registry->mesh_asset[out_handle->handle];
-    // asset_runtime_set_info_from_record(mesh_asset, out_meta_data, ASSET_STATIC_MESH);
     scratch_allocator_end(scratch);
 
 
-    //TODO: temp replace get the madness mesh asset properly, or maybe not, this is kinda fine
-    scene_add_mesh(asset_system, asset_system->scene, &asset_system->mesh_system->madness_mesh[out_handle->handle], *out_handle);
-
+    PROFILE_ZONE_END(asset_load_mesh_uuid)
 
 
     return true;
-
-
-
 }
 
 bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_path, Mesh_Handle* out_handle)
@@ -574,8 +553,6 @@ bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_p
     MASSERT(engine_asset_path);
     MASSERT(out_handle);
 
-    PROFILE_ZONE(asset_load_mesh_path)
-
 
     Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
     String* asset_path_string = STRING_CREATE_FROM_BUFFER_ALLOCATOR(engine_asset_path, scratch.allocator);
@@ -588,20 +565,65 @@ bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_p
         return false;
     }
 
-    //TODO: has asset already been loaded
-    // mesh_is_loaded(asset_system, asset_record, out_handle);
+    if (!_asset_load_mesh(asset_system, asset_record, out_handle, &scratch))
+    {
+        MASSERT_MSG(false, "MESH ASSET LOAD FAILED")
+        return false;
+    }
+
+    scratch_allocator_end(scratch);
 
 
-    //steps:
-    // load mesh and all dependencies like materials
-    // set the data and get back the handle
-    FILE* fptr = fopen(engine_asset_path, "rb");
-    Madness_Mesh_Runtime runtime_mesh = {0};
-    asset_mesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
+    return true;
+}
+
+bool _asset_load_skmesh(Asset_System* asset_system, Asset_Record* asset_record, Skinned_Mesh_Handle* out_handle,
+                        Scratch_Allocator* scratch)
+{
+    Mesh_System* mesh_system = asset_system->mesh_system;
+
+    //TODO: check if has asset already been loaded
+    // if (skinned_mesh_is_loaded(asset_system, asset_record, out_handle))
+
+
+    //check the runtime assets
+    for (u32 i = 0; i < MAX_SKINNED_MESH_COUNT; i++)
+    {
+        Asset_Runtime* runtime = &mesh_system->skinned_asset[i];
+
+        // if (runtime->hash == asset_record->hash) // TODO: use a hash
+
+        // check if our asset exists or not, if so create a new instance
+        if (madness_uuid_compare(runtime->uuid, asset_record->uuid))
+        {
+            u32 mesh_idx = runtime->asset_idx;
+
+            Madness_Skinned_Mesh* madness_skinned_mesh = &mesh_system->madness_skinned_mesh[mesh_idx];
+
+            //create a new instance
+
+            //add new instance to the scene
+            scene_add_skinned_mesh(asset_system, asset_system->scene, madness_skinned_mesh, mesh_idx, out_handle);
+            runtime->reference_count++;
+
+            return true;
+        }
+    }
+
+
+    const char* asset_path = string_to_c_string_allocator(asset_record->engine_path, scratch->allocator);
+    FILE* fptr = fopen(asset_path, "rb");
+
+    if (!fptr)
+    {
+        MASSERT(false);
+        return false;
+    }
+
+    Madness_Skinned_Mesh_Runtime runtime_mesh = {0};
+    asset_skmesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
     fclose(fptr);
 
-
-    //load in the materials and textures
     Material_Handle* material_handles = allocator_heap_alloc(asset_system->heap_allocator,
                                                              sizeof(Material_Handle) * runtime_mesh.mesh_count);
     for (u32 i = 0; i < runtime_mesh.mesh_count; i++)
@@ -609,33 +631,57 @@ bool asset_load_mesh_path(Asset_System* asset_system, const char* engine_asset_p
         asset_load_material_uuid(asset_system, runtime_mesh.material_uuid[i], &material_handles[i]);
     }
 
+    const u32 mesh_asset_index = mesh_system->madness_sk_mesh_count;
+    Madness_Skinned_Mesh* madness_mesh = &mesh_system->madness_skinned_mesh[mesh_system->madness_sk_mesh_count];
+    mesh_system->madness_sk_mesh_count++;
+    madness_mesh->submesh_count = runtime_mesh.mesh_count;
+    madness_mesh->skinned_mesh_uuid = runtime_mesh.skinned_mesh_uuid;
+    madness_mesh->material_handles = material_handles;
+    madness_mesh->material_uuids = runtime_mesh.material_uuid;
+    madness_mesh->mesh_data = runtime_mesh.submeshes;
+    madness_mesh->skinned_mesh_data = runtime_mesh.skinned_submeshes;
+    madness_mesh->animation_data = runtime_mesh.animation_data;
 
-    if (!mesh_acquire(asset_system, asset_record, &runtime_mesh, out_handle, material_handles))
-    {
-        MASSERT(false);
-    }
 
-    // Asset_Runtime* mesh_asset = &asset_system->asset_registry->mesh_asset[out_handle->handle];
-    // asset_runtime_set_info_from_record(mesh_asset, out_meta_data, ASSET_STATIC_MESH);
+    //create the animation data
+    animation_acquire_new(asset_system, madness_mesh, mesh_asset_index);
+
+    //send to the gpu
+    Skinned_Mesh_GPU_Upload upload = {
+        .mesh_id = mesh_asset_index,
+        .submesh_count = runtime_mesh.mesh_count,
+        .submesh = runtime_mesh.submeshes,
+        .gpu_data = runtime_mesh.mesh_gpu_upload,
+        .skinned_submesh_data = madness_mesh->skinned_mesh_data,
+        .skinned_gpu_data = runtime_mesh.skmesh_gpu_upload,
+        .mesh_memory_allocator = asset_system->mesh_allocator,
+    };
+    ring_enqueue(mesh_system->skinned_mesh_ring_queue, &upload);
 
 
-    scratch_allocator_end(scratch);
+    //add to the loaded assets list
+    Asset_Runtime* runtime = &asset_system->mesh_system->skinned_asset[mesh_asset_index];
+    asset_runtime_set_info_from_record(runtime, asset_record, ASSET_SKINNED_MESH);
+    runtime->asset_idx = mesh_asset_index;
 
 
-    PROFILE_ZONE_END(asset_load_mesh_path)
-
+    //create the instance
+    scene_add_skinned_mesh(asset_system, asset_system->scene,
+                           madness_mesh, mesh_asset_index, out_handle);
 
     return true;
 }
 
-bool asset_load_skmesh(Asset_System* asset_system, const char* engine_asset_path, Skinned_Mesh_Handle* out_handle)
+bool asset_load_skmesh_path(Asset_System* asset_system, const char* engine_asset_path, Skinned_Mesh_Handle* out_handle)
 {
     PROFILE_ZONE(asset_load_skmesh)
 
     MASSERT(out_handle)
+    MASSERT(engine_asset_path)
 
 
-    String* asset_path_string = STRING_CREATE_FROM_BUFFER_ALLOCATOR(engine_asset_path, asset_system->frame_allocator);
+    Scratch_Allocator scratch = scratch_allocator_begin(asset_system->scratch_allocator);
+    String* asset_path_string = STRING_CREATE_FROM_BUFFER_ALLOCATOR(engine_asset_path, scratch.allocator);
 
     Asset_Record* asset_record = allocator_alloc(asset_system->frame_allocator, sizeof(Asset_Record));;
     if (!asset_registry_exists_by_engine_path(asset_system->asset_registry, asset_path_string, asset_record))
@@ -646,32 +692,16 @@ bool asset_load_skmesh(Asset_System* asset_system, const char* engine_asset_path
         return false;
     }
 
-    //TODO: check if has asset already been loaded
 
-
-    FILE* fptr = fopen(engine_asset_path, "rb");
-
-    if (!fptr)
+    if (!_asset_load_skmesh(asset_system, asset_record, out_handle, &scratch))
     {
         PROFILE_ZONE_END(asset_load_skmesh)
-        MASSERT(false);
-        // return false;
-    }
-
-    Madness_Skinned_Mesh_Runtime runtime_mesh = {0};
-    asset_skmesh_deserialize(&runtime_mesh, fptr, asset_system->heap_allocator);
-
-    Material_Handle* material_handles = allocator_heap_alloc(asset_system->heap_allocator,
-                                                             sizeof(Material_Handle) * runtime_mesh.mesh_count);
-    for (u32 i = 0; i < runtime_mesh.mesh_count; i++)
-    {
-        asset_load_material_uuid(asset_system, runtime_mesh.material_uuid[i], &material_handles[i]);
+        MASSERT_MSG(false, "SKINNED MESH ASSET LOAD FAILED")
+        return false;
     }
 
 
-    skinned_mesh_acquire(asset_system, asset_record, &runtime_mesh, out_handle, material_handles);
-
-    fclose(fptr);
+    scratch_allocator_end(scratch);
 
     PROFILE_ZONE_END(asset_load_skmesh)
 
@@ -682,7 +712,6 @@ bool asset_load_skmesh(Asset_System* asset_system, const char* engine_asset_path
 bool _asset_load_shader_asset(Asset_System* asset_system, Asset_Record* record,
                               Shader_Handle* out_handle, Scratch_Allocator* scratch_allocator)
 {
-
     if (shader_is_loaded(asset_system->shader_system, record, out_handle))
     {
         return true;

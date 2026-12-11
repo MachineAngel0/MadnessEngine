@@ -330,10 +330,10 @@ bool material_acquire(Asset_System* asset_system, Material_System2* material_sys
     //NOTE: the only we would want to check is an asset reloaded
     Asset_Runtime* runtime = &material_system->runtime_asset[material_system->runtime_asset_count++];
     asset_runtime_set_info_from_record(runtime, asset_record, ASSET_MATERIAL);
-    runtime->asset_handles.material_handle = (Material_Handle){material_system->material_count, 0};
+    runtime->asset_idx = material_system->material_count;
 
     //fill out the handle
-    *out_handle = (Material_Handle){material_system->material_count, runtime->generation};
+    *out_handle = (Material_Handle){material_system->material_count, runtime->asset_gen};
 
 
     //todo: push into the material buffer

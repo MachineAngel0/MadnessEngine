@@ -12,9 +12,9 @@ Madness_Pulse_Game* madness_pulse_game_init(Memory_System* memory_system,
     game->game_state = Game_State_Enum_Main_Menu;
 
 
-    u64 game_persistent_memory_size = MB(16);
-    u64 game_frame_memory_size = MB(16);
-    u64 game_dynamic_memory_size = MB(16);
+    const u64 game_persistent_memory_size = MB(16);
+    const u64 game_frame_memory_size = MB(16);
+    const u64 game_dynamic_memory_size = MB(16);
 
     game->allocator = memory_system_allocator_create(memory_system, game_persistent_memory_size, MEMORY_SUBSYSTEM_GAME,
                                                      "game persistent");
@@ -24,11 +24,15 @@ Madness_Pulse_Game* madness_pulse_game_init(Memory_System* memory_system,
                                                                MEMORY_SUBSYSTEM_GAME, "game dynamic");
 
 
-    game->resource_system = resource_system;
+    game->asset_system = resource_system;
     game->input_system = input;
 
-
     save_game_setup(game);
+
+
+
+
+
 
 
     return game;

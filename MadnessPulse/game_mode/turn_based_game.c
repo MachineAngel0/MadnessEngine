@@ -2,6 +2,7 @@
 
 #include "ability.h"
 #include "ability_handler.h"
+#include "asset_system.h"
 #include "logger.h"
 #include "ui_madness.h"
 #include "unit_base.h"
@@ -78,7 +79,7 @@ void turn_based_game_init(Madness_Pulse_Game* game)
 
 
     //NOTE: testing code
-    Game_Level_Data level_data = get_level_data(Level_Name_Sandbox);
+    // Game_Level_Data level_data = get_level_data(Level_Name_Sandbox);
     // level_data.enemy_units;
     // level_data.enemy_count;
     // level_data.starting_turn_initiative;
@@ -103,7 +104,17 @@ void turn_based_game_init(Madness_Pulse_Game* game)
     game->player_names = allocator_alloc(game->allocator, sizeof(Character_Name) * temp_unit_max_count);
     game->enemy_names = allocator_alloc(game->allocator, sizeof(Character_Name) * temp_unit_max_count);
     //load player
+
+    //load the assets for the player characters
+
+
+
     unit_create(game, Character_Name_Madness_Progenitor);
+    Skinned_Mesh_Handle mc_handle;
+    asset_load_skmesh_path(game->asset_system, "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin", &mc_handle);
+
+
+
     unit_create(game, Character_Name_Madness_ButterFly);
     unit_create(game, Character_Name_Madness_Wolf);
     unit_create(game, Character_Name_Madness_Envoy);
@@ -167,6 +178,11 @@ void turn_based_game_init(Madness_Pulse_Game* game)
     }
 
     game->turn_phase = Turn_Phase_Turn_Start;
+}
+
+void turn_based_game_reset(Madness_Pulse_Game* game)
+{
+    //TODO:
 }
 
 

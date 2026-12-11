@@ -480,7 +480,7 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     light_system_update_upload_frame_data(renderer, renderer->light_system, graphics_command_buffer);
 
 
-    //new data uplaods
+    //new data uploads
     vulkan_texture_system_upload_new_textures(renderer, render_packet);
     vulkan_mesh_system_upload_new_resources(renderer, renderer->mesh_system, render_packet);
 
@@ -505,11 +505,8 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     // vulkan_mesh_system_construct_draw_lists(renderer, render_packet, graphics_command_buffer,
                                             // &renderer->mesh_render_list);
 
-    renderer_walk_scene(renderer, render_packet, &renderer->mesh_render_list, graphics_command_buffer);
-
-    vulkan_mesh_system_construct_skinned_draw_lists(renderer, render_packet, graphics_command_buffer,
-                                                    &renderer->skinned_render_list);
-
+    renderer_walk_scene_mesh(renderer, render_packet, &renderer->mesh_render_list, graphics_command_buffer);
+    renderer_walk_scene_skinned_mesh(renderer, render_packet, &renderer->skinned_render_list, graphics_command_buffer);
 
     particle_renderer_upload_data_draw(renderer, renderer->particle_render,
                                        render_packet, graphics_command_buffer);
@@ -605,7 +602,7 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     mesh_renderer_skinned_batch_draw_custom_pipeline(renderer, renderer->mesh_system,
                                                      graphics_command_buffer,
                                                      &renderer->predepth_skinned_mesh_pipeline,
-                                                     &renderer->skinned_render_list);
+                                                     &renderer->skinned_render_list, "Predepth Skinned");
 
 
     vkCmdEndRendering(graphics_command_buffer->handle);
@@ -681,6 +678,12 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
                                              graphics_command_buffer,
                                              &renderer->directional_shadow_mesh_pipeline,
                                              &renderer->mesh_render_list, "Shadow Directional Mesh");
+    // mesh_renderer_skinned_batch_draw_custom_pipeline(renderer, renderer->mesh_system,
+                                                     // graphics_command_buffer,
+                                                     // &renderer->directional, // TODO: proper pipeline
+                                                     // &renderer->skinned_render_list, "Shadow Directional Mesh");
+
+
 
     vkCmdEndRendering(graphics_command_buffer->handle);
 
@@ -973,7 +976,6 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     // SET 0 GLOBAL UNIFORMS/STORAGE BUFFER: CAMERA LIGHTS ETC, VERTEX INDEX SKINNED BUFFERS
     // SET 1 GLOBAL TEXTURES: Textures
     // SET 2 NOTHING RN:
-
 
     mesh_renderer_batch_draw(renderer, renderer->mesh_system,
                              graphics_command_buffer, &renderer->mesh_render_list);

@@ -31,7 +31,11 @@ typedef struct Transform_SOA
 MAPI Transform* transform_from_position_rotation_scale(vec3s position, versors rotation, vec3s scale,
                                                        Allocator* arena);
 MAPI Transform* transform_create(Allocator* arena);
-void transform_set_default(Transform* transform);
+MAPI void transform_set_default(Transform* transform);
+
+//attachment
+MAPI void transform_set_parent(Transform* child_transform, Transform* parent);
+
 
 MAPI Transform* transform_from_position(vec3s position, Allocator* arena);
 MAPI Transform* transform_from_rotation(versors rotation, Allocator* arena);
@@ -41,10 +45,8 @@ MAPI Transform* transform_from_scale(vec3s scale, Allocator* arena);
 
 //set operations
 MAPI void transform_set_position(Transform* t, vec3s position);
-
 MAPI void transform_set_rotation(Transform* t, versors rotation);
 MAPI void transform_set_scale(Transform* t, vec3s scale);
-MAPI void transform_set_parent(Transform* t, Transform* parent);
 
 //perform operation
 MAPI void transform_translate(Transform* t, vec3s position);

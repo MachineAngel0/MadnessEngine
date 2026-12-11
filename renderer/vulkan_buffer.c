@@ -94,9 +94,6 @@ void buffer_system_frame_start(Renderer* renderer, u32 current_frame)
 
 
 
-    //TODO:
-    ARRAY_TYPE(Vulkan_Transfer_Buffer_Pending_Upload)* staging_upload_pending_array;
-
     u32 array_idx = 0;
     while (array_idx < buffer_system->staging_upload_pending_array->num_items)
     {
@@ -242,6 +239,14 @@ bool vulkan_buffer_frame_staging_upload(Renderer* renderer, Buffer_Frame_Handle 
         FATAL("vulkan_buffer_frame_staging_upload: STAGING BUFFER OVERFLOW");
         return false;
     }
+
+    MASSERT(staging_buffer->current_offset <= staging_buffer->capacity);
+    MASSERT(device_local_buffer->current_offset <= device_local_buffer->capacity);
+    MASSERT(data_byte_size <=
+        staging_buffer->capacity - staging_buffer->current_offset);
+    MASSERT(data_byte_size <=
+        device_local_buffer->capacity - device_local_buffer->current_offset);
+
 
 
     //copy data into the staging buffer
@@ -484,7 +489,7 @@ void _vulkan_buffer_create_internal_new(Renderer* renderer, Vulkan_Buffer_Type b
     VK_CHECK(vkBindBufferMemory(device, buffer_to_create->handle, buffer_to_create->memory, 0));
 
     //host visible should be mapped to a specific region of memory
-    if (buffer_type == BUFFER_TYPE_STORAGE_CPU | buffer_type == BUFFER_TYPE_STAGING | buffer_type ==
+    if (buffer_type == BUFFER_TYPE_STORAGE_CPU || buffer_type == BUFFER_TYPE_STAGING || buffer_type ==
         BUFFER_TYPE_UNIFORM)
     {
         VK_CHECK(

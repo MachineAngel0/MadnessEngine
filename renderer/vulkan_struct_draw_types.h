@@ -100,7 +100,7 @@ typedef struct Particle_Renderable
 } Particle_Renderable;
 
 
-typedef struct Mesh_Instance_Renderable
+typedef struct Mesh_GPU_Renderable
 {
     u32 material_idx;
     u32 transform_idx;
@@ -113,10 +113,10 @@ typedef struct Mesh_Instance_Renderable
     u32 tangent_offset;
 
     u32 padding0;
-} Mesh_Instance_Renderable;
+} Mesh_GPU_Renderable;
 
 
-typedef struct Skinned_Mesh_GPU_Renderable
+typedef struct Skinned_GPU_Renderable
 {
     u32 material_idx;
     u32 transform_idx;
@@ -142,7 +142,8 @@ typedef struct Vulkan_Skinned_Renderable
     // Shader_Sort_Key shader_sort_key; // TODO: for another time
     Shader_Pipeline_Hash pipeline_hash;
     Permutation_Mask permutation;
-    u32 mesh_id;
+    u32 mesh_idx;
+    u32 submesh_idx;
 
     u32 render_pass_masks;
 
@@ -159,7 +160,8 @@ typedef struct Vulkan_Mesh_Renderable
 {
     // Shader_Sort_Key shader_sort_key; // TODO: for another time
     Shader_Pipeline_Hash pipeline_hash;
-    u32 mesh_id;
+    u32 mesh_idx;
+    u32 submesh_idx;
 
     u32 render_pass_masks;
 
@@ -168,7 +170,7 @@ typedef struct Vulkan_Mesh_Renderable
     u32 index_count;
     u32 index_offset;
     u32 vertex_offset;
-    Mesh_Instance_Renderable mesh_render_item;
+    Mesh_GPU_Renderable mesh_render_item;
 } Vulkan_Mesh_Renderable;
 
 
@@ -177,16 +179,16 @@ typedef struct Vulkan_Mesh_Renderable
 int vulkan_skinned_mesh_sort_key(const void* render_item1, const void* render_item2)
 {
     Vulkan_Skinned_Renderable* p1 = (Vulkan_Skinned_Renderable*)render_item1;
-    Vulkan_Mesh_Renderable* p2 = (Vulkan_Mesh_Renderable*)render_item2;
+    Vulkan_Skinned_Renderable* p2 = (Vulkan_Skinned_Renderable*)render_item2;
 
     if (p1->pipeline_hash != p2->pipeline_hash)
     {
         return p1->pipeline_hash < p2->pipeline_hash ? -1 : 1;
     }
 
-    if (p1->mesh_id != p2->mesh_id)
+    if (p1->mesh_idx != p2->mesh_idx)
     {
-        return p1->mesh_id < p2->mesh_id ? -1 : 1;
+        return p1->mesh_idx < p2->mesh_idx ? -1 : 1;
     }
 
     return 0;
@@ -203,9 +205,9 @@ int vulkan_mesh_sort_key(const void* render_item1, const void* render_item2)
     }
 
 
-    if (p1->mesh_id != p2->mesh_id)
+    if (p1->mesh_idx != p2->mesh_idx)
     {
-        return p1->mesh_id < p2->mesh_id ? -1 : 1;
+        return p1->mesh_idx < p2->mesh_idx ? -1 : 1;
     }
 
     return 0;
@@ -225,6 +227,10 @@ typedef struct Vulkan_Mesh_Render_List
     // Buffer_Frame_Handle indirect_shadow;
     //etc. other passes and what not
 
+
+    Buffer_Frame_Handle indirect_buffer;
+    Buffer_Frame_Handle mesh_instance_draw_data;
+
     //TODO: you can condense these all down to one giant buffer with starting offsets for each renderpass
     Vulkan_Mesh_Renderable* mesh_renderable;
     u32 mesh_renderable_count;
@@ -233,9 +239,7 @@ typedef struct Vulkan_Mesh_Render_List
     Vulkan_Render_Command* render_command;
     u32 render_command_count;
 
-    Buffer_Frame_Handle indirect_buffer;
-    Buffer_Frame_Handle mesh_instance_draw_data;
-    u32 draw_count;
+
 
 
 
@@ -245,15 +249,15 @@ typedef struct Vulkan_Mesh_Render_List
 
 typedef struct Vulkan_Skinned_Mesh_Render_List
 {
-    Buffer_Frame_Handle skinned_indirect_buffer;
-    Buffer_Frame_Handle skinned_draw_data;
-
+    Buffer_Frame_Handle indirect_buffer;
+    Buffer_Frame_Handle skinned_instance_draw_data;
 
     Vulkan_Skinned_Renderable* skinned_mesh_renderable;
     u32 skinned_mesh_renderable_count;
-    // u32 skinned_mesh_renderable_count_max;
 
-    u32 draw_count;
+    Vulkan_Render_Command* render_command;
+    u32 render_command_count;
+
 } Vulkan_Skinned_Mesh_Render_List;
 
 

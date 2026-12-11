@@ -222,7 +222,7 @@ void ImGui_transform(Transform* transform)
     }
     if (ImGui_DragFloat3("Rotation", transform->euler_angles.raw))
     {
-        transform_mark_dirty(transform);
+        transform_rotate_euler(transform);
     }
     if (ImGui_DragFloat3("Scale", transform->scale.raw))
     {

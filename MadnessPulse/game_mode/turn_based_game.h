@@ -7,6 +7,11 @@
 
 
 void turn_based_game_init(Madness_Pulse_Game* game);
+/*FUTURE:
+    void turn_based_game_reset(); //does a hard reset of the game state, good for testing and loading into the level
+ */
+
+
 
 void turn_start(Madness_Pulse_Game* game);
 
@@ -29,10 +34,6 @@ Unit* madness_pulse_get_unit(const Madness_Pulse_Game* game, const Character_Nam
 
 const char* madness_pulse_get_unit_name(const Madness_Pulse_Game* game, const Character_Name name);
 
-
-/*FUTURE:
-    void reset_battle(); //does a hard reset of the game state
- */
 
 
 

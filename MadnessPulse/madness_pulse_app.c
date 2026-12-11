@@ -17,6 +17,7 @@
 #include "../resource/particle_system.h"
 #include "../resource/animation_system.h"
 #include "job_system.h"
+#include "scene.h"
 #include "../resource/madness_shader_graph.h"
 
 
@@ -162,13 +163,17 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
     // &mesh_handle);
 
-    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
+    asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
                                &mesh_handle_cube);
-    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
+    asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
                                &mesh_handle_cube2);
-    asset_load_mesh_path_scene(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
+    asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
                                &mesh_handle_floor);
 
+    //TEST attach cube 2 to cube 1
+    Skinned_Mesh_Handle mesh_handle_mc;
+    asset_load_skmesh_path(application_core->asset_system, "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+                           &mesh_handle_mc);
 
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/FlightHelmet_gltf/FlightHelmet.mmesh", &mesh_handle);
     // asset_load_mesh_path(application_core->asset_system,

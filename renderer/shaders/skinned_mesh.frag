@@ -15,6 +15,7 @@ layout(location = 2) in vec2 in_tex;
 layout(location = 3) in vec3 in_world_position;
 layout(location = 4) in flat uint64_t material_offset;
 layout(location = 5) in mat4 in_model;
+layout(location = 9) in flat uint inst_idx;
 
 
 //look into subpasses/renderpasses for more/different out values
@@ -34,7 +35,7 @@ void main() {
     // Directional lighting
     vec3 result = calculate_directional_light(ubo.directional_lights.directional_light[0], norm, view_direction);
     // Point lights
-    for(int i = 0; i < ubo.point_lights_count; i++){
+    for (int i = 0; i < ubo.point_lights_count; i++){
         result += calculate_point_light(ubo.point_lights.point_light[i], norm, in_world_position, view_direction);
     }
     // phase 3: Spot light
@@ -44,18 +45,18 @@ void main() {
 
     //final color
     vec4 albedo = material.color;
-    if((material.flags & MESH_PIPELINE_COLOR) != 0u){
+    if ((material.flags & MESH_PIPELINE_COLOR) != 0u){
         vec4 texture_result = texture(texture_samples[(nonuniformEXT(material.color_index))], in_tex);
         albedo *= texture_result;
     }
-    outColor= vec4(result, 1.0) * albedo;
+    outColor = vec4(result, 1.0) * albedo;
 
 
 
     //LIGHTING INFO
     if (ubo.render_mode == 2){
-        albedo = vec4(1.0) * vec4(result,1.0) ;
-//        albedo = material.color * vec4(result,1.0) ; // if we want color info
+        albedo = vec4(1.0) * vec4(result, 1.0);
+        //        albedo = material.color * vec4(result,1.0) ; // if we want color info
         outColor = albedo;
     }
 
@@ -65,7 +66,7 @@ void main() {
     }
 
 
-//    outColor = vec4(1.0f, 0.5f, 0.5f,1.0f); // for testing
+    //    outColor = vec4(1.0f, 0.5f, 0.5f,1.0f); // for testing
 
     /* PBR IMPLEMENTATION
 

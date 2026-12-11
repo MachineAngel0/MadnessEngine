@@ -1514,7 +1514,7 @@ typedef struct Madness_Pulse_Game
     Heap_Allocator* heap_allocator;
 
     //refs
-    Asset_System* resource_system;
+    Asset_System* asset_system;
     Input_System* input_system;
 
 
@@ -1522,7 +1522,7 @@ typedef struct Madness_Pulse_Game
     Madness_Pulse_Game_State game_state;
 
 
-    //MAIN MENU//x
+    //MAIN MENU
     //TODO: Load Save File Meta Data, expand into 255 slots
     Save_Meta_Data save_meta_data[MAX_SAVE_SLOTS];
     u8 saves_found;

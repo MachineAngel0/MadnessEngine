@@ -9,16 +9,22 @@
 Animation_System* animation_init(Memory_System* memory_system);
 bool animation_deinit(Animation_System* animation_system, Memory_System* memory_system);
 
-
 void animation_system_update(Animation_System* animation_system, float delta_time);
 
+//creates a base animation asset
+void animation_acquire_new(Asset_System* asset_system, Madness_Skinned_Mesh* madness_mesh, u32 skinned_mesh_idx);
 
-void animation_add_data(Asset_System* asset_system, Madness_Skinned_Mesh* madness_mesh, Animation_Handle* out_handle,
-                        u32* out_skinned_idx);
+//create an instance for the mesh to use
+void animation_acquire_instance(Asset_System* asset_system, u32 skinned_mesh_idx,
+                                Animation_Handle* out_handle, u32* out_skinned_idx);
 
 
-Madness_Animation* animation_system_get_animation_data(Animation_System* animation_system,
-                                                       Animation_Handle* animation_handle);
+Madness_Animation_Instance* animation_system_get_animation_data(Animation_System* animation_system,
+                                                        Animation_Handle animation_handle);
+
+Madness_Animation* animation_system_get_source_animation_data(Animation_System* animation_system,
+                                                       u32 skinned_mesh_index);
+
 
 
 //TODO: look into how animations and frame time work together
