@@ -56,6 +56,7 @@
 #include "../core/maths/math_lib.h"
 #include "../core/maths/transforms.h"
 #include "../core/maths/bezier.h"
+#include "../core/maths/capsule.h"
 
 #include "../core/c_string.h"
 

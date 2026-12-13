@@ -25,4 +25,18 @@ Character_Name summoner_to_character_name[Summoner_Type_Max] = {
 };
 
 
+const char* character_name_to_mesh_path[Character_Name_MAX] = {
+    [Character_Name_Invalid] = "invalid",
+    [Character_Name_Madness_Progenitor] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    [Character_Name_Madness_ButterFly] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    [Character_Name_Madness_Envoy] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    [Character_Name_Madness_Wolf] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+
+    [Character_Name_Red_Jester] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    [Character_Name_Clown] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    [Character_Name_Puppet] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    [Character_Name_Doll] = "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+};
+
+
 #endif

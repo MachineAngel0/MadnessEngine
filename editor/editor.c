@@ -17,9 +17,10 @@
 
 #include "madness_txt.h"
 #include "clock.h"
+#include "generated/reflection_game_enums.h"
 
 
-Editor* editor_init(Memory_System* memory_system, Renderer* renderer,
+Editor* editor_init(Memory_System* memory_system, Renderer* renderer, Madness_Pulse_Game* game,
                     Asset_System* asset_system, Clock* clock, Reflection_Registry* reflection_registry,
                     Madness_txt* txt, Madness_Shader_Graph* shader_graph)
 {
@@ -36,6 +37,7 @@ Editor* editor_init(Memory_System* memory_system, Renderer* renderer,
 
 
     editor->renderer = renderer;
+    editor->game = game;
     editor->asset_system = asset_system;
     editor->clock = clock;
     editor->reflection_registry = reflection_registry;
@@ -532,17 +534,14 @@ void editor_animation_view(Editor* editor)
         }
     }
     ImGui_End();
-
-
 }
 
 
 void editor_scene_view(Editor* editor)
 {
-    Light_System* light_system = editor->renderer->light_system;
+    Vulkan_Light_System* light_system = editor->renderer->vulkan_light_system;
 
     ImGui_SetWindowPos((ImVec2){50, 50}, ImGuiCond_FirstUseEver);
-
 
 
     // scene serialization
@@ -687,6 +686,7 @@ void editor_scene_view(Editor* editor)
             ImGui_PushIDInt(mesh_idx);
 
             ImGui_Madness_UUID(mesh_instance->source_mesh_uuid);
+            ImGui_Text("entity id: %d", mesh_instance->entity_id);
             ImGui_Text("skinned mesh index: %d", mesh_instance->skinned_mesh_index);
             ImGui_Text("submesh_count", mesh_instance->submesh_count);
 
@@ -695,17 +695,20 @@ void editor_scene_view(Editor* editor)
             ImGui_transform(transform);
 
             //instance specific data
-            for (u32 submesh_idx = 0; submesh_idx < mesh_instance->submesh_count; submesh_idx++)
+            if (ImGui_TreeNode("Material View"))
             {
-                //TODO: get the actual material data, and allow for changing it on the spot and serializing it out
-                ImGui_Text("Material Handle: ID: %d, GEN: %d",
-                           mesh_instance->source_material_handles[submesh_idx].handle,
-                           mesh_instance->source_material_handles[submesh_idx].generation);
+                for (u32 submesh_idx = 0; submesh_idx < mesh_instance->submesh_count; submesh_idx++)
+                {
+                    //TODO: get the actual material data, and allow for changing it on the spot and serializing it out
+                    ImGui_Text("Material Handle: ID: %d, GEN: %d",
+                               mesh_instance->source_material_handles[submesh_idx].handle,
+                               mesh_instance->source_material_handles[submesh_idx].generation);
 
-                ImGui_Text("Material Handle: ID: %llu, GEN: %d",
-                           mesh_instance->pipeline_hash[submesh_idx]);
+                    ImGui_Text("Material Handle: ID: %llu, GEN: %d",
+                               mesh_instance->pipeline_hash[submesh_idx]);
+                }
+                ImGui_TreePop();
             }
-
 
             //TODO:
             // MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
@@ -718,6 +721,36 @@ void editor_scene_view(Editor* editor)
     }
     ImGui_End();
 
+
+    ImGui_Begin("Scene Unit Spawn Pos", 0, 0);
+    {
+        Scene* scene = editor->asset_system->scene;
+
+        if (ImGui_Button("Move Characters To Start Position"))
+        {
+            units_set_to_scene_position(editor->game);
+        }
+
+        //TODO: put in a debug simulation of some sort
+        for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
+        {
+            ImGui_PushIDInt(i);
+            Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
+            ImGui_ComboChar("unit name", (int*)&spawn_info->unit_name_to_set_position, Character_Name_enum_string,
+                            ARRAYSIZE(Character_Name_enum_string));
+
+            Madness_Capsule2* capsule2 = &spawn_info->capsule2;
+            ImGui_transform(&capsule2->transform);
+            ImGui_DragFloat("radius", &capsule2->radius);
+            ImGui_DragFloat("half extent", &capsule2->half_height);
+
+
+
+            ImGui_Separator();
+            ImGui_PopID();
+        }
+    }
+    ImGui_End();
 }
 
 
@@ -1662,7 +1695,7 @@ void editor_ui_reflection_ability_view(Editor* editor)
 
 void editor_lights_view(Editor* editor)
 {
-    Light_System* light_system = editor->renderer->light_system;
+    Vulkan_Light_System* light_system = editor->renderer->vulkan_light_system;
 
     ImGui_SetWindowPos((ImVec2){400, 50}, ImGuiCond_FirstUseEver);
     ImGui_Begin("Lights", 0, 0);
@@ -1800,7 +1833,6 @@ void editor_lights_view(Editor* editor)
 }
 
 
-
 void editor_camera_view(Editor* editor)
 {
     ImGui_Begin("Camera", 0, 0);
@@ -1825,8 +1857,4 @@ void editor_camera_view(Editor* editor)
         // mat4s view;
     }
     ImGui_End();
-
-
-
-
 }

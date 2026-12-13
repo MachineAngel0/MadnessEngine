@@ -154,6 +154,7 @@ include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/comma
 include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/game_mode)
 include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/unit_component)
 include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/game_serialization)
+include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/MadnessPulse/generated)
 include_directories(${CMAKE_PROJECT_NAME} ${CMAKE_SOURCE_DIR}/z_assets/)
 
 

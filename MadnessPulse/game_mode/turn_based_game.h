@@ -36,7 +36,8 @@ const char* madness_pulse_get_unit_name(const Madness_Pulse_Game* game, const Ch
 
 
 
-
+//helper stuff;
+void units_set_to_scene_position(Madness_Pulse_Game* game);
 
 
 

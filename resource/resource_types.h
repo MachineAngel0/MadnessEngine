@@ -5,6 +5,7 @@
 #include <stdalign.h>
 
 #include "filesystem.h"
+#include "game_enums.h"
 #include "hash_map.h"
 #include "material_types.h"
 #include "resource_import_types.h"
@@ -635,6 +636,98 @@ typedef struct Madness_Material
 } Madness_Material;
 
 
+
+
+////////////////// Lights //////////////////
+
+typedef struct Directional_Light
+{
+    vec3s position; // just for debug, isn't used for anything
+    vec3s direction;
+    vec3s color;
+
+    //strength values
+    f32 diffuse;
+    f32 specular;
+
+    // doesn't actually need to be in the shader, could seperate
+    f32 orthobox_extent;
+
+} Directional_Light;
+
+typedef struct Point_Light
+{
+    //point lights go out in all directions
+    vec4s position;
+    vec4s color;
+
+    //light fall offs
+    f32 constant;
+    f32 linear;
+    f32 quadratic;
+
+    //strength values
+    f32 diffuse;
+    f32 specular;
+    // f32 intensity;
+
+    // range/raduis/far plane of shadow mapping, but we should do it for the light in general too
+    f32 range;
+    // f32 near_plane;
+
+
+    f32 intensity; // TODO: does nothing rn
+    f32 padding1;
+} Point_Light;
+
+typedef struct Spot_Light
+{
+    vec4s position;
+    vec4s color;
+    vec3s direction;
+
+    f32 range;
+    f32 angle_cut_off; // determines the lights fov and area of lighting
+    f32 angle_outer_cut_off; // fall off value outside the cut off
+
+    f32 constant;
+    f32 linear;
+    f32 quadratic;
+
+    f32 diffuse;
+    f32 specular;
+} Spot_Light;
+
+typedef struct Area_Light
+{
+    //TODO:
+    vec3s position;
+} Area_Light;
+
+typedef enum Light_Type
+{
+    LIGHT_TYPE_DIRECTIONAL,
+    LIGHT_TYPE_POINT,
+    LIGHT_TYPE_SPOT,
+    LIGHT_TYPE_AREA,
+}Light_Type;
+
+typedef struct Scene_Light
+{
+     Light_Type light_type;
+    Transform_Handle transform_handle;
+    vec4s color;
+    f32 diffuse;
+    f32 specular;
+    union
+    {
+        Directional_Light directional_light;
+        Point_Light point_light;
+        Spot_Light spot_light;
+    };
+}Scene_Light;
+
+
 ///////////////// Particle  //////////////////////
 
 typedef struct Particle
@@ -1097,6 +1190,8 @@ typedef struct Scene_Mesh_Instance
     u32 mesh_index;
     u32 submesh_count;
 
+    u32 entity_id;
+
     //instance specific data
     Transform_Handle transform_handle;
     Material_Handle* source_material_handles;
@@ -1118,6 +1213,7 @@ typedef struct Scene_Skinned_Mesh_Instance
     u32 skinned_mesh_index;
     u32 submesh_count;
 
+    u32 entity_id;
 
 
     //instance specific data
@@ -1134,10 +1230,28 @@ typedef struct Scene_Skinned_Mesh_Instance
     Material_Handle* material_override_handles;
 } Scene_Skinned_Mesh_Instance;
 
+typedef struct Scene_Unit_Spawn_Info
+{
+    // bool lock_position;//TODO: would be a nice to have
+
+    // Mesh_Handle mesh_handle; //
+    //draw a debug object like a sphere or even a sprite instead of a mesh
+    Character_Name unit_name_to_set_position; // which unit this spot is for
+
+    //NOTE: stores the transform and these are not parented to anything and do not need to be part of the transform array
+    Madness_Capsule2 capsule2;
+}Scene_Unit_Spawn_Info;
+
 typedef struct Scene
 {
+    //TODO: have multiple scenes, its a nice thing to have
+
+
     String* scene_name;
 
+    //we reserve 0 for invalid id,
+    //we might also want to give ranges to each type like 0-1024 for meshes, and 1024-2048 for skinned, if we multithread
+    u32 entity_id;
 
     Transform* transforms;
     int transform_count;
@@ -1156,6 +1270,21 @@ typedef struct Scene
     // since we know static doesn't change we can cache the transforms
     // Transform* static_transform;
     // Transform* dynamic_transform;
+
+    u32 directional_light_count;
+    u32 spot_light_count;
+    u32 point_light_count;
+
+    Directional_Light* directional_light;
+    Spot_Light* spot_light;
+    Point_Light* point_light;
+
+
+    //DEBUG SCENE
+
+#define SCENE_UNIT_SPAWN_COUNT 8
+    Scene_Unit_Spawn_Info unit_spawn_information[SCENE_UNIT_SPAWN_COUNT];
+
 } Scene;
 
 

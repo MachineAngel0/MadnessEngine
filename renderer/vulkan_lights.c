@@ -1,4 +1,4 @@
-﻿#include "lights.h"
+﻿#include "vulkan_lights.h"
 
 #include "vulkan_buffer.h"
 
@@ -28,9 +28,9 @@ typedef struct Point_Light_Shadow_Data
 } Point_Light_Shadow_Data;
 
 
-Light_System* light_system_init(Renderer* renderer)
+Vulkan_Light_System* vulkan_light_system_init(Renderer* renderer)
 {
-    Light_System* out_light_system = allocator_alloc(&renderer->allocator, sizeof(Light_System));
+    Vulkan_Light_System* out_light_system = allocator_alloc(&renderer->allocator, sizeof(Vulkan_Light_System));
 
 
 
@@ -119,12 +119,12 @@ Light_System* light_system_init(Renderer* renderer)
     //                                    out_light_system->point_lights,
     //                                    sizeof(Point_Light) * out_light_system->point_light_count);
 
-    INFO("LIGHT SYSTEM CREATED")
+    INFO("VULKAN LIGHT SYSTEM CREATED")
 
     return out_light_system;
 }
 
-void light_system_update_upload_frame_data(Renderer* renderer, Light_System* light_system,
+void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Light_System* light_system,
                                            Vulkan_Command_Buffer* command_buffer)
 {
     // TODO: shadow calculations
@@ -457,52 +457,3 @@ void light_system_update_upload_frame_data(Renderer* renderer, Light_System* lig
 }
 
 
-void directional_light_init(Directional_Light* light)
-{
-    light->direction = glms_vec3_zero();
-    light->color = glms_vec3_zero();
-
-    light->diffuse = 0.5f;
-    light->specular = 0.5f;
-}
-
-void point_light_init(Point_Light* light)
-{
-    light->position = glms_vec4_zero();
-    light->color = glms_vec4_one();
-
-    light->diffuse = 0.5f;
-    light->specular = 0.5f;
-
-    // light->intensity = 1.0f;
-    // light->radius = 1.0f;
-
-
-    light->constant = 1.0f;
-    light->linear = 0.09f;
-    light->quadratic = 0.032f;
-
-    light->range = 90.f;
-}
-
-void spot_light_init(Spot_Light* light)
-{
-    light->position = glms_vec4_zero();
-    light->color = glms_vec4_one();
-    light->direction = glms_vec3_zero();
-
-    light->range = 90.f;
-    light->diffuse = 0.5f;
-    light->specular = 0.5f;
-
-    light->angle_cut_off = 45.0f;
-    light->angle_outer_cut_off = 60.0f;
-
-    // light->intensity = 1.0f;
-    // light->radius = 1.0f;
-
-
-    light->constant = 1.0f;
-    light->linear = 0.09f;
-    light->quadratic = 0.032f;
-}

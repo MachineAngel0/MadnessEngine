@@ -1,5 +1,5 @@
-﻿#ifndef TEXTURE_H
-#define TEXTURE_H
+﻿#ifndef VK_TEXTURE_H
+#define VK_TEXTURE_H
 #include "vulkan_enum_types.h"
 
 //TODO: look into unified image layouts
@@ -96,4 +96,4 @@ void vulkan_image_create_startup(
 // void create_texture_glyph(vulkan_context& vulkan_context, Command_Buffer_Context& command_buffer_context,
 //                           Texture& texture, const unsigned char* pixel_data, uint32_t width, uint32_t height);
 
-#endif //TEXTURE_H
+#endif //VK_TEXTURE_H

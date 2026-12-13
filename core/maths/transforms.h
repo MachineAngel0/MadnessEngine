@@ -47,6 +47,8 @@ MAPI Transform* transform_from_scale(vec3s scale, Allocator* arena);
 MAPI void transform_set_position(Transform* t, vec3s position);
 MAPI void transform_set_rotation(Transform* t, versors rotation);
 MAPI void transform_set_scale(Transform* t, vec3s scale);
+MAPI void transform_set_from_transform(Transform* transform_to_set, const Transform* transform_to);
+
 
 //perform operation
 MAPI void transform_translate(Transform* t, vec3s position);

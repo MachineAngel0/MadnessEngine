@@ -1,9 +1,9 @@
+#pragma once
+
 #include <stddef.h>
 #include "runtime_registry.h"
 #include "../MadnessPulse/game_constants.h"
-
 #include "../MadnessPulse/game_enums.h"
-
 #include "../MadnessPulse/game_structs.h"
 
 const char* madness_pulse_game_struct_string_list[] = {
@@ -17,7 +17,7 @@ const char* madness_pulse_game_struct_string_list[] = {
 	"Game_Level_Data", 
 	"Reversal_Component", 
 	"Conditional_Component", 
-	"Turn_Component_Base", 
+	"Turn_Base_Component", 
 	"Heal_Component", 
 	"Health_Setter_Component", 
 	"Heal_Percent_Component", 
@@ -589,43 +589,43 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 
 	reflection_registry_add_struct(reflection_registry, Conditional_Component_Runtime_Struct);
 
-	Reflection_Runtime_Struct_Field Turn_Component_Base_Fields[] =
+	Reflection_Runtime_Struct_Field Turn_Base_Component_Fields[] =
 	{
 		{
 			.name = "turn_activation",
 			.type = REFLECTION_TYPE_ENUM,
 			.type_name = "Turn_Activation_Type",
-			.offset = offsetof(Turn_Component_Base, turn_activation)
+			.offset = offsetof(Turn_Base_Component, turn_activation)
 		},
 		{
 			.name = "effect_length",
 			.type = REFLECTION_TYPE_U8,
 			.type_name = "u8",
-			.offset = offsetof(Turn_Component_Base, effect_length)
+			.offset = offsetof(Turn_Base_Component, effect_length)
 		},
 		{
 			.name = "turns_until_triggered",
 			.type = REFLECTION_TYPE_U8,
 			.type_name = "u8",
-			.offset = offsetof(Turn_Component_Base, turns_until_triggered)
+			.offset = offsetof(Turn_Base_Component, turns_until_triggered)
 		},
 		{
 			.name = "was_set",
 			.type = REFLECTION_TYPE_BOOL,
 			.type_name = "bool",
-			.offset = offsetof(Turn_Component_Base, was_set)
+			.offset = offsetof(Turn_Base_Component, was_set)
 		},
 	};
 
-	 Reflection_Runtime_Struct Turn_Component_Base_Runtime_Struct =
+	 Reflection_Runtime_Struct Turn_Base_Component_Runtime_Struct =
 	{
-		.name = "Turn_Component_Base",
-		.fields = Turn_Component_Base_Fields,
+		.name = "Turn_Base_Component",
+		.fields = Turn_Base_Component_Fields,
 		.field_count = 4,
-		.struct_size = sizeof(Turn_Component_Base)
+		.struct_size = sizeof(Turn_Base_Component)
 	};
 
-	reflection_registry_add_struct(reflection_registry, Turn_Component_Base_Runtime_Struct);
+	reflection_registry_add_struct(reflection_registry, Turn_Base_Component_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Heal_Component_Fields[] =
 	{
@@ -2563,127 +2563,127 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.name = "heal",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Heal_Component",
-			.offset = offsetof(Ability_Component, heal)
+			.offset = offsetof(Ability_Component, data.heal)
 		},
 		{
 			.name = "health_setter",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Health_Setter_Component",
-			.offset = offsetof(Ability_Component, health_setter)
+			.offset = offsetof(Ability_Component, data.health_setter)
 		},
 		{
 			.name = "heal_percent",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Heal_Percent_Component",
-			.offset = offsetof(Ability_Component, heal_percent)
+			.offset = offsetof(Ability_Component, data.heal_percent)
 		},
 		{
 			.name = "heal_to_full",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Heal_To_Full_Component",
-			.offset = offsetof(Ability_Component, heal_to_full)
+			.offset = offsetof(Ability_Component, data.heal_to_full)
 		},
 		{
 			.name = "damage",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Damage_Component",
-			.offset = offsetof(Ability_Component, damage)
+			.offset = offsetof(Ability_Component, data.damage)
 		},
 		{
 			.name = "drain",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Drain_Component",
-			.offset = offsetof(Ability_Component, drain)
+			.offset = offsetof(Ability_Component, data.drain)
 		},
 		{
 			.name = "drain_percent",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Drain_Percent_Component",
-			.offset = offsetof(Ability_Component, drain_percent)
+			.offset = offsetof(Ability_Component, data.drain_percent)
 		},
 		{
 			.name = "drain_all",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Drain_All_Component",
-			.offset = offsetof(Ability_Component, drain_all)
+			.offset = offsetof(Ability_Component, data.drain_all)
 		},
 		{
 			.name = "mp_add",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "MP_Adder_Component",
-			.offset = offsetof(Ability_Component, mp_add)
+			.offset = offsetof(Ability_Component, data.mp_add)
 		},
 		{
 			.name = "mp_remove",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "MP_Remover_Component",
-			.offset = offsetof(Ability_Component, mp_remove)
+			.offset = offsetof(Ability_Component, data.mp_remove)
 		},
 		{
 			.name = "mp_full",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "MP_Full_Component",
-			.offset = offsetof(Ability_Component, mp_full)
+			.offset = offsetof(Ability_Component, data.mp_full)
 		},
 		{
 			.name = "mp_zero",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "MP_Zero_Component",
-			.offset = offsetof(Ability_Component, mp_zero)
+			.offset = offsetof(Ability_Component, data.mp_zero)
 		},
 		{
 			.name = "ability_add",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Ability_Adder_Component",
-			.offset = offsetof(Ability_Component, ability_add)
+			.offset = offsetof(Ability_Component, data.ability_add)
 		},
 		{
 			.name = "ability_remove",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Ability_Remover_Component",
-			.offset = offsetof(Ability_Component, ability_remove)
+			.offset = offsetof(Ability_Component, data.ability_remove)
 		},
 		{
 			.name = "ability_remove_all",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Ability_Remove_All_Component",
-			.offset = offsetof(Ability_Component, ability_remove_all)
+			.offset = offsetof(Ability_Component, data.ability_remove_all)
 		},
 		{
 			.name = "action_add",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Action_Add_Component",
-			.offset = offsetof(Ability_Component, action_add)
+			.offset = offsetof(Ability_Component, data.action_add)
 		},
 		{
 			.name = "action_remove",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Action_Remove_Component",
-			.offset = offsetof(Ability_Component, action_remove)
+			.offset = offsetof(Ability_Component, data.action_remove)
 		},
 		{
 			.name = "action_trade",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Action_Trade_Component",
-			.offset = offsetof(Ability_Component, action_trade)
+			.offset = offsetof(Ability_Component, data.action_trade)
 		},
 		{
 			.name = "charge",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Charge_Component",
-			.offset = offsetof(Ability_Component, charge)
+			.offset = offsetof(Ability_Component, data.charge)
 		},
 		{
 			.name = "conjure",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Conjure_Component",
-			.offset = offsetof(Ability_Component, conjure)
+			.offset = offsetof(Ability_Component, data.conjure)
 		},
 		{
 			.name = "summoner",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Summoner_Component",
-			.offset = offsetof(Ability_Component, summoner)
+			.offset = offsetof(Ability_Component, data.summoner)
 		},
 	};
 
@@ -2747,13 +2747,25 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.type_name = "Conditional_Component",
 			.offset = offsetof(Ability, conditional_component)
 		},
+		{
+			.name = "reversal_info_components",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Reversal_Component",
+			.offset = offsetof(Ability, reversal_info_components)
+		},
+		{
+			.name = "turn_info_component",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Turn_Base_Component",
+			.offset = offsetof(Ability, turn_info_component)
+		},
 	};
 
 	 Reflection_Runtime_Struct Ability_Runtime_Struct =
 	{
 		.name = "Ability",
 		.fields = Ability_Fields,
-		.field_count = 8,
+		.field_count = 10,
 		.struct_size = sizeof(Ability)
 	};
 
@@ -3616,6 +3628,12 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 	Reflection_Runtime_Struct_Field Turn_Trigger_Component_Info_Fields[] =
 	{
 		{
+			.name = "turn_component_base_info",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Turn_Base_Component",
+			.offset = offsetof(Turn_Trigger_Component_Info, turn_component_base_info)
+		},
+		{
 			.name = "Ability",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Ability",
@@ -3645,7 +3663,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 	{
 		.name = "Turn_Trigger_Component_Info",
 		.fields = Turn_Trigger_Component_Info_Fields,
-		.field_count = 4,
+		.field_count = 5,
 		.struct_size = sizeof(Turn_Trigger_Component_Info)
 	};
 
@@ -3658,6 +3676,12 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Ability",
 			.offset = offsetof(Reversal_Component_Info, Ability)
+		},
+		{
+			.name = "ReversalComponent",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Reversal_Component",
+			.offset = offsetof(Reversal_Component_Info, ReversalComponent)
 		},
 		{
 			.name = "Caster",
@@ -3683,7 +3707,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 	{
 		.name = "Reversal_Component_Info",
 		.fields = Reversal_Component_Info_Fields,
-		.field_count = 4,
+		.field_count = 5,
 		.struct_size = sizeof(Reversal_Component_Info)
 	};
 
@@ -3909,13 +3933,13 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.name = "damage",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "AI_Damage_Consideration",
-			.offset = offsetof(AI_Consideration, damage)
+			.offset = offsetof(AI_Consideration, data.damage)
 		},
 		{
 			.name = "heal",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "AI_Heal_Consideration",
-			.offset = offsetof(AI_Consideration, heal)
+			.offset = offsetof(AI_Consideration, data.heal)
 		},
 	};
 

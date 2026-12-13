@@ -34,6 +34,11 @@ const char* resources_struct_string_list[] = {
 	"Material_Definition", 
 	"Material_Asset", 
 	"Madness_Material", 
+	"Directional_Light", 
+	"Point_Light", 
+	"Spot_Light", 
+	"Area_Light", 
+	"Scene_Light", 
 	"Particle", 
 	"Particle_Mesh", 
 	"Particle_Animation_vec3", 
@@ -61,6 +66,7 @@ const char* resources_struct_string_list[] = {
 	"Texture_System", 
 	"Scene_Mesh_Instance", 
 	"Scene_Skinned_Mesh_Instance", 
+	"Scene_Unit_Spawn_Info", 
 	"Scene", 
 	"Mesh_System", 
 	"Animation_System", 
@@ -1118,6 +1124,292 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	};
 
 	reflection_registry_add_struct(reflection_registry, Madness_Material_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Directional_Light_Fields[] =
+	{
+		{
+			.name = "position",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Directional_Light, position)
+		},
+		{
+			.name = "direction",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Directional_Light, direction)
+		},
+		{
+			.name = "color",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Directional_Light, color)
+		},
+		{
+			.name = "diffuse",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Directional_Light, diffuse)
+		},
+		{
+			.name = "specular",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Directional_Light, specular)
+		},
+		{
+			.name = "orthobox_extent",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Directional_Light, orthobox_extent)
+		},
+	};
+
+	 Reflection_Runtime_Struct Directional_Light_Runtime_Struct =
+	{
+		.name = "Directional_Light",
+		.fields = Directional_Light_Fields,
+		.field_count = 6,
+		.struct_size = sizeof(Directional_Light)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Directional_Light_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Point_Light_Fields[] =
+	{
+		{
+			.name = "position",
+			.type = REFLECTION_TYPE_VEC4,
+			.type_name = "vec4s",
+			.offset = offsetof(Point_Light, position)
+		},
+		{
+			.name = "color",
+			.type = REFLECTION_TYPE_VEC4,
+			.type_name = "vec4s",
+			.offset = offsetof(Point_Light, color)
+		},
+		{
+			.name = "constant",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, constant)
+		},
+		{
+			.name = "linear",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, linear)
+		},
+		{
+			.name = "quadratic",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, quadratic)
+		},
+		{
+			.name = "diffuse",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, diffuse)
+		},
+		{
+			.name = "specular",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, specular)
+		},
+		{
+			.name = "range",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, range)
+		},
+		{
+			.name = "intensity",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, intensity)
+		},
+		{
+			.name = "padding1",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Point_Light, padding1)
+		},
+	};
+
+	 Reflection_Runtime_Struct Point_Light_Runtime_Struct =
+	{
+		.name = "Point_Light",
+		.fields = Point_Light_Fields,
+		.field_count = 10,
+		.struct_size = sizeof(Point_Light)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Point_Light_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Spot_Light_Fields[] =
+	{
+		{
+			.name = "position",
+			.type = REFLECTION_TYPE_VEC4,
+			.type_name = "vec4s",
+			.offset = offsetof(Spot_Light, position)
+		},
+		{
+			.name = "color",
+			.type = REFLECTION_TYPE_VEC4,
+			.type_name = "vec4s",
+			.offset = offsetof(Spot_Light, color)
+		},
+		{
+			.name = "direction",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Spot_Light, direction)
+		},
+		{
+			.name = "range",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, range)
+		},
+		{
+			.name = "angle_cut_off",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, angle_cut_off)
+		},
+		{
+			.name = "angle_outer_cut_off",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, angle_outer_cut_off)
+		},
+		{
+			.name = "constant",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, constant)
+		},
+		{
+			.name = "linear",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, linear)
+		},
+		{
+			.name = "quadratic",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, quadratic)
+		},
+		{
+			.name = "diffuse",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, diffuse)
+		},
+		{
+			.name = "specular",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Spot_Light, specular)
+		},
+	};
+
+	 Reflection_Runtime_Struct Spot_Light_Runtime_Struct =
+	{
+		.name = "Spot_Light",
+		.fields = Spot_Light_Fields,
+		.field_count = 11,
+		.struct_size = sizeof(Spot_Light)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Spot_Light_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Area_Light_Fields[] =
+	{
+		{
+			.name = "position",
+			.type = REFLECTION_TYPE_VEC3,
+			.type_name = "vec3s",
+			.offset = offsetof(Area_Light, position)
+		},
+	};
+
+	 Reflection_Runtime_Struct Area_Light_Runtime_Struct =
+	{
+		.name = "Area_Light",
+		.fields = Area_Light_Fields,
+		.field_count = 1,
+		.struct_size = sizeof(Area_Light)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Area_Light_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Scene_Light_Fields[] =
+	{
+		{
+			.name = "light_type",
+			.type = REFLECTION_TYPE_ENUM,
+			.type_name = "Light_Type",
+			.offset = offsetof(Scene_Light, light_type)
+		},
+		{
+			.name = "transform_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Transform_Handle",
+			.offset = offsetof(Scene_Light, transform_handle)
+		},
+		{
+			.name = "color",
+			.type = REFLECTION_TYPE_VEC4,
+			.type_name = "vec4s",
+			.offset = offsetof(Scene_Light, color)
+		},
+		{
+			.name = "diffuse",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Scene_Light, diffuse)
+		},
+		{
+			.name = "specular",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "f32",
+			.offset = offsetof(Scene_Light, specular)
+		},
+		{
+			.name = "directional_light",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Directional_Light",
+			.offset = offsetof(Scene_Light, directional_light)
+		},
+		{
+			.name = "point_light",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Point_Light",
+			.offset = offsetof(Scene_Light, point_light)
+		},
+		{
+			.name = "spot_light",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Spot_Light",
+			.offset = offsetof(Scene_Light, spot_light)
+		},
+	};
+
+	 Reflection_Runtime_Struct Scene_Light_Runtime_Struct =
+	{
+		.name = "Scene_Light",
+		.fields = Scene_Light_Fields,
+		.field_count = 8,
+		.struct_size = sizeof(Scene_Light)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Scene_Light_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Particle_Fields[] =
 	{
@@ -2336,6 +2628,12 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Scene_Mesh_Instance, submesh_count)
 		},
 		{
+			.name = "entity_id",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Mesh_Instance, entity_id)
+		},
+		{
 			.name = "transform_handle",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Transform_Handle",
@@ -2371,7 +2669,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Scene_Mesh_Instance",
 		.fields = Scene_Mesh_Instance_Fields,
-		.field_count = 8,
+		.field_count = 9,
 		.struct_size = sizeof(Scene_Mesh_Instance)
 	};
 
@@ -2396,6 +2694,12 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
 			.offset = offsetof(Scene_Skinned_Mesh_Instance, submesh_count)
+		},
+		{
+			.name = "entity_id",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_Skinned_Mesh_Instance, entity_id)
 		},
 		{
 			.name = "animation_handle",
@@ -2445,11 +2749,25 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Scene_Skinned_Mesh_Instance",
 		.fields = Scene_Skinned_Mesh_Instance_Fields,
-		.field_count = 10,
+		.field_count = 11,
 		.struct_size = sizeof(Scene_Skinned_Mesh_Instance)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Scene_Skinned_Mesh_Instance_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Scene_Unit_Spawn_Info_Fields[] =
+	{
+	};
+
+	 Reflection_Runtime_Struct Scene_Unit_Spawn_Info_Runtime_Struct =
+	{
+		.name = "Scene_Unit_Spawn_Info",
+		.fields = Scene_Unit_Spawn_Info_Fields,
+		.field_count = 0,
+		.struct_size = sizeof(Scene_Unit_Spawn_Info)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Scene_Unit_Spawn_Info_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Scene_Fields[] =
 	{
@@ -2458,6 +2776,12 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type = REFLECTION_TYPE_STRING,
 			.type_name = "String",
 			.offset = offsetof(Scene, scene_name)
+		},
+		{
+			.name = "entity_id",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene, entity_id)
 		},
 		{
 			.name = "transform_count",
@@ -2495,13 +2819,55 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "u32",
 			.offset = offsetof(Scene, scene_skinned_mesh_count)
 		},
+		{
+			.name = "directional_light_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene, directional_light_count)
+		},
+		{
+			.name = "spot_light_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene, spot_light_count)
+		},
+		{
+			.name = "point_light_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene, point_light_count)
+		},
+		{
+			.name = "directional_light",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Directional_Light",
+			.offset = offsetof(Scene, directional_light)
+		},
+		{
+			.name = "spot_light",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Spot_Light",
+			.offset = offsetof(Scene, spot_light)
+		},
+		{
+			.name = "point_light",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Point_Light",
+			.offset = offsetof(Scene, point_light)
+		},
+		{
+			.name = "unit_spawn_information",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Scene_Unit_Spawn_Info",
+			.offset = offsetof(Scene, unit_spawn_information)
+		},
 	};
 
 	 Reflection_Runtime_Struct Scene_Runtime_Struct =
 	{
 		.name = "Scene",
 		.fields = Scene_Fields,
-		.field_count = 7,
+		.field_count = 15,
 		.struct_size = sizeof(Scene)
 	};
 

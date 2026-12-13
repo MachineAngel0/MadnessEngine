@@ -9,7 +9,7 @@
 void debug_draw_system_init(Renderer* renderer, Memory_System* memory_system)
 {
     debug_draw_system.debug_lines = dynamic_array_create_heap(Debug_Line, DEFAULT_DEBUG_DRAW_COUNT,
-                                                         &memory_system->application_allocator);
+                                                              &memory_system->application_allocator);
 
     debug_system_create_vulkan_shader(renderer, &debug_draw_system.debug_line_pipeline);
 
@@ -52,7 +52,7 @@ void debug_draw_circle(const vec3s point, float radius,
 
     for (int i = 1; i <= segments; ++i)
     {
-        float angle = (CGLM_PI *2) * i / segments;
+        float angle = (CGLM_PI * 2) * i / segments;
 
         vec3s x_component = glms_vec3_scale(x_axis, cos(angle));
         vec3s y_component = glms_vec3_scale(y_axis, sin(angle));
@@ -88,7 +88,7 @@ void debug_draw_hemisphere(const vec3s center, float radius, const vec3s axis,
 
         for (int j = 0; j < segments; ++j)
         {
-            float angle = (CGLM_PI *2) * j / segments;
+            float angle = (CGLM_PI * 2) * j / segments;
 
             vec3s perp_component = glms_vec3_scale(perp, cos(angle));
             vec3s circle_basis_component = glms_vec3_scale(cross, sin(angle));
@@ -113,6 +113,7 @@ void debug_draw_sphere(vec3s point, float radius, vec4s color)
 {
     //could pass as a param but kinda not needed
     u32 segments = 16;
+    // u32 segments = 8;
     // Draw three orthogonal circles to represent a sphere
     debug_draw_circle(point, radius, (vec3s){1, 0, 0}, (vec3s){0, 1, 0}, color, segments);
     debug_draw_circle(point, radius, (vec3s){1, 0, 0}, (vec3s){0, 0, 1}, color, segments);
@@ -214,6 +215,55 @@ void debug_draw_capsule(const vec3s base, const vec3s tip,
     debug_draw_hemisphere(tip, radius, axis_direction, perpendicular, color, segments);
 }
 
+void debug_draw_capsule2(const vec3s position, const versors rotation,
+                         float radius, float half_height, const vec4s color)
+{
+    const int segments = 12;
+
+    // no straight section left, so it is just a sphere
+    if (half_height < 1e-6f)
+    {
+        debug_draw_sphere(position, radius, color);
+        return;
+    }
+
+    // The capsule's local axes in world space. These come straight from the rotation, so the
+    // circle start point and the four longitudinal lines turn with the object. With the old
+    // get_perpendicular(axis) the arbitrary perpendicular could flip when the axis changed,
+    // which makes the lines pop between frames.
+    const vec3s right = glms_quat_rotatev(rotation, (vec3s){{1.0f, 0.0f, 0.0f}});
+    const vec3s up = glms_quat_rotatev(rotation, (vec3s){{0.0f, 1.0f, 0.0f}}); // capsule axis
+    const vec3s forward = glms_quat_rotatev(rotation, (vec3s){{0.0f, 0.0f, 1.0f}});
+
+    // centers of the two hemispherical caps
+    const vec3s half_axis = glms_vec3_scale(up, half_height);
+    const vec3s base = glms_vec3_sub(position, half_axis);
+    const vec3s tip = glms_vec3_add(position, half_axis);
+
+    // circles where the cylinder meets the caps
+    debug_draw_circle(base, radius, right, forward, color, segments);
+    debug_draw_circle(tip, radius, right, forward, color, segments);
+
+    // four longitudinal edges, at +right, +forward, -right, -forward
+    const vec3s radial_offsets[4] = {
+        glms_vec3_scale(right, radius),
+        glms_vec3_scale(forward, radius),
+        glms_vec3_scale(right, -radius),
+        glms_vec3_scale(forward, -radius),
+    };
+
+    // Draw the four longitudinal edges of the cylindrical body.
+    for (int i = 0; i < 4; ++i)
+    {
+        debug_draw_line(glms_vec3_add(base, radial_offsets[i]),
+                        glms_vec3_add(tip, radial_offsets[i]),
+                        color);
+    }
+
+    // hemispherical caps, each bulging away from the center
+    debug_draw_hemisphere(base, radius, glms_vec3_negate(up), right, color, segments);
+    debug_draw_hemisphere(tip, radius, up, right, color, segments);
+}
 
 
 void debug_system_upload_frame_data(Renderer* renderer)
@@ -247,7 +297,9 @@ void debug_system_upload_frame_data(Renderer* renderer)
     Vulkan_Command_Buffer* graphics_command_buffer = NULL;
     vulkan_queue_system_get_graphics_command_buffer(renderer, &graphics_command_buffer);
 
-    vulkan_buffer_frame_staging_upload(renderer, debug_draw_system.debug_ssbo, graphics_command_buffer, debug_draw_system.debug_lines->data, dynamic_array_get_byte_size(debug_draw_system.debug_lines));
+    vulkan_buffer_frame_staging_upload(renderer, debug_draw_system.debug_ssbo, graphics_command_buffer,
+                                       debug_draw_system.debug_lines->data,
+                                       dynamic_array_get_byte_size(debug_draw_system.debug_lines));
 
     Vulkan_Buffer* ssbo = vulkan_buffer_get_frame(renderer, debug_draw_system.debug_ssbo);
 
@@ -270,7 +322,6 @@ void debug_system_upload_frame_data(Renderer* renderer)
         .size = ssbo->current_offset,
     };
     vulkan_command_add_submit_buffer_barrier(graphics_command_buffer, buffer_barrier);
-
 }
 
 void debug_system_draw(Renderer* renderer, u64 current_frame_index)
@@ -282,11 +333,13 @@ void debug_system_draw(Renderer* renderer, u64 current_frame_index)
 
     Vulkan_Command_Buffer* graphics_command_buffer = NULL;
     vulkan_queue_system_get_graphics_command_buffer(renderer, &graphics_command_buffer);
-    vulkan_command_buffer_debug_label_begin_color(renderer, graphics_command_buffer, "debug draw", (float[4]){1.0,1.0,1.0,0.0});
+    vulkan_command_buffer_debug_label_begin_color(renderer, graphics_command_buffer, "debug draw",
+                                                  (float[4]){1.0, 1.0, 1.0, 0.0});
 
 
     //draw
-    vkCmdBindPipeline(graphics_command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS, debug_draw_system.debug_line_pipeline.handle);
+    vkCmdBindPipeline(graphics_command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                      debug_draw_system.debug_line_pipeline.handle);
 
 
     //uniform
@@ -302,8 +355,8 @@ void debug_system_draw(Renderer* renderer, u64 current_frame_index)
     //storage buffers
     vkCmdBindDescriptorSets(graphics_command_buffer->handle, VK_PIPELINE_BIND_POINT_GRAPHICS,
                             debug_draw_system.debug_line_pipeline.pipeline_layout, 2, 1,
-                            &renderer->descriptor_system->storage_descriptors.descriptor_sets[current_frame_index], 0, 0);
-
+                            &renderer->descriptor_system->storage_descriptors.descriptor_sets[current_frame_index], 0,
+                            0);
 
 
     PC_Debug_Line pc = {
@@ -324,11 +377,10 @@ void debug_system_draw(Renderer* renderer, u64 current_frame_index)
     vkCmdPushConstants2(graphics_command_buffer->handle, &push_constant_info);
 
 
-    vkCmdDraw(graphics_command_buffer->handle,  debug_draw_system.debug_lines->num_items * 2, 1, 0, 0);
+    vkCmdDraw(graphics_command_buffer->handle, debug_draw_system.debug_lines->num_items * 2, 1, 0, 0);
 
 
     dynamic_array_clear(debug_draw_system.debug_lines);
 
     vulkan_command_buffer_debug_label_end(renderer, graphics_command_buffer);
-
 }

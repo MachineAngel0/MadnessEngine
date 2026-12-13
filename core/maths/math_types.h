@@ -12,7 +12,51 @@
 #include <cglm/cglm.h>
 #include <cglm/struct.h>
 
-//extensions for glm
+#include "transforms.h"
+
+
+//////// STRUCT SHAPES ////////
+
+//2d circle
+typedef struct Madness_Circle
+{
+    vec2 center;
+    float radius;
+} Madness_Circle;
+
+//3d sphere
+typedef struct Madness_Sphere
+{
+    vec3 center;
+    float radius;
+} Madness_Sphere;
+
+typedef struct Madness_Cube
+{
+    vec3s pos;
+    float bounds;
+} Madness_Cube;
+
+typedef struct Madness_Capsule
+{
+    // https://gamedev.stackexchange.com/questions/162426/how-to-draw-a-3d-capsule // for a good illustration
+    const vec3s base; // position of the bottom of the capsule
+    const vec3s tip; // position of the top of the capsule
+    float radius;
+    // vec4s color;
+} Madness_Capsule;
+
+typedef struct Madness_Capsule2
+{
+    //this is easier to work with and uses our transform
+    Transform transform;
+    float radius;
+    float half_height;
+    // vec4s color;
+} Madness_Capsule2;
+
+
+//////// add ons / extensions for glm ////////
 
 //TODO: quat to euler conversion
 
@@ -45,6 +89,10 @@ MINLINE void vec2_print(vec2s v)
 {
     INFO("VEC2: %f, %f", v.x, v.y)
 }
+
+
+
+
 
 
 

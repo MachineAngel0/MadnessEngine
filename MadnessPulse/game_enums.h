@@ -548,6 +548,7 @@ typedef enum Turn_Initiative
 typedef enum Turn_Phase
 {
     Turn_Phase_None,
+    // Turn_Phase_Initializing,
     Turn_Phase_Turn_Start,
     Turn_Phase_Ability_Selection,
     Turn_Phase_Target_Select,

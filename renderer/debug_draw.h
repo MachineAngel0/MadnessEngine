@@ -21,7 +21,7 @@ typedef struct PC_Debug_Line
     u32 padding1;
 } PC_Debug_Line;
 
-#define DEFAULT_DEBUG_DRAW_COUNT 1000
+#define DEFAULT_DEBUG_DRAW_COUNT 10000
 
 typedef struct Debug_Draw_System
 {
@@ -68,7 +68,8 @@ void debug_draw_box(vec3s center, const float size,
 
 void debug_draw_capsule(const vec3s base, const vec3s tip,
                         float radius, const vec4s color);
-
+void debug_draw_capsule2(const vec3s position, const versors rotation,
+                        float radius, float half_height, const vec4s color);
 
 
 void debug_system_upload_frame_data(Renderer* renderer);

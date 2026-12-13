@@ -64,8 +64,8 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     Reflection_Registry* global_reflection_registry = reflection_registry_init(
         &app_internal->application_core.memory_system);
     //reflection runtimes
-    generate_runtime_enums(global_reflection_registry);
-    generate_runtime_structs(global_reflection_registry);
+    generate_runtime_enums_madness_pulse_game(global_reflection_registry);
+    generate_runtime_structs_madness_pulse_game(global_reflection_registry);
 
     // generate_runtime_enums_madness_pulse_game(global_reflection_registry);
     // generate_runtime_structs_madness_pulse_game(global_reflection_registry);
@@ -164,16 +164,20 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
     // &mesh_handle);
 
     asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
-                               &mesh_handle_cube);
+                         &mesh_handle_cube);
     asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/cube_gltf/Cube.mmesh",
-                               &mesh_handle_cube2);
+                         &mesh_handle_cube2);
     asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/floor_test/floor_test.mmesh",
-                               &mesh_handle_floor);
+                         &mesh_handle_floor);
 
-    //TEST attach cube 2 to cube 1
-    Skinned_Mesh_Handle mesh_handle_mc;
-    asset_load_skmesh_path(application_core->asset_system, "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
-                           &mesh_handle_mc);
+
+    Skinned_Mesh_Handle sk_mesh_handle;
+    asset_load_skmesh_path(application_core->asset_system, "../z_assets_engine/skinned_mesh/CesiumMan/CesiumMan.mskin",
+                           &sk_mesh_handle);
+
+    // Skinned_Mesh_Handle mesh_handle_mc;
+    // asset_load_skmesh_path(application_core->asset_system, "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin",
+    //                        &mesh_handle_mc);
 
     // asset_load_mesh_path(application_core->asset_system, "../z_assets_engine/mesh/FlightHelmet_gltf/FlightHelmet.mmesh", &mesh_handle);
     // asset_load_mesh_path(application_core->asset_system,
@@ -213,7 +217,7 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
                                                                      application_core->input_system,
                                                                      application_core->asset_system);
 
-    Editor* editor = editor_init(&application_core->memory_system, renderer_plugin->renderer,
+    Editor* editor = editor_init(&application_core->memory_system, renderer_plugin->renderer, madness_pulse_game,
                                  application_core->asset_system,
                                  &application_core->clock, global_reflection_registry, madness_txt, shader_graph);
 

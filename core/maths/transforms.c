@@ -64,6 +64,7 @@ void transform_set_position(Transform* t, const vec3s position)
 void transform_set_rotation(Transform* t, const versors rotation)
 {
     t->rotation = rotation;
+    t->euler_angles = t->euler_angles;
     t->is_dirty = true;
 };
 
@@ -71,7 +72,17 @@ void transform_set_scale(Transform* t, const vec3s scale)
 {
     t->scale = scale;
     t->is_dirty = true;
-};
+}
+
+void transform_set_from_transform(Transform* transform_to_set, const Transform* transform_to)
+{
+    transform_to_set->position = transform_to->position;
+    transform_to_set->rotation = transform_to->rotation;
+    transform_to_set->euler_angles = transform_to->euler_angles;
+    transform_to_set->scale = transform_to->scale;
+
+    transform_to_set->is_dirty = true;
+}
 
 void transform_set_parent(Transform* child_transform, Transform* parent)
 {

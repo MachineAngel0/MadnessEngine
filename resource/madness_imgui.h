@@ -44,6 +44,9 @@ void madness_imgui_init(Platform_State* platform_state, Renderer* renderer)
     io->ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad; // Enable Gamepad Controls
     io->ConfigFlags |= ImGuiConfigFlags_DockingEnable; // IF using Docking Branch
     io->ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // IF using Docking Branch
+
+    io->IniFilename = "../imgui.ini";
+
     // Setup Platform/Renderer backends
 
     //
@@ -216,6 +219,7 @@ void ImGui_Madness_UUID(const MADNESS_UUID uuid)
 
 void ImGui_transform(Transform* transform)
 {
+    ImGui_TextUnformatted("Transform");
     if (ImGui_DragFloat3("Position", transform->position.raw))
     {
         transform_mark_dirty(transform);

@@ -1,5 +1,5 @@
-﻿#ifndef ACTION_H
-#define ACTION_H
+﻿#ifndef COMMAND_H
+#define COMMAND_H
 
 #include "game_structs.h"
 #include "logger.h"
@@ -16,6 +16,7 @@ Command_Handler* command_handler_init(Madness_Pulse_Game* game)
 void command_handler_destroy(Madness_Pulse_Game* game)
 {
     UNIMPLEMENTED();
+    return;
 }
 
 
@@ -96,4 +97,4 @@ void command_handler_add_multiple_actions(Command_Handler* command_handler, Arra
 
 
 
-#endif //ACTION_H
+#endif //COMMAND_H

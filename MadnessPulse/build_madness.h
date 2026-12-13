@@ -6,8 +6,8 @@
 #include "game_structs.h"
 #include "game_luts.h"
 
-#include "game_reflection_enums_generated.h"
-#include "game_reflection_struct_generated.h"
+#include "MadnessPulse/generated/reflection_game_enums.h"
+#include "MadnessPulse/generated/reflection_game_struct.h"
 
 
 //UNIT Related Stuff

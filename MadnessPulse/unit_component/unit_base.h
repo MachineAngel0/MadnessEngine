@@ -2,6 +2,7 @@
 #define UNIT_BASE_H
 
 #include "game_enums.h"
+#include "game_luts.h"
 #include "game_structs.h"
 
 Unit* unit_create_default(Madness_Pulse_Game* game, Character_Name character_name)
@@ -54,7 +55,12 @@ Unit* unit_create(Madness_Pulse_Game* game, Character_Name character_name)
     }
 
 
-    switch (character_name)
+    //asset load
+    const char* skinned_mesh_path = character_name_to_mesh_path[character_name];
+    asset_load_skmesh_path(game->asset_system, skinned_mesh_path, &unit->unit_mesh_handle);
+
+
+    /*switch (character_name)
     {
     case Character_Name_Invalid:
         MASSERT(false);
@@ -118,7 +124,7 @@ Unit* unit_create(Madness_Pulse_Game* game, Character_Name character_name)
         break;
     case Character_Name_Outer_God:
         break;
-    }
+    }*/
 
 
     game->units[game->units_count++] = unit;

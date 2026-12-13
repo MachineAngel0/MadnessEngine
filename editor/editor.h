@@ -2,6 +2,7 @@
 #define MADNESSENGINE_EDITOR_H
 #include <stdbool.h>
 
+#include "game_constants.h"
 #include "ui_madness.h"
 #include "memory/memory_system.h"
 
@@ -67,6 +68,7 @@ typedef struct Editor
     Clock* clock; // ref
     Reflection_Registry* reflection_registry; // ref
     Memory_System* memory_system; // ref
+    Madness_Pulse_Game* game; // ref
 
 
     Madness_txt* madness_txt; // ref
@@ -114,7 +116,7 @@ typedef struct Editor
 } Editor;
 
 
-MAPI Editor* editor_init(Memory_System* memory_system, Renderer* renderer,
+MAPI Editor* editor_init(Memory_System* memory_system, Renderer* renderer, Madness_Pulse_Game* game,
                          Asset_System* asset_system, Clock* clock,
                          Reflection_Registry* reflection_registry,
                          Madness_txt* txt, Madness_Shader_Graph* shader_graph);

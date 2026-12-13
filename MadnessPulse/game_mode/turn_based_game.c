@@ -12,6 +12,7 @@
 #include "game_levels.h"
 
 
+
 void turn_based_game_init(Madness_Pulse_Game* game)
 {
     // Load Player Save Data
@@ -45,11 +46,6 @@ void turn_based_game_init(Madness_Pulse_Game* game)
     TurnStartAction = GetWorld()->SpawnActor<ATurnStartAction>();
     FusionAnimation = GetWorld()->SpawnActor<AFusionAnimation>();
 */
-
-    //TODO: MANAGING SPAWN LOCATIONS
-    /* Battle Spots Initialization */
-    // BattleSpotManager->GetBattleSpots();
-    // BattleSpotManager->InitializeUnitsAndBattleSpots(TurnBasedGameState);
 
 
     //TODO: IDK WHAT THIS IS
@@ -108,13 +104,8 @@ void turn_based_game_init(Madness_Pulse_Game* game)
     //load the assets for the player characters
 
 
-
+    //
     unit_create(game, Character_Name_Madness_Progenitor);
-    Skinned_Mesh_Handle mc_handle;
-    asset_load_skmesh_path(game->asset_system, "../z_assets_engine/skinned_mesh/MC/MC4.2_6.mskin", &mc_handle);
-
-
-
     unit_create(game, Character_Name_Madness_ButterFly);
     unit_create(game, Character_Name_Madness_Wolf);
     unit_create(game, Character_Name_Madness_Envoy);
@@ -124,6 +115,16 @@ void turn_based_game_init(Madness_Pulse_Game* game)
     unit_create(game, Character_Name_Clown);
     unit_create(game, Character_Name_Puppet);
     unit_create(game, Character_Name_Doll);
+
+    //TODO: MANAGING SPAWN LOCATIONS
+    /* Battle Spots Initialization */
+    // BattleSpotManager->GetBattleSpots();
+    // BattleSpotManager->InitializeUnitsAndBattleSpots(TurnBasedGameState);
+
+    // put the unit in their spawn spot,
+    //TODO: we would also want the other spots like where characters go when they attack
+    units_set_to_scene_position(game);
+
 
     //puts units into their proper enemy or player list
     game_resolve_unit_character_list_types(game);
@@ -672,4 +673,27 @@ Unit* madness_pulse_get_unit(const Madness_Pulse_Game* game, const Character_Nam
 const char* madness_pulse_get_unit_name(const Madness_Pulse_Game* game, const Character_Name name)
 {
     return Character_Name_enum_string[name];
+}
+
+
+
+void units_set_to_scene_position(Madness_Pulse_Game* game)
+{
+    if (game->game_state !=  Game_State_Enum_Turn_Based){return;}
+    for (u32 i = 0; i < game->units_count; i++)
+    {
+        Unit* unit = game->units[i];
+        for (u32 unit_scene_idx = 0; unit_scene_idx < SCENE_UNIT_SPAWN_COUNT; unit_scene_idx++)
+        {
+            Scene_Unit_Spawn_Info* spawn_info = &game->asset_system->scene->unit_spawn_information[unit_scene_idx];
+            if (spawn_info->unit_name_to_set_position == unit->name)
+            {
+                Transform_Handle handle = game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle.handle].
+                    transform_handle;
+                Transform* unit_transform = &game->asset_system->scene->transforms[handle.handle];
+                transform_set_position(unit_transform, spawn_info->capsule2.transform.position);
+
+            }
+        }
+    }
 }

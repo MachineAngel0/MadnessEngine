@@ -66,7 +66,7 @@ void ability_set_turn_info_component(Ability* ability,
 void ability_set_reversal_info_component(Ability* ability, Reversal_Duration duration)
 {
     //TODO: make this into a bunch of bit flags
-    ability->reversal_info_components = (Reversal_Base_Component){0};
+    ability->reversal_info_components = (Reversal_Component){0};
     ability->reversal_info_components.reversal_duration = duration;
     ability->reversal_info_components.was_set = true;
 }

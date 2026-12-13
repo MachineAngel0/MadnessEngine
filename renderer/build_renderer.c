@@ -11,7 +11,7 @@
 
 #include "vulkan_allocator.c"
 #include "camera.c"
-#include "lights.c"
+#include "vulkan_lights.c"
 #include "vulkan_shader_system.c"
 #include "vulkan_texture_system.c"
 #include "vulkan_buffer.c"

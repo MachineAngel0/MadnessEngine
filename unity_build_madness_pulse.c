@@ -14,14 +14,14 @@
 #include "renderer/build_renderer.c"
 
 
-//EDITOR
-#include "build_editor.h"
-#include "build_editor.c"
-
 //GAME
 #include "build_madness.h"
 #include "build_madness.c"
 
+
+//EDITOR
+#include "build_editor.h"
+#include "build_editor.c"
 
 
 //APP and Entry Point

@@ -1,7 +1,7 @@
 ﻿#include "renderer.h"
 #include "camera.h"
 #include "debug_draw.h"
-#include "lights.h"
+#include "vulkan_lights.h"
 #include "vulkan_shader_system.h"
 #include "vk_command_buffer.h"
 #include "vk_descriptors.h"
@@ -179,7 +179,7 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
     //Shader System
     renderer->shader_system = vulkan_shader_system_init(renderer);
     // Light System
-    renderer->light_system = light_system_init(renderer);
+    renderer->vulkan_light_system = vulkan_light_system_init(renderer);
 
     //System specific draws
     // Mesh System
@@ -287,30 +287,30 @@ void renderer_update_global_ubo(Renderer* renderer, u64 current_frame_index)
 
     //directional light
     ubo.directional_lights_address = vulkan_buffer_get_frame_device_address(
-        renderer, renderer->light_system->directional_light_ssbo_handle);
+        renderer, renderer->vulkan_light_system->directional_light_ssbo_handle);
     ubo.directional_lights_shadow_address = vulkan_buffer_get_frame_device_address(
-        renderer, renderer->light_system->directional_light_shadow_ssbo_handle);
+        renderer, renderer->vulkan_light_system->directional_light_shadow_ssbo_handle);
 
     ubo.directional_shadow_map_index = renderer->directional_shadow_texture.bindless_index;
-    ubo.directional_lights_count = renderer->light_system->directional_light_count;
+    ubo.directional_lights_count = renderer->vulkan_light_system->directional_light_count;
 
     //spot light
     ubo.spot_lights_address = vulkan_buffer_get_frame_device_address(
-        renderer, renderer->light_system->spot_light_ssbo_handle);
+        renderer, renderer->vulkan_light_system->spot_light_ssbo_handle);
     ubo.spot_lights_shadow_address = vulkan_buffer_get_frame_device_address(
-        renderer, renderer->light_system->spot_light_shadow_ssbo_handle);
+        renderer, renderer->vulkan_light_system->spot_light_shadow_ssbo_handle);
 
-    ubo.spot_lights_count = renderer->light_system->spot_light_count;
+    ubo.spot_lights_count = renderer->vulkan_light_system->spot_light_count;
     ubo.spot_light_shadow_map_index = renderer->spot_light_shadow_texture.bindless_index;
 
     //point light
     ubo.point_lights_address = vulkan_buffer_get_frame_device_address(
-        renderer, renderer->light_system->point_light_ssbo_handle);
+        renderer, renderer->vulkan_light_system->point_light_ssbo_handle);
 
     ubo.point_lights_shadow_address = vulkan_buffer_get_frame_device_address(
-        renderer, renderer->light_system->point_light_shadow_ssbo_handle);
+        renderer, renderer->vulkan_light_system->point_light_shadow_ssbo_handle);
 
-    ubo.point_lights_count = renderer->light_system->point_light_count;
+    ubo.point_lights_count = renderer->vulkan_light_system->point_light_count;
     ubo.point_light_shadow_map_index = renderer->point_light_shadow_texture.cubemap_bindless_index;
 
 
@@ -477,7 +477,7 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     //frame data
     vulkan_upload_frame_data(renderer, render_packet, graphics_command_buffer);
 
-    light_system_update_upload_frame_data(renderer, renderer->light_system, graphics_command_buffer);
+    vulkan_light_system_update_upload_frame_dat(renderer, renderer->vulkan_light_system, graphics_command_buffer);
 
 
     //new data uploads

@@ -11,30 +11,6 @@
 //TODO: this should be editable, overwriting the material and position mainly
 
 
-struct Scene_File
-{
-    //basically gather everything that is active and dump its meta data into the scene file and then load it back up
-    //how we structure our scene
-    // lights
-    // meshes (dynamic and static)
-    // particles
-    u32 directional_light_count;
-    u32 spot_light_count;
-    u32 point_light_count;
-
-    Directional_Light* directional_light;
-    Spot_Light* spot_light;
-    Point_Light* point_light;
-
-    MADNESS_UUID* meshes;
-    MADNESS_UUID* skinned_meshes;
-
-
-    //an array of every mesh, that gets walked by the renderer
-    //we can remove by doing a remove swap, order is not important, since it gets sorted later
-    Scene_Mesh_Instance* scene_mesh;
-    u32 count;
-};
 
 
 Scene* scene_init(Memory_System* memory_system);
@@ -59,6 +35,7 @@ void scene_add_mesh(Asset_System* asset_system, Scene* scene, Madness_Mesh* madn
     mesh_handle->generation = 0;
     scene->scene_mesh_count++;
 
+    scene_mesh_to_fill->entity_id = scene->entity_id++;
     //source mesh data
     scene_mesh_to_fill->source_mesh_uuid = madness_mesh->mesh_uuid;
     scene_mesh_to_fill->mesh_index = mesh_index;
@@ -109,6 +86,7 @@ void scene_add_skinned_mesh(Asset_System* asset_system, Scene* scene,
     skinned_mesh_handle->generation;
     scene->scene_skinned_mesh_count++;
 
+    scene_mesh_to_fill->entity_id = scene->entity_id++;
 
     //source mesh data
     scene_mesh_to_fill->source_mesh_uuid = madness_skinned_mesh->skinned_mesh_uuid;

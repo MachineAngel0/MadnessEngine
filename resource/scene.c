@@ -1,5 +1,7 @@
 ﻿#include "scene.h"
 
+#include "debug_draw.h"
+
 Scene* scene_init(Memory_System* memory_system)
 {
     Scene* scene = memory_system_alloc(memory_system, sizeof(Scene), MEMORY_SUBSYSTEM_RESOURCE);
@@ -21,7 +23,7 @@ Scene* scene_init(Memory_System* memory_system)
     scene->scene_skinned_mesh_count =0 ;
 
 
-
+    scene->entity_id = 1;
 
 
     scene->transform_count = 0;
@@ -29,6 +31,17 @@ Scene* scene_init(Memory_System* memory_system)
     {
         transform_set_default(&scene->transforms[i]);
     }
+
+    for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
+    {
+        Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
+
+        Madness_Capsule2* capsule2 = &spawn_info->capsule2;
+        capsule2_default_init(capsule2);
+
+    }
+
+
 
 
     MASSERT(scene);
@@ -76,6 +89,15 @@ void scene_update(Scene* scene, Asset_System* resource_system)
     for (int i = 0; i < scene->transform_count; ++i)
     {
         scene->world_transforms[i] = transform_get_world(&scene->transforms[i]);
+    }
+
+    //TODO: move into a debug simulation function
+    //debug draw
+    for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
+    {
+        Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
+        debug_draw_capsule2(spawn_info->capsule2.transform.position, spawn_info->capsule2.transform.rotation, spawn_info->capsule2.radius,
+                            spawn_info->capsule2.half_height, COLOR4_ORANGE);
     }
 }
 

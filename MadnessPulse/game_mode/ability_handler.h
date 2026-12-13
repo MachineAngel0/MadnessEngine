@@ -176,7 +176,7 @@ void ability_handler_process_ability(Madness_Pulse_Game* game, const Ability_Nam
 
     //components that tell us more info about the turn/reversal component, like duration or what would cause the reversal
     Turn_Base_Component* turn_info_component = &ability->turn_info_component;
-    Reversal_Base_Component* reversal_info_component = &ability->reversal_info_components;
+    Reversal_Component* reversal_info_component = &ability->reversal_info_components;
 
     // must check our conditionals first, if there is anything
     if (conditional_component_fail_ability(&ability->conditional_component, &ability_target_info))

@@ -147,7 +147,7 @@ typedef struct Reversal_Component
 
     //sanity check
     bool was_set;
-} Reversal_Base_Component;
+} Reversal_Component;
 
 //Conditional
 typedef struct Conditional_Component
@@ -160,7 +160,7 @@ typedef struct Conditional_Component
     bool was_set;
 } Conditional_Component;
 
-typedef struct Turn_Component_Base
+typedef struct Turn_Base_Component
 {
     Turn_Activation_Type turn_activation;
     u8 effect_length;
@@ -895,7 +895,7 @@ typedef struct Ability
      *info for special things, if nothing is set, then nothing happens
     */
     Conditional_Component conditional_component;
-    Reversal_Base_Component reversal_info_components;
+    Reversal_Component reversal_info_components;
     Turn_Base_Component turn_info_component;
 } Ability;
 
@@ -1286,7 +1286,7 @@ typedef struct Reversal_Component_Info
     //TODO: dont store pointers
     //who is affected, reversal component, components with reversal tag
     Ability* Ability;
-    Reversal_Base_Component* ReversalComponent;
+    Reversal_Component* ReversalComponent;
     DYNAMIC_ARRAY_TYPE(Ability_Component)* ComponentsWithReversalTag;
     Unit* Caster;
     Unit* ReversalTarget; // who we put the reversal on

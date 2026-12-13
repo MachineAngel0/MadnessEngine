@@ -1,3 +1,4 @@
+#pragma once
 #include <stddef.h>
 #include "runtime_registry.h"
 #include "../resource/resource_types.h"
@@ -80,6 +81,8 @@ const char* Mesh_PBR_Flags_enum_string[] = {
 	"MESH_PIPELINE_AO", 
 	"MESH_PIPELINE_ENUM_MAX", 
 };
+
+
 
 const char* Index_Type_enum_string[] = {
 	[INDEX_TYPE_U16]= "INDEX_TYPE_U16", 
@@ -177,6 +180,8 @@ void generate_runtime_enums_resources(Reflection_Registry* reflection_registry)
 		.bitflag_values = NULL, //filled in the function if applicable
 	};
 	reflection_registry_add_enums(reflection_registry, Mesh_PBR_Flags_enum);
+
+
 
 	const Reflection_Runtime_Enum Index_Type_enum =
 	{

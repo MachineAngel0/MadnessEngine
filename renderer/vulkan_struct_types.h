@@ -435,74 +435,8 @@ typedef struct global_descriptor_sets
 } global_descriptor_sets;
 
 
-typedef struct Directional_Light
-{
-    vec3s position; // just for debug, isn't used for anything
-    vec3s direction;
-    vec3s color;
 
-    //strength values
-    f32 diffuse;
-    f32 specular;
-
-    // doesn't actually need to be in the shader, could seperate
-    f32 orthobox_extent;
-
-} Directional_Light;
-
-
-
-
-typedef struct Point_Light
-{
-    //point lights go out in all directions
-    vec4s position;
-    vec4s color;
-
-    //light fall offs
-    f32 constant;
-    f32 linear;
-    f32 quadratic;
-
-    //strength values
-    f32 diffuse;
-    f32 specular;
-    // f32 intensity;
-
-    // range/raduis/far plane of shadow mapping, but we should do it for the light in general too
-    f32 range;
-    // f32 near_plane;
-
-
-    f32 intensity; // TODO: does nothing rn
-    f32 padding1;
-} Point_Light;
-
-typedef struct Spot_Light
-{
-    vec4s position;
-    vec4s color;
-    vec3s direction;
-
-    f32 range;
-    f32 angle_cut_off; // determines the lights fov and area of lighting
-    f32 angle_outer_cut_off; // fall off value outside the cut off
-
-    f32 constant;
-    f32 linear;
-    f32 quadratic;
-
-    f32 diffuse;
-    f32 specular;
-} Spot_Light;
-
-typedef struct Area_Light
-{
-    //TODO:
-    vec3s position;
-} Area_Light;
-
-typedef struct Light_System
+typedef struct Vulkan_Light_System
 {
     //each type is an array of them
     Directional_Light* directional_lights;
@@ -523,7 +457,7 @@ typedef struct Light_System
 
     Buffer_Frame_Handle spot_light_ssbo_handle;
     Buffer_Frame_Handle spot_light_shadow_ssbo_handle;
-} Light_System;
+} Vulkan_Light_System;
 
 
 typedef struct Global_Ubo
@@ -1025,7 +959,7 @@ typedef struct Renderer
     Vulkan_Queue_System* queue_system;
     Buffer_System* buffer_system;
     Vulkan_Texture_System* texture_system;
-    Light_System* light_system;
+    Vulkan_Light_System* vulkan_light_system;
     Descriptor_System* descriptor_system;
 
     UI_Renderer_Backend* ui_renderer;

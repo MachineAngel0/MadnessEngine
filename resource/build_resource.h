@@ -9,6 +9,7 @@
 
 #include "texture_system.h"
 #include "sprite_system.h"
+#include "lights.h"
 #include "mesh_system.h"
 #include "shader_system.h"
 #include "material_system.h"
