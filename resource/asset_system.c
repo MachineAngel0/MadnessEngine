@@ -52,6 +52,8 @@ Asset_System* asset_system_init(Memory_System* memory_system, Reflection_Registr
                                                        MEMORY_SUBSYSTEM_TEXTURE);
     texture_system_init(asset_system, asset_system->texture_system, memory_system);
 
+    camera_system_init(&asset_system->camera_system, CAMERA_COUNT, memory_system);
+
 
     asset_system->scene = scene_init(memory_system);
 
@@ -119,16 +121,16 @@ bool asset_system_generate_render_packet(Asset_System* asset_system)
 
 
     //scene
-    scene_update(asset_system->scene, asset_system);
-    asset_system->render_packet->draw_3d_data_packet.scene = asset_system->scene;
+    asset_system->render_packet->scene_packet.scene = asset_system->scene;
+    asset_system->render_packet->scene_packet.render_camera = camera_system_get(&asset_system->camera_system, asset_system->scene->main_camera);
 
     //animation
-    asset_system->render_packet->draw_3d_data_packet.world_space_matrix_array = asset_system->scene->
+    asset_system->render_packet->scene_packet.world_space_matrix_array = asset_system->scene->
         world_transforms;
-    asset_system->render_packet->draw_3d_data_packet.world_space_matrix_count = asset_system->scene->
+    asset_system->render_packet->scene_packet.world_space_matrix_count = asset_system->scene->
         transform_count;
 
-    asset_system->render_packet->draw_3d_data_packet.skinned_matrix = asset_system->animation_system->
+    asset_system->render_packet->scene_packet.skinned_matrix = asset_system->animation_system->
         skinned_matrix_array;
 
     //particle
@@ -451,7 +453,8 @@ bool _asset_load_mesh(Asset_System* asset_system, Asset_Record* asset_record, Me
             u32 mesh_idx = runtime->asset_idx;
 
             //add instance to the scene
-            scene_add_mesh(asset_system, asset_system->scene, &mesh_system->madness_mesh[mesh_idx], mesh_idx, out_handle);
+            scene_add_mesh(asset_system, asset_system->scene, &mesh_system->madness_mesh[mesh_idx], mesh_idx,
+                           out_handle);
             runtime->reference_count++;
 
             return true;
@@ -505,7 +508,8 @@ bool _asset_load_mesh(Asset_System* asset_system, Asset_Record* asset_record, Me
     runtime->asset_idx = mesh_asset_index;
 
 
-    scene_add_mesh(asset_system, asset_system->scene, &asset_system->mesh_system->madness_mesh[mesh_asset_index], mesh_asset_index,
+    scene_add_mesh(asset_system, asset_system->scene, &asset_system->mesh_system->madness_mesh[mesh_asset_index],
+                   mesh_asset_index,
                    out_handle);
 
     return true;

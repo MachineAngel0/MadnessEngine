@@ -1,61 +1,26 @@
 ﻿#ifndef CAMERA_H
 #define CAMERA_H
+
 #include "input.h"
 #include "maths/math_types.h"
+#include "resource_types.h"
 
-//TODO: probably move out of the renderer and into resources
-
-typedef enum Camera_Movement
-{
-    CAMERA_MOVEMENT_FORWARD,
-    CAMERA_MOVEMENT_BACKWARD,
-    CAMERA_MOVEMENT_LEFT,
-    CAMERA_MOVEMENT_RIGHT
-} Camera_Movement;
-
-typedef enum Camera_Type
-{
-    //temp until we figure it out properly
-    CAMERA_TYPE_PERSPECTIVE,
-    CAMERA_TYPE_ORTHO,
-    CAMERA_TYPE_FPS,
-    CAMERA_TYPE_3D_PERSON,
-    CAMERA_TYPE_FIXED,
-    CAMERA_TYPE_ETC,
-}Camera_Type;
-
-
-typedef struct Camera
-{
-    vec3s rotation;
-    vec3s pos;
-
-    float rotation_speed;
-    float move_speed;
-
-    //perspective options
-    float fov;
-    float znear;
-    float zfar;
-
-    mat4s projection;
-    mat4s view;
-
-    //fps
-    float pitch;
-    float yaw;
-} Camera;
-
-struct camera_arrays
-{
-    Camera lookat_cameras[10];
-    Camera fps_cameras[10];
-    Camera arcball_cameras[10];
-};
 
 // bool camera_mouse_movement_event(u16 code, void* sender, void* listener_inst, event_context context);
 // bool camera_mouse_movement_scroll_event(u16 code, void* sender, void* listener_inst, event_context context);
 // bool camera_keyboard_event(u16 code, void* sender, void* listener_inst, event_context context);
+
+
+bool camera_system_init(Camera_System* camera_system, u32 camera_count, Memory_System* memory_system);
+bool camera_system_shutdown(Camera_System* camera_system, Memory_System* memory_system);
+
+bool camera_system_update(const Camera_System* camera_system, const float dt);
+
+Camera_Handle camera_system_get_new(const Camera_System* camera_system);
+Camera* camera_system_get(const Camera_System* camera_system, Camera_Handle handle);
+
+
+
 
 void camera_init(Camera* out_camera);
 
@@ -78,6 +43,9 @@ mat4s camera_get_fps_view_matrix(Camera* cam);
 vec4s camera_get_world_position(Camera* cam);
 
 mat4s camera_get_projection(Camera* cam, float width, float height);
+
+void camera_render_ui_info(Camera* camera);
+
 
 /*
 void camera_update_view_matrix(camera* out_camera)

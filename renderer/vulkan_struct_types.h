@@ -12,7 +12,7 @@
 
 #include "vulkan_enum_types.h"
 
-#include "camera.h"
+
 #include "../core/dsa/darray.h"
 #include "input.h"
 #include "../resource/resource_types.h"
@@ -933,7 +933,7 @@ typedef struct Renderer
     bool is_init;
 
 
-    Camera main_camera;
+
     Render_Mode mode;
     Render_Lighting_Type light_type; //TODO: hookup to the global ubo
 
@@ -949,6 +949,9 @@ typedef struct Renderer
     Heap_Allocator* heap_allocator;
 
     Input_System* input_system; //meant only to be used for debugging
+    Asset_System* asset_system;
+
+
     //general resources taken from the resource system
     Vulkan_Shader_System* shader_system;
     Sprite_Renderer* sprite_renderer;

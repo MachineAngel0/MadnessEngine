@@ -80,13 +80,6 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
     // vulkan_context vk_context = renderer_internal.vulkan_context;
 
 
-    camera_init(&renderer->main_camera);
-    renderer->main_camera; // TODO: temp code
-    renderer->main_camera.pos = (vec3s){-2.4f, 3.8f, 3.8f};
-
-    renderer->main_camera.pitch = -25.0f;
-    renderer->main_camera.yaw = 148.0f;
-
 
     renderer->is_init = false;
     renderer->draw_debug_axis = true;
@@ -260,17 +253,20 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
 }
 
 
-void renderer_update_global_ubo(Renderer* renderer, u64 current_frame_index)
+void renderer_update_global_ubo(Renderer* renderer, Render_Packet* render_packet, u64 current_frame_index)
 {
     Global_Ubo ubo = {0};
     // quat q = quat_from_axis_angle(vec3_up(), deg_to_rad(90.0f) * clock->time_elapsed, true);
     // ubo.model = quat_to_rotation_matrix(quat_identity(), (vec3){0.0f, 0.0f, 0.0f});
     // glm::rotate(glm::mat4(1.0f), time * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
     // ubo.view = camera_get_view_matrix(&main_camera);
-    ubo.view = camera_get_fps_view_matrix(&renderer->main_camera);
+
+
+
+    ubo.view = camera_get_fps_view_matrix(render_packet->scene_packet.render_camera);
     // Perspective
 
-    ubo.proj = camera_get_projection(&renderer->main_camera, renderer->framebuffer_width,
+    ubo.proj = camera_get_projection(render_packet->scene_packet.render_camera, renderer->framebuffer_width,
                                      renderer->framebuffer_height);
 
     if (renderer->use_orthographic_projection)
@@ -314,7 +310,7 @@ void renderer_update_global_ubo(Renderer* renderer, u64 current_frame_index)
     ubo.point_light_shadow_map_index = renderer->point_light_shadow_texture.cubemap_bindless_index;
 
 
-    ubo.camera_position = camera_get_world_position(&renderer->main_camera);
+    ubo.camera_position = camera_get_world_position(render_packet->scene_packet.render_camera);
     ubo.screen_dimensions = (vec2s){renderer->framebuffer_width, renderer->framebuffer_height};
     ubo.time = platform_get_absolute_time();
     ubo.render_mode = renderer->mode;
@@ -487,10 +483,10 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     vulkan_shader_system_update(renderer, renderer->shader_system, render_packet);
 
 
-    camera_update(renderer->input_system, &renderer->main_camera, delta_time);
+
 
     //at this point we should have everything needed for the ubo
-    renderer_update_global_ubo(renderer, renderer->current_frame_index);
+    renderer_update_global_ubo(renderer, render_packet, renderer->current_frame_index);
 
 
     ui_renderer_upload_frame_data(renderer->ui_renderer, renderer, render_packet, graphics_command_buffer);

@@ -3,6 +3,7 @@
 #include "resource_types.h"
 #include "asset_system.h"
 #include "asset_registry.h"
+#include "camera.h"
 #include "scene.h"
 #include "material_system.h"
 #include "texture_system.h"
@@ -65,6 +66,15 @@ Editor* editor_init(Memory_System* memory_system, Renderer* renderer, Madness_Pu
     editor->directional_light_texture = asset_load_texture_path(editor->asset_system, "black_sun");
 
 
+    editor->editor_camera = camera_system_get_new(&asset_system->camera_system);
+    Camera* camera = camera_system_get(&asset_system->camera_system, editor->editor_camera);
+
+    //TODO: store the data in the file
+    camera->pos = (vec3s){-2.4f, 3.8f, 3.8f};
+    camera->pitch = -25.0f;
+    camera->yaw = 148.0f;
+
+
     return editor;
 }
 
@@ -95,6 +105,7 @@ bool editor_update(Editor* editor)
     PROFILE_ZONE(editor_update)
 
     allocator_clear(editor->frame_allocator);
+
 
     if (ImGui_BeginMainMenuBar())
     {
@@ -517,6 +528,7 @@ void editor_animation_view(Editor* editor)
             GLTF_Animation_Data* animation_data = madness_animation->animation_data;
 
 
+            ImGui_PushIDInt(i);
             ImGui_Text("Animation Current Time: %f", animation_instance->current_time);
 
             if (ImGui_DragScalar("Animation Index", ImGuiDataType_U32, &animation_instance->current_animation_index))
@@ -531,6 +543,7 @@ void editor_animation_view(Editor* editor)
             {
                 animation_instance->current_time = 0;
             }
+            ImGui_PopID();
         }
     }
     ImGui_End();
@@ -745,7 +758,6 @@ void editor_scene_view(Editor* editor)
             ImGui_DragFloat("half extent", &capsule2->half_height);
 
 
-
             ImGui_Separator();
             ImGui_PopID();
         }
@@ -920,7 +932,7 @@ void editor_meta_data_view(Editor* editor)
     ImGui_Begin("MetaData Asset Filter", 0, 0);
     {
         static Asset_Type asset_type_filter;
-        ImGui_ComboChar("Asset Filter Type", &asset_type_filter, Asset_Type_enum_string,
+        ImGui_ComboChar("Asset Filter Type", (int*)&asset_type_filter, Asset_Type_enum_string,
                         ARRAY_SIZE(Asset_Type_enum_string));
         ImGui_Separator();
 
@@ -1201,7 +1213,7 @@ void editor_render_view(Editor* editor)
         ImGui_Checkbox("Should Cull", &renderer->should_cull);
         ImGui_Checkbox("Use Ortho Projection", &renderer->use_orthographic_projection);
 
-        ImGui_ComboChar("Render Mode", &renderer->mode, render_mode_enum_string,
+        ImGui_ComboChar("Render Mode", (int*)&renderer->mode, render_mode_enum_string,
                         ARRAY_SIZE(render_mode_enum_string));
 
         ImGui_Text("Texture Memory Usage: \n %llu Bytes \n %llu KB \n %llu MB ",
@@ -1835,26 +1847,38 @@ void editor_lights_view(Editor* editor)
 
 void editor_camera_view(Editor* editor)
 {
-    ImGui_Begin("Camera", 0, 0);
+    ImGui_Begin("Editor Camera", 0, 0);
     {
-        Camera* camera = &editor->renderer->main_camera;
+        ImGui_PushID("Editor Camera");
+        Camera* camera = camera_system_get(&editor->asset_system->camera_system, editor->editor_camera);
+        camera_render_ui_info(camera);
+
+        ImGui_PopID();
+    }
+    ImGui_End();
+
+    ImGui_Begin("Main Camera", 0, 0);
+    {
+        ImGui_PushID("Main Camera");
+        Camera* camera = camera_system_get(&editor->asset_system->camera_system,
+                                           editor->asset_system->scene->main_camera);
+        camera_render_ui_info(camera);
+
+        ImGui_PopID();
+    }
+    ImGui_End();
+
+    ImGui_Begin("All Cameras", 0, 0);
+    {
+        for (u32 i = 0; i < editor->asset_system->camera_system.camera_count; i++)
+        {
+            ImGui_PushIDInt(i);
+            camera_render_ui_info(&editor->asset_system->camera_system.cameras[i]);
+            ImGui_PopID();
+        }
 
 
-        ImGui_DragFloat3("Rotation", camera->rotation.raw);
-        ImGui_DragFloat3("Position", camera->pos.raw);
 
-        ImGui_DragFloat("Rotation Speed", &camera->rotation_speed);
-        ImGui_DragFloat("Move Speed", &camera->move_speed);
-
-        ImGui_DragFloat("Fov", &camera->fov);
-        ImGui_DragFloat("Z Near", &camera->znear);
-        ImGui_DragFloat("Z Far", &camera->zfar);
-
-        ImGui_DragFloat("Pitch", &camera->pitch);
-        ImGui_DragFloat("Yaw", &camera->yaw);
-
-        // mat4s projection;
-        // mat4s view;
     }
     ImGui_End();
 }

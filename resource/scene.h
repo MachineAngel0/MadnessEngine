@@ -14,14 +14,15 @@
 
 
 Scene* scene_init(Memory_System* memory_system);
-
 bool scene_shutdown(Scene* scene, Memory_System* memory_system);
+void scene_update(Scene* scene, float dt);
 
 
 bool scene_get_new_transform(Scene* scene, Transform_Handle* transform_handle);
 Transform* scene_get_transform(Scene* scene, Transform_Handle handle);
 
-void scene_update(Scene* scene, Asset_System* resource_system);
+void scene_set_main_camera(Scene* scene, Camera_Handle camera_handle);
+
 
 void scene_save(Scene* scene);
 void scene_load(Scene* scene, String* scene_to_open);

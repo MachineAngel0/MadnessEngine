@@ -215,7 +215,7 @@ void debug_draw_capsule(const vec3s base, const vec3s tip,
     debug_draw_hemisphere(tip, radius, axis_direction, perpendicular, color, segments);
 }
 
-void debug_draw_capsule2(const vec3s position, const versors rotation,
+void debug_draw_capsule2(const vec3s center, const versors rotation,
                          float radius, float half_height, const vec4s color)
 {
     const int segments = 12;
@@ -223,7 +223,7 @@ void debug_draw_capsule2(const vec3s position, const versors rotation,
     // no straight section left, so it is just a sphere
     if (half_height < 1e-6f)
     {
-        debug_draw_sphere(position, radius, color);
+        debug_draw_sphere(center, radius, color);
         return;
     }
 
@@ -237,8 +237,8 @@ void debug_draw_capsule2(const vec3s position, const versors rotation,
 
     // centers of the two hemispherical caps
     const vec3s half_axis = glms_vec3_scale(up, half_height);
-    const vec3s base = glms_vec3_sub(position, half_axis);
-    const vec3s tip = glms_vec3_add(position, half_axis);
+    const vec3s base = glms_vec3_sub(center, half_axis);
+    const vec3s tip = glms_vec3_add(center, half_axis);
 
     // circles where the cylinder meets the caps
     debug_draw_circle(base, radius, right, forward, color, segments);

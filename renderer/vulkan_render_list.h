@@ -36,7 +36,7 @@ void renderer_walk_scene_mesh(Renderer* renderer, Render_Packet* render_packet, 
                               Vulkan_Command_Buffer* command_buffer)
 {
     PROFILE_ZONE(renderer_walk_scene_mesh)
-    Scene* scene = render_packet->draw_3d_data_packet.scene;
+    Scene* scene = render_packet->scene_packet.scene;
 
     u32 render_submesh_count = 0;
     for (u32 i = 0; i < scene->scene_mesh_count; i++)
@@ -211,7 +211,7 @@ void renderer_walk_scene_skinned_mesh(Renderer* renderer, Render_Packet* render_
 {
     PROFILE_ZONE(renderer_walk_scene_skinned_mesh)
 
-    Scene* scene = render_packet->draw_3d_data_packet.scene;
+    Scene* scene = render_packet->scene_packet.scene;
 
     //TODO: use the growable dynamic array
     u32 render_submesh_count = 0;
@@ -273,15 +273,22 @@ void renderer_walk_scene_skinned_mesh(Renderer* renderer, Render_Packet* render_
         }
     }
 
+    PROFILE_ZONE(renderer_walk_scene_skinned_mesh_sort)
     qsort(render_list->skinned_mesh_renderable,
           render_item_count_preinstance,
           sizeof(Vulkan_Skinned_Renderable),
           vulkan_skinned_mesh_sort_key);
+    PROFILE_ZONE_END(renderer_walk_scene_skinned_mesh_sort)
 
     float color[4] = {1.0f, 0.0f, 0.0f, 1.0f};
     vulkan_command_buffer_debug_label_begin_color(renderer, command_buffer, "Skinned Mesh Generation", color);
     VkDrawIndexedIndirectCommand indirect_draw = {0};
 
+
+    //OPTIMIZE: this and the next loop are slow as fuck
+    // for one, once we have the instance gpu data, we dont need to keep it around, just do a straight upload
+    // submit a large batch for the staging upload instead of one per indirect draw upload
+    PROFILE_ZONE(renderer_walk_scene_skinned_mesh_upload_gpu_instance_renderable)
     //TODO: definetly a better way to do this, mainly that we need to keep the data in a seperate array
     for (u32 i = 0; i < render_item_count_preinstance; i++)
     {
@@ -293,6 +300,7 @@ void renderer_walk_scene_skinned_mesh(Renderer* renderer, Render_Packet* render_
             &mesh_item->skinned_render_item,
             sizeof(Skinned_GPU_Renderable));
     }
+    PROFILE_ZONE_END(renderer_walk_scene_skinned_mesh_upload_gpu_instance_renderable)
 
 
     render_list->render_command = allocator_alloc(&renderer->frame_allocator,
@@ -300,6 +308,7 @@ void renderer_walk_scene_skinned_mesh(Renderer* renderer, Render_Packet* render_
     render_list->render_command_count = 0;
 
 
+    PROFILE_ZONE(renderer_walk_scene_skinned_mesh_upload_indirect_draw)
     u32 render_item_idx = 0;
     u32 instance_val = 0;
     while (render_item_idx < render_item_count_preinstance)
@@ -343,6 +352,7 @@ void renderer_walk_scene_skinned_mesh(Renderer* renderer, Render_Packet* render_
         // TODO: TEMP should be the range for the entire pipeline, not per mesh and pipeline combination
         render_list->render_command_count++;
     }
+    PROFILE_ZONE_END(renderer_walk_scene_skinned_mesh_upload_indirect_draw)
 
 
     VkBufferMemoryBarrier2 mesh_draw_data_barrier = {

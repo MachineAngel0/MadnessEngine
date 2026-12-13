@@ -68,7 +68,7 @@ void debug_draw_box(vec3s center, const float size,
 
 void debug_draw_capsule(const vec3s base, const vec3s tip,
                         float radius, const vec4s color);
-void debug_draw_capsule2(const vec3s position, const versors rotation,
+void debug_draw_capsule2(const vec3s center, const versors rotation,
                         float radius, float half_height, const vec4s color);
 
 

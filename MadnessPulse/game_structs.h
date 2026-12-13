@@ -1541,6 +1541,9 @@ typedef struct Madness_Pulse_Game
     //TURN BASED GAME//
 
     //Turn Based States
+
+    Camera_Handle current_camera_view;
+
     Turn_Phase turn_phase;
     Turn_Based_UI_States ui_state;
 

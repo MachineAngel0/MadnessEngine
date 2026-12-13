@@ -43,6 +43,7 @@ Scene* scene_init(Memory_System* memory_system)
 
 
 
+    //set the main camera to the free look camera
 
     MASSERT(scene);
 
@@ -57,6 +58,33 @@ bool scene_shutdown(Scene* scene, Memory_System* memory_system)
 
     scene = NULL;
     return true;
+}
+
+
+void scene_update(Scene* scene, float dt)
+{
+
+
+
+    //generate the world space matrix, and that also takes care of all the local transforms
+    //NOTE: might not be the most efficient updating transforms this way,
+    // I should profile sorting by parents and then by children, and see if that is more efficient
+    // also I technically should know the max children any given object should have (thats not a skeletal mesh and its bones)
+    for (int i = 0; i < scene->transform_count; ++i)
+    {
+        scene->world_transforms[i] = transform_get_world(&scene->transforms[i]);
+    }
+
+    //TODO: move into a debug simulation function
+    //debug draw
+    for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
+    {
+        Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
+        debug_draw_capsule2(spawn_info->capsule2.transform.position, spawn_info->capsule2.transform.rotation, spawn_info->capsule2.radius,
+                            spawn_info->capsule2.half_height, COLOR4_ORANGE);
+    }
+
+
 }
 
 bool scene_get_new_transform(Scene* scene, Transform_Handle* transform_handle)
@@ -80,26 +108,11 @@ Transform* scene_get_transform(Scene* scene, Transform_Handle handle)
     return &scene->transforms[handle.handle];
 }
 
-void scene_update(Scene* scene, Asset_System* resource_system)
+void scene_set_main_camera(Scene* scene, const Camera_Handle camera_handle)
 {
-    //generate the world space matrix, and that also takes care of all the local transforms
-    //NOTE: might not be the most efficient updating transforms this way,
-    // I should profile sorting by parents and then by children, and see if that is more efficient
-    // also I technically should know the max children any given object should have (thats not a skeletal mesh and its bones)
-    for (int i = 0; i < scene->transform_count; ++i)
-    {
-        scene->world_transforms[i] = transform_get_world(&scene->transforms[i]);
-    }
-
-    //TODO: move into a debug simulation function
-    //debug draw
-    for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
-    {
-        Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
-        debug_draw_capsule2(spawn_info->capsule2.transform.position, spawn_info->capsule2.transform.rotation, spawn_info->capsule2.radius,
-                            spawn_info->capsule2.half_height, COLOR4_ORANGE);
-    }
+    scene->main_camera = camera_handle;
 }
+
 
 void scene_save(Scene* scene)
 {
@@ -117,7 +130,6 @@ void scene_load(Scene* scene, String* scene_to_open)
         WARN("SCENE LOAD: INVALID SCENE NAME");
         return;
     }
-
 
 
     scene->scene_name = string_duplicate(scene_to_open);

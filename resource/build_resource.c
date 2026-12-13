@@ -1,5 +1,6 @@
 ﻿
 
+#include "camera.c"
 #include "scene.c"
 #include "texture_system.c"
 #include "sprite_system.c"

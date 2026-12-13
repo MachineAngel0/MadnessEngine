@@ -1,6 +1,89 @@
 ﻿#include "camera.h"
 #include "math_lib.h"
 
+
+bool camera_system_init(Camera_System* camera_system, u32 camera_count, Memory_System* memory_system)
+{
+    camera_system->camera_count = camera_count;
+    camera_system->cameras =
+        memory_system_alloc(memory_system, sizeof(Camera) * camera_count, MEMORY_SUBSYSTEM_RESOURCE);
+
+    camera_system->default_invalid_handle = (Camera_Handle){.handle = 0};
+
+    for (u32 i = 0; i < camera_system->camera_count; i++)
+    {
+        camera_init(&camera_system->cameras[i]);
+        camera_system->cameras[i].is_free = true;
+    }
+}
+
+bool camera_system_shutdown(Camera_System* camera_system, Memory_System* memory_system)
+{
+    //TODO: hookit up and free the cameras
+    MASSERT_FALSE();
+}
+
+bool camera_system_update(const Camera_System* camera_system, const float dt)
+{
+    for (u32 i = 0; i < camera_system->camera_count; i++)
+    {
+        camera_update(input_system, &camera_system->cameras[i], dt);
+    }
+}
+
+Camera_Handle camera_system_get_new(const Camera_System* camera_system)
+{
+    for (u32 i = 1; i < camera_system->camera_count; i++)
+    {
+        if (camera_system->cameras[i].is_free)
+        {
+            camera_init(&camera_system->cameras[i]);
+            camera_system->cameras[i].is_free = false;
+            return (Camera_Handle){i};
+        }
+    }
+    return (Camera_Handle){INVALID_HANDLE};
+}
+
+Camera* camera_system_get(const Camera_System* camera_system, const Camera_Handle handle)
+{
+    if (handle.handle == 0)
+    {
+        M_ERROR("INVALID CAMERA HANDLE")
+        return &camera_system->cameras[0];
+    }
+
+    return &camera_system->cameras[handle.handle];
+}
+
+void camera_render_ui_info(Camera* camera)
+{
+    ImGui_DragFloat3("Rotation", camera->rotation.raw);
+    ImGui_DragFloat3("Position", camera->pos.raw);
+
+    ImGui_DragFloat("Rotation Speed", &camera->rotation_speed);
+    ImGui_DragFloat("Move Speed", &camera->move_speed);
+
+    ImGui_DragFloat("Fov", &camera->fov);
+    ImGui_DragFloat("Z Near", &camera->znear);
+    ImGui_DragFloat("Z Far", &camera->zfar);
+
+    ImGui_DragFloat("Pitch", &camera->pitch);
+    ImGui_DragFloat("Yaw", &camera->yaw);
+
+    // mat4s projection;
+    // mat4s view;
+
+
+    ImGui_Text("is free: %s", camera->is_free ? "true" : "false");
+    ImGui_Text("uses input: %s", camera->uses_input ? "true" : "false");
+
+
+
+
+}
+
+
 void camera_init(Camera* out_camera)
 {
     // memset(out_camera, 0, sizeof(camera));
@@ -25,7 +108,7 @@ void camera_init(Camera* out_camera)
     out_camera->zfar = ZFAR;
 
     out_camera->projection = glms_mat4_identity();
-    out_camera->view= glms_mat4_identity();
+    out_camera->view = glms_mat4_identity();
 
     // out_camera->pitch = 90.0f;
     // out_camera->yaw = 180.0f;
@@ -57,8 +140,7 @@ void camera_process_keyboard(Camera* cam, Camera_Movement movement_direction, fl
     forward = glms_vec3_normalize(forward);
 
 
-
-    vec3s right = glms_vec3_normalize(glms_vec3_cross(GLMS_YUP, forward ));
+    vec3s right = glms_vec3_normalize(glms_vec3_cross(GLMS_YUP, forward));
 
     if (movement_direction == CAMERA_MOVEMENT_FORWARD)
     {
@@ -147,7 +229,6 @@ void camera_update(Input_System* input_system, Camera* cam, float dt)
     else
     {
         camera_process_mouse_movement(cam, dt, 0, 0, true);
-
     }
 
 
@@ -233,14 +314,12 @@ mat4s camera_get_fps_view_matrix(Camera* cam)
     vec3s target = glms_vec3_add(cam->pos, forward);
 
     return glms_lookat(cam->pos, target, GLMS_YUP);
-
-
 }
 
 
 mat4s camera_get_projection(Camera* cam, const float width, const float height)
 {
-    mat4s projection =  glms_perspective(deg_to_rad(cam->fov), (float)(width / height), cam->znear, cam->zfar);
+    mat4s projection = glms_perspective(deg_to_rad(cam->fov), (float)(width / height), cam->znear, cam->zfar);
     projection.raw[1][1] *= -1.0f;
     return projection;
     // float fov = 1.5;

@@ -82,7 +82,9 @@ typedef struct Editor
 
 
     //checked by the applicaiton to see if we should run the game dll
-    bool run_game_application;
+    // bool run_game_application;
+
+    Camera_Handle editor_camera;
 
     float lowest_ms;
     float highest_ms;

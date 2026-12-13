@@ -283,9 +283,15 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
         switch (debug_game_mode)
         {
         case DEBUG_APP_STATE_GAME:
+            //TEMP:
+            // scene_set_main_camera(application_core->asset_system->scene, madness_pulse_game->current_camera_view);
+
             madness_pulse_game_update(madness_pulse_game, application_core->clock.delta_time);
             break;
         case DEBUG_APP_STATE_EDITOR:
+            //TEMP:
+            scene_set_main_camera(application_core->asset_system->scene, editor->editor_camera);
+
             editor_update(editor);
             filewatcher_update(&application_core->clock);
             break;
@@ -306,6 +312,9 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
         // sprite_renderer_draw(renderer, sprite_backend, command_buffer);
 
+        scene_update(application_core->asset_system->scene, application_core->clock.delta_time);
+
+        camera_system_update(&application_core->asset_system->camera_system, application_core->clock.delta_time);
 
         madness_ui_end();
 

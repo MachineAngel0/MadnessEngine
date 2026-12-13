@@ -90,9 +90,7 @@ const char* source_asset_extension_c_string_array[] = {
     //TODO: add other stuff
 
 
-
 };
-
 
 
 MINLINE bool c_string_is_source_texture_extension(const char* path)
@@ -122,13 +120,10 @@ MINLINE bool c_string_is_source_asset_extension(const char* path)
         {
             return true;
         }
-
     }
 
     return false;
 }
-
-
 
 
 ///////////////// RESOURCES VERSIONS //////////////////////
@@ -219,6 +214,16 @@ typedef struct Shader_Handle
     u32 handle;
 } Shader_Handle;
 
+typedef struct Camera_Handle
+{
+    u32 handle;
+} Camera_Handle;
+
+typedef struct Transform_Handle
+{
+    u32 handle;
+    u32 gen;
+} Transform_Handle;
 
 typedef struct Mesh_Handle
 {
@@ -233,12 +238,6 @@ typedef struct Skinned_Mesh_Handle
     u32 generation;
 } Skinned_Mesh_Handle;
 
-
-typedef struct Transform_Handle
-{
-    u32 handle;
-    u32 gen;
-} Transform_Handle;
 
 typedef struct Sprite_Handle
 {
@@ -354,7 +353,6 @@ typedef struct Asset_Runtime
 
     u32 asset_idx;
     u32 asset_gen;
-
 } Asset_Runtime;
 
 ///////////////// Texture  //////////////////////
@@ -537,7 +535,6 @@ typedef struct PC_General
     // VkDeviceAddress extra_buffer;
     u64 draw_data_buffer;
     u64 extra_buffer;
-
 } PC_General;
 
 typedef struct PC_Point_Light
@@ -565,13 +562,11 @@ typedef struct PC_Particle
 } PC_Particle;
 
 
-
 typedef struct Shader_PSO
 {
     Path_String* shader_name;
     Shader_Blend_Mode blend_mode;
     bool two_sided;
-
 } Shader_PSO;
 
 typedef struct Shader_Asset
@@ -636,8 +631,6 @@ typedef struct Madness_Material
 } Madness_Material;
 
 
-
-
 ////////////////// Lights //////////////////
 
 typedef struct Directional_Light
@@ -652,7 +645,6 @@ typedef struct Directional_Light
 
     // doesn't actually need to be in the shader, could seperate
     f32 orthobox_extent;
-
 } Directional_Light;
 
 typedef struct Point_Light
@@ -710,22 +702,23 @@ typedef enum Light_Type
     LIGHT_TYPE_POINT,
     LIGHT_TYPE_SPOT,
     LIGHT_TYPE_AREA,
-}Light_Type;
+} Light_Type;
 
 typedef struct Scene_Light
 {
-     Light_Type light_type;
+    Light_Type light_type;
     Transform_Handle transform_handle;
     vec4s color;
     f32 diffuse;
     f32 specular;
+
     union
     {
         Directional_Light directional_light;
         Point_Light point_light;
         Spot_Light spot_light;
     };
-}Scene_Light;
+} Scene_Light;
 
 
 ///////////////// Particle  //////////////////////
@@ -915,6 +908,55 @@ typedef struct Particle_Effect
     bool is_visible;
 } Particle_Effect;
 
+///////////////// Camera  //////////////////////
+
+typedef enum Camera_Movement
+{
+    CAMERA_MOVEMENT_FORWARD,
+    CAMERA_MOVEMENT_BACKWARD,
+    CAMERA_MOVEMENT_LEFT,
+    CAMERA_MOVEMENT_RIGHT
+} Camera_Movement;
+
+typedef enum Camera_Type
+{
+    //temp until we figure it out properly
+    CAMERA_TYPE_PERSPECTIVE,
+    CAMERA_TYPE_ORTHO,
+    CAMERA_TYPE_FPS,
+    CAMERA_TYPE_FREELOOK,
+    CAMERA_TYPE_3D_PERSON,
+    CAMERA_TYPE_FIXED,
+    CAMERA_TYPE_ETC,
+} Camera_Type;
+
+
+typedef struct Camera
+{
+    vec3s rotation;
+    vec3s pos;
+
+    float rotation_speed;
+    float move_speed;
+
+    //perspective options
+    float fov;
+    float znear;
+    float zfar;
+
+    mat4s projection;
+    mat4s view;
+
+    //fps
+    float pitch;
+    float yaw;
+
+    // OPTIMIZE: can pack into a bitflags, if more flags are needed
+    bool is_free;
+    bool uses_input;
+} Camera;
+
+
 ///////////////// MESH  //////////////////////
 
 typedef enum Index_Type
@@ -939,10 +981,8 @@ typedef struct Madness_SubMesh
 } Madness_SubMesh;
 
 
-
-
-
-typedef struct Madness_Mesh{
+typedef struct Madness_Mesh
+{
     u32 submesh_count;
     MADNESS_UUID mesh_uuid; // just a single value
     Madness_SubMesh* mesh_data;
@@ -950,11 +990,7 @@ typedef struct Madness_Mesh{
     Material_Handle* material_handles;
     //TODO:
     // Permutation_Mask* permutation; // set to a default from a dcc, but manually changed by us
-
-
 } Madness_Mesh;
-
-
 
 
 typedef struct Madness_Animation
@@ -975,7 +1011,6 @@ typedef struct Madness_Animation_Instance
     vec3s* local_translation;
     versors* local_rotation;
     vec3s* local_scale;
-
 
 
     //current animation data
@@ -1004,8 +1039,6 @@ typedef struct Madness_Skinned_Mesh
     Madness_Skinned_SubMesh* skinned_mesh_data;
     GLTF_Animation_Data* animation_data;
 } Madness_Skinned_Mesh;
-
-
 
 
 // for loading in
@@ -1044,7 +1077,7 @@ typedef struct Skinned_Mesh_GPU_Upload
     Madness_Mesh_GPU_Data* gpu_data; // array you need to deallocate when done
 
     Madness_Skinned_SubMesh* skinned_submesh_data; // reference to an array
-    Madness_Skinned_GPU_Data* skinned_gpu_data;  // data you need to deallocate when done uploading
+    Madness_Skinned_GPU_Data* skinned_gpu_data; // data you need to deallocate when done uploading
 
     Heap_Allocator* mesh_memory_allocator; // ref
 } Skinned_Mesh_GPU_Upload;
@@ -1077,9 +1110,6 @@ typedef struct Madness_Skinned_Mesh_Runtime
     GLTF_Animation_Data* animation_data;
 } Madness_Skinned_Mesh_Runtime;
 
-
-///////////////// Systems  //////////////////////
-
 typedef struct Shader_Material_Mapping
 {
     String* shader_name[MAX_MATERIAL_COUNT];
@@ -1089,6 +1119,23 @@ typedef struct Shader_Material_Mapping
 } Shader_Material_Mapping;
 
 
+///////////////// Systems  //////////////////////
+
+
+typedef struct Camera_System
+{
+#define CAMERA_COUNT 32 // modify this later
+
+    u32 camera_count;
+    Camera* cameras;
+
+    Camera_Handle default_invalid_handle;
+
+    //NOTE: there aren't many cameras so a switch for each type would probably be fast enough
+    // Camera lookat_cameras[10];
+    // Camera fps_cameras[10];
+    // Camera arcball_cameras[10];
+} Camera_System;
 
 typedef struct Shader_System
 {
@@ -1124,8 +1171,6 @@ typedef struct Material_Record
     u64 offset;
     u64 size;
 } Material_Record;
-
-
 
 
 //SPRITE
@@ -1176,10 +1221,7 @@ typedef struct Texture_System
 
     //textures to hot reload
     RING_QUEUE_TYPE(Texture_GPU_Upload)* texture_reload_queue;
-
-
 } Texture_System;
-
 
 
 typedef struct Scene_Mesh_Instance
@@ -1197,12 +1239,18 @@ typedef struct Scene_Mesh_Instance
     Material_Handle* source_material_handles;
     Shader_Pipeline_Hash* pipeline_hash;
 
+    /*
+     * if i wanted skinned to be part of this
+     * u32 skinned_mesh_index
+     *  u32 skinned_matrix_count_offset;
+     *  bool is skinned
+     */
+
     //TODO: just working on the default with true instancing support, then add custom/override material support
     //editor data - TODO: we can always strip this if needed
     MADNESS_UUID mesh_override_uuid; // points to the data file, should mainly store overrides
     Material_Asset* material_override;
     Material_Handle* material_override_handles;
-
 } Scene_Mesh_Instance;
 
 typedef struct Scene_Skinned_Mesh_Instance
@@ -1240,7 +1288,8 @@ typedef struct Scene_Unit_Spawn_Info
 
     //NOTE: stores the transform and these are not parented to anything and do not need to be part of the transform array
     Madness_Capsule2 capsule2;
-}Scene_Unit_Spawn_Info;
+} Scene_Unit_Spawn_Info;
+
 
 typedef struct Scene
 {
@@ -1253,10 +1302,11 @@ typedef struct Scene
     //we might also want to give ranges to each type like 0-1024 for meshes, and 1024-2048 for skinned, if we multithread
     u32 entity_id;
 
-    Transform* transforms;
-    int transform_count;
 
+    Transform* transforms;
+    u32 transform_count;
     mat4s* world_transforms; //the count is the same as the transform_count
+
 
     //an array of every mesh, that gets walked by the renderer
     //we can remove by doing a remove swap, order is not important, since it gets sorted later
@@ -1280,12 +1330,23 @@ typedef struct Scene
     Point_Light* point_light;
 
 
+    Camera_Handle main_camera; //camera used by the renderer
+
     //DEBUG SCENE
 
 #define SCENE_UNIT_SPAWN_COUNT 8
     Scene_Unit_Spawn_Info unit_spawn_information[SCENE_UNIT_SPAWN_COUNT];
-
 } Scene;
+
+
+struct Scene_System
+{
+    Scene* scene;
+    u32 scene_count;
+
+    //for the renderer to know what to render
+    u32 current_scene_idx;
+};
 
 
 typedef struct Mesh_System
@@ -1317,7 +1378,6 @@ typedef struct Mesh_System
 
     Asset_Runtime mesh_asset[MAX_MESH_COUNT];
     Asset_Runtime skinned_asset[MAX_SKINNED_MESH_COUNT];
-
 } Mesh_System;
 
 
@@ -1334,9 +1394,9 @@ typedef struct Animation_System
     u32 animation_count;
 
     //this is the individual data of any given instance
-    Madness_Animation_Instance animation_instance[MAX_SKINNED_MESH_COUNT/*can in theory be more but problem for later*/];
+    Madness_Animation_Instance animation_instance[MAX_SKINNED_MESH_COUNT
+        /*can in theory be more but problem for later*/];
     u32 animation_instance_count;
-
 } Animation_System;
 
 
@@ -1348,7 +1408,6 @@ typedef struct Particle_System
     //
     Particle_Emitter* default_emitter;
     Particle_Emitter_Handle default_emitter_handle;
-
 
 
     //TODO: change the available effects and emitters to dynamic arrays to save on memory
@@ -1420,16 +1479,18 @@ typedef struct Material_System2
 //RENDER PACKET
 
 //these are all just references to the data, they do not own anything
-typedef struct Render_Packet_3D
+typedef struct Render_Packet_3D_Scene
 {
     //geometry data for indirect draws
     Scene* scene;
+
+    Camera* render_camera; // camera which the renderer uses for culling and rendering
 
     mat4s* world_space_matrix_array;
     u32 world_space_matrix_count;
 
     ARRAY_TYPE(mat4)* skinned_matrix;
-} Render_Packet_3D;
+} Render_Packet_3D_Scene;
 
 typedef struct Render_Packet_Material
 {
@@ -1439,9 +1500,7 @@ typedef struct Render_Packet_Material
     Material_Record* material_records;
     u64 material_records_count;
     u64 material_records_byte_size;
-
-
-}Render_Packet_Material;
+} Render_Packet_Material;
 
 
 typedef struct Render_Packet_Shaders
@@ -1451,7 +1510,7 @@ typedef struct Render_Packet_Shaders
     u32 shader_asset_count;
 
     bool reload_shaders;
-}Render_Packet_Shaders;
+} Render_Packet_Shaders;
 
 
 typedef struct Render_Packet_UI
@@ -1494,7 +1553,7 @@ typedef struct Render_Packet
     Render_Packet_UI ui_data_packet;
     Chaos_UI_Render_Packet chaos_ui_render_packet;
 
-    Render_Packet_3D draw_3d_data_packet;
+    Render_Packet_3D_Scene scene_packet;
     Render_Packet_Particle particle_packet;
 
     Render_Packet_Material material_packet;
@@ -1520,9 +1579,6 @@ typedef struct Asset_Registry
     // DYNAMIC_ARRAY_TYPE(Mesh_MetaData)* skinned_mesh_table;
     // DYNAMIC_ARRAY_TYPE(Material_MetaData)* material_table;
     // DYNAMIC_ARRAY_TYPE(Shader_MetaData)* shader_table;
-
-
-
 } Asset_Registry;
 
 
@@ -1557,12 +1613,14 @@ typedef struct Asset_System
 
     Sprite_System* sprite_system;
     Mesh_System* mesh_system;
+
+    Camera_System camera_system;
+
     Scene* scene;
 
     Animation_System* animation_system;
 
     Particle_System* particle_system;
-
 
 
     //Render Packet

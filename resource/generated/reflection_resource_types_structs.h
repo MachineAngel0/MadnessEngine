@@ -3175,19 +3175,19 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.name = "scene",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Scene",
-			.offset = offsetof(Render_Packet_3D, scene)
+			.offset = offsetof(Render_Packet_3D_Scene, scene)
 		},
 		{
 			.name = "world_space_matrix_array",
 			.type = REFLECTION_TYPE_MAT4,
 			.type_name = "mat4s",
-			.offset = offsetof(Render_Packet_3D, world_space_matrix_array)
+			.offset = offsetof(Render_Packet_3D_Scene, world_space_matrix_array)
 		},
 		{
 			.name = "world_space_matrix_count",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
-			.offset = offsetof(Render_Packet_3D, world_space_matrix_count)
+			.offset = offsetof(Render_Packet_3D_Scene, world_space_matrix_count)
 		},
 	};
 
@@ -3196,7 +3196,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 		.name = "Render_Packet_3D",
 		.fields = Render_Packet_3D_Fields,
 		.field_count = 3,
-		.struct_size = sizeof(Render_Packet_3D)
+		.struct_size = sizeof(Render_Packet_3D_Scene)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Render_Packet_3D_Runtime_Struct);
@@ -3373,7 +3373,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.name = "draw_3d_data_packet",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Render_Packet_3D",
-			.offset = offsetof(Render_Packet, draw_3d_data_packet)
+			.offset = offsetof(Render_Packet, scene_packet)
 		},
 		{
 			.name = "particle_packet",

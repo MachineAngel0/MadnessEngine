@@ -40,8 +40,8 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
     //transform data
     if (vulkan_buffer_frame_staging_upload(
         renderer, renderer->transform_buffer_handle,
-        command_buffer, render_packet->draw_3d_data_packet.world_space_matrix_array,
-        sizeof(mat4s) * render_packet->draw_3d_data_packet.
+        command_buffer, render_packet->scene_packet.world_space_matrix_array,
+        sizeof(mat4s) * render_packet->scene_packet.
                                        world_space_matrix_count))
     {
         Vulkan_Buffer* transform_buffer = vulkan_buffer_get_frame(renderer, renderer->transform_buffer_handle);
@@ -76,8 +76,8 @@ void vulkan_upload_frame_data(Renderer* renderer, Render_Packet* render_packet, 
 
     vulkan_buffer_frame_staging_upload(renderer, renderer->skinned_matrix_buffer,
                                        command_buffer,
-                                       render_packet->draw_3d_data_packet.skinned_matrix->data,
-                                       array_get_byte_size(render_packet->draw_3d_data_packet.skinned_matrix));
+                                       render_packet->scene_packet.skinned_matrix->data,
+                                       array_get_byte_size(render_packet->scene_packet.skinned_matrix));
     //successful data uploads need a barrier
     Vulkan_Buffer* skinned_buffer = vulkan_buffer_get_frame(renderer, renderer->skinned_matrix_buffer);
     VkBufferMemoryBarrier2 skinned_buffer_barrier = {
