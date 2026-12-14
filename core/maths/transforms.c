@@ -107,7 +107,6 @@ void transform_rotate_euler(Transform* t)
 {
     t->rotation = glms_euler_xyz_quat(t->euler_angles);
     t->is_dirty = true;
-
 }
 
 void transform_scale(Transform* t, const vec3s scale)
@@ -125,12 +124,11 @@ mat4s transform_get_local(Transform* t)
 {
     if (t->is_dirty)
     {
-        t->local =  transform_set_local_internal(t);
+        t->local = transform_set_local_internal(t);
         t->is_dirty = false;
         return t->local;
     }
     return t->local;
-
 }
 
 mat4s transform_get_world(Transform* t)
@@ -139,13 +137,59 @@ mat4s transform_get_world(Transform* t)
     if (t->parent)
     {
         mat4s p = transform_get_world(t->parent);
-        return glms_mat4_mul(l, p);
+        // return glms_mat4_mul(l, p);
+        return glms_mat4_mul(p, l);
     }
     return l;
 }
+
+vec4s transform_get_world_position(Transform* t)
+{
+    mat4s world = transform_get_world(t);
+
+
+    return (vec4s){
+        world.raw[3][0],
+        world.raw[3][1],
+        world.raw[3][2],
+        world.raw[3][3]
+    };
+}
+
+versors transform_get_world_rotation(Transform* t)
+{
+    if (t->parent)
+    {
+        versors parent_rotation =
+            transform_get_world_rotation(t->parent);
+
+        return glms_quat_mul(parent_rotation, t->rotation);
+    }
+
+    return t->rotation;
+}
+
+vec3s transform_get_world_rotation_euler(Transform* t)
+{
+    mat4s w_rot = transform_get_world(t);
+    return glms_euler_angles(w_rot);
+}
+
+void transform_world_decompose(Transform* t, vec4s* translation, mat4s* rotation, vec3s* scale)
+{
+    mat4s world = transform_get_world(t);
+
+    glms_decompose(world, translation, rotation, scale);
+}
+
 
 void transform_mark_dirty(Transform* t)
 {
     t->is_dirty = true;
 }
 
+vec3s transform_get_world_forward(Transform* t)
+{
+    versors q = transform_get_world_rotation(t);
+    return glms_quat_rotatev(q, (vec3s){0, 0, 1});   // match your forward convention
+}

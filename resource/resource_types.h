@@ -968,7 +968,7 @@ typedef struct Camera
     Camera_Tag tag;
     // OPTIMIZE: can pack into a bitflags, if more flags are needed
     bool is_free;
-    bool uses_input;
+    bool uses_input; // there has to be a better way to determine this, it also depends on if the camera is bieng possessed by the player
 } Camera;
 
 
@@ -1340,7 +1340,9 @@ typedef struct Scene
 
 
     Transform* transforms;
+    u32 max_transform_count;
     u32 transform_count;
+
     mat4s* world_transforms; //the count is the same as the transform_count
 
 

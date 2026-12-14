@@ -284,9 +284,8 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
         {
         case DEBUG_APP_STATE_GAME:
             //TEMP:
-            // scene_set_main_camera(application_core->asset_system->scene, madness_pulse_game->current_camera_view);
-
             madness_pulse_game_update(madness_pulse_game, application_core->clock.delta_time);
+            scene_set_main_camera(application_core->asset_system->scene, madness_pulse_game->current_camera_view);
             break;
         case DEBUG_APP_STATE_EDITOR:
             //TEMP:

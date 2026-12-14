@@ -27,6 +27,8 @@ Scene* scene_init(Memory_System* memory_system)
 
 
     scene->transform_count = 1;
+    scene->max_transform_count = MAX_TRANSFORM_COUNT;
+
     for (int i = 0; i < MAX_TRANSFORM_COUNT; ++i)
     {
         transform_set_default(&scene->transforms[i]);

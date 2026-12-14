@@ -66,7 +66,7 @@ Editor* editor_init(Memory_System* memory_system, Renderer* renderer, Madness_Pu
     editor->directional_light_texture = asset_load_texture_path(editor->asset_system, "black_sun");
 
 
-    editor->editor_camera = camera_system_acquire(&asset_system->camera_system);
+    editor->editor_camera = camera_system_acquire(&asset_system->camera_system, true);
     Camera* camera = camera_system_get(&asset_system->camera_system, editor->editor_camera);
 
     //TODO: store the data in the file
@@ -666,6 +666,7 @@ void editor_scene_view(Editor* editor)
             ImGui_Text("submesh_count", mesh_instance->submesh_count);
 
 
+            ImGui_Text("Transform_Handle: %d", mesh_instance->transform_handle);
             Transform* transform = scene_get_transform(scene, mesh_instance->transform_handle);
             ImGui_transform(transform);
 
@@ -709,6 +710,7 @@ void editor_scene_view(Editor* editor)
             ImGui_Text("submesh_count", mesh_instance->submesh_count);
 
 
+            ImGui_Text("Transform_Handle: %d", mesh_instance->transform_handle);
             Transform* transform = scene_get_transform(scene, mesh_instance->transform_handle);
             ImGui_transform(transform);
 
@@ -1889,6 +1891,7 @@ void editor_camera_view(Editor* editor)
         for (u32 i = 0; i < editor->asset_system->camera_system.camera_count; i++)
         {
             ImGui_PushIDInt(i);
+            ImGui_Text("Camera Handle: %d", i);
             camera_render_ui_info(&editor->asset_system->camera_system.cameras[i]);
             ImGui_PopID();
         }

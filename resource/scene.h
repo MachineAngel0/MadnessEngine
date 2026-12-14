@@ -21,7 +21,6 @@ typedef struct Scene_File_Header
 
 typedef struct Scene_File
 {
-
     //serialize the battle spots
     //serialize the cameras
     //serialize the lights
@@ -39,10 +38,6 @@ typedef struct Scene_File
     u32 point_light_count;
 
     u32 mesh_count;
-
-
-
-
 } Scene_File;
 
 
@@ -77,7 +72,7 @@ void scene_add_mesh(Asset_System* asset_system, Scene* scene, Madness_Mesh* madn
     scene_mesh_to_fill->submesh_count = madness_mesh->submesh_count;
 
     //instance data
-    scene_transform_acquire(scene);
+    scene_mesh_to_fill->transform_handle = scene_transform_acquire(scene);
     //TODO: idk about a copy that seems a little weird
     scene_mesh_to_fill->source_material_handles = madness_mesh->material_handles;
 
@@ -129,7 +124,7 @@ void scene_add_skinned_mesh(Asset_System* asset_system, Scene* scene,
     scene_mesh_to_fill->submesh_count = madness_skinned_mesh->submesh_count;
 
     //instance data
-    scene_transform_acquire(scene);
+    scene_mesh_to_fill->transform_handle = scene_transform_acquire(scene);
     scene_mesh_to_fill->source_material_handles = madness_skinned_mesh->material_handles;
 
     animation_acquire_instance(asset_system, mesh_idx, &scene_mesh_to_fill->animation_handle,

@@ -57,8 +57,17 @@ mat4s transform_get_local(Transform* t);
 
 mat4s transform_get_world(Transform* t);
 
+vec4s transform_get_world_position(Transform* t);
+versors transform_get_world_rotation(Transform* t);
+vec3s transform_get_world_rotation_euler(Transform* t);
+// vec3s transform_get_world_scale(Transform* t);
+
+void transform_world_decompose(Transform* t, vec4s* translation,  mat4s* rotation, vec3s* scale);
 
 void transform_mark_dirty(Transform* t);
+
+
+vec3s transform_get_world_forward(Transform* t);
 
 
 void transform_serialize(Transform* t, FILE* fptr)

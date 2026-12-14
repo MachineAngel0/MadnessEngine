@@ -2922,7 +2922,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.name = "transform_count",
 			.type = REFLECTION_TYPE_U32,
 			.type_name = "u32",
-			.offset = offsetof(Scene, transform_count)
+			.offset = offsetof(Scene, max_transform_count)
 		},
 		{
 			.name = "world_transforms",

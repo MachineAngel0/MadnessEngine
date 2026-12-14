@@ -16,7 +16,7 @@ bool camera_system_shutdown(Camera_System* camera_system, Memory_System* memory_
 
 void camera_system_update(const Camera_System* camera_system, const float dt);
 
-Camera_Handle camera_system_acquire(const Camera_System* camera_system);
+Camera_Handle camera_system_acquire(const Camera_System* camera_system, bool uses_input);
 void camera_system_release(const Camera_System* camera_system, Camera_Handle handle);
 
 Camera* camera_system_get(const Camera_System* camera_system, Camera_Handle handle);

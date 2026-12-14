@@ -61,16 +61,27 @@ Unit* unit_create(Madness_Pulse_Game* game, Character_Name character_name)
 
     //lets grab a camera for testing and set it as the main camera
     unit->camera_count = 0;
-    unit->cameras[unit->camera_count] = camera_system_acquire(&game->asset_system->camera_system);
+    unit->cameras[unit->camera_count] = camera_system_acquire(&game->asset_system->camera_system, false);
     unit->camera_count++;
-    game->current_camera_view = unit->cameras[0]; //TODO: testing
 
+    if (character_name == Character_Name_Madness_Progenitor )
+    {
+        game->current_camera_view = unit->cameras[0]; //TODO: testing
+    }
 
+    Transform* unit_camera_transform = scene_get_transform(game->asset_system->scene,
+                                                           camera_system_get(
+                                                               &game->asset_system->camera_system,
+                                                               unit->cameras[0])->transform_handle);
+    unit_camera_transform->position = (vec3s){1.4f, 1.6f, -3.9f};
+    unit_camera_transform->euler_angles = (vec3s){9.5f, 358.697f, 0.0f};
+    transform_rotate_euler(unit_camera_transform);
 
-    // scene_get_transform(game->asset_system->scene, game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle.handle].transform_handle);
-    //NOTE: cameras dont have transforms
-    //transform_set_parent(unit->cameras[unit->camera_count].handle, unit->cameras[unit->camera_count].handle);
+    Transform* unit_transform = scene_get_transform(game->asset_system->scene,
+                                                    game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle
+                                                        .handle].transform_handle);
 
+    transform_set_parent(unit_camera_transform, unit_transform);
 
 
     /*switch (character_name)

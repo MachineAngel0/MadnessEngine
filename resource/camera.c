@@ -37,7 +37,7 @@ void camera_system_update(const Camera_System* camera_system, const float dt)
     }
 }
 
-Camera_Handle camera_system_acquire(const Camera_System* camera_system)
+Camera_Handle camera_system_acquire(const Camera_System* camera_system, bool uses_input)
 {
     for (u32 i = 1; i < camera_system->camera_count; i++)
     {
@@ -45,6 +45,7 @@ Camera_Handle camera_system_acquire(const Camera_System* camera_system)
         {
             camera_init(&camera_system->cameras[i]);
             camera_system->cameras[i].is_free = false;
+            camera_system->cameras[i].uses_input = uses_input;
             return (Camera_Handle){i};
         }
     }
@@ -54,7 +55,7 @@ Camera_Handle camera_system_acquire(const Camera_System* camera_system)
 void camera_system_release(const Camera_System* camera_system, Camera_Handle handle)
 {
     if (handle.handle == 0 ||
-     handle.handle >= camera_system->camera_count)
+        handle.handle >= camera_system->camera_count)
     {
         M_ERROR("INVALID CAMERA HANDLE");
         return;
@@ -68,7 +69,7 @@ void camera_system_release(const Camera_System* camera_system, Camera_Handle han
 Camera* camera_system_get(const Camera_System* camera_system, const Camera_Handle handle)
 {
     if (handle.handle == 0 ||
-       handle.handle >= camera_system->camera_count)
+        handle.handle >= camera_system->camera_count)
     {
         M_ERROR("INVALID CAMERA HANDLE");
         return &camera_system->cameras[0];
@@ -181,6 +182,8 @@ void camera_process_keyboard(Camera* cam, Camera_Movement movement_direction, fl
         vec3s t = glms_vec3_scale(right, velocity);
         cam->transform->position = glms_vec3_sub(cam->transform->position, t);
     }
+
+    transform_mark_dirty(cam->transform);
 }
 
 
@@ -204,6 +207,8 @@ void camera_process_mouse_movement(Camera* cam, float dt, float x_offset, float 
         cam->transform->euler_angles.y += 360.0f;
 
     // DEBUG("PITCH: %f, YAW: %f", cam->pitch, cam->yaw);
+
+    transform_rotate_euler(cam->transform);
 }
 
 // processes input received from a mouse scroll-wheel event. Only requires input on the vertical wheel-axis
@@ -220,6 +225,8 @@ void camera_change_fov(Camera* cam, float y_offset)
 
 void camera_update(Input_System* input_system, Camera* cam, float dt)
 {
+    if (!cam->uses_input) { return; }
+
     if (input_is_key_pressed(KEY_W))
     {
         camera_process_keyboard(cam, CAMERA_MOVEMENT_FORWARD, dt);
@@ -272,10 +279,9 @@ mat4s camera_get_view_matrix(Camera* cam)
 
 vec4s camera_get_world_position(Camera* cam)
 {
-    // glms_look()
-    // mat4s temp_view = mat4_translation((vec3s){cam->pos.x, cam->pos.y, cam->pos.z + 1.0f});
-    // return glms_mat4_inv(temp_view);
-    return (vec4s){cam->transform->position.x, cam->transform->position.y, cam->transform->position.z, 1.0};
+
+    // (vec4s){cam->transform->position.x, cam->transform->position.y, cam->transform->position.z, 1.0};
+    return transform_get_world_position(cam->transform);
 }
 
 mat4s camera_get_fps_view_matrix(Camera* cam)
@@ -313,6 +319,7 @@ mat4s camera_get_fps_view_matrix(Camera* cam)
 
     return view;*/
 
+
     float pitch = deg_to_rad(cam->transform->euler_angles.x);
     float yaw = deg_to_rad(cam->transform->euler_angles.y);
 
@@ -333,6 +340,8 @@ mat4s camera_get_fps_view_matrix(Camera* cam)
     vec3s target = glms_vec3_add(cam->transform->position, forward);
 
     return glms_lookat(cam->transform->position, target, GLMS_YUP);
+
+
 }
 
 
