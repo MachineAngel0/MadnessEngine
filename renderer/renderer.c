@@ -138,7 +138,6 @@ Renderer* renderer_init(Platform_State* platform_state, Platform_Window_Config p
     renderer->next_signal_value = renderer->max_frames_in_flight + 1;
 
     // Swapchain
-
     vulkan_swapchain_create(
         renderer,
         renderer->framebuffer_width,
@@ -288,7 +287,7 @@ void renderer_update_global_ubo(Renderer* renderer, Render_Packet* render_packet
         renderer, renderer->vulkan_light_system->directional_light_shadow_ssbo_handle);
 
     ubo.directional_shadow_map_index = renderer->directional_shadow_texture.bindless_index;
-    ubo.directional_lights_count = renderer->vulkan_light_system->directional_light_count;
+    ubo.directional_lights_count = render_packet->lights_packet.directional_light_count;
 
     //spot light
     ubo.spot_lights_address = vulkan_buffer_get_frame_device_address(
@@ -296,7 +295,7 @@ void renderer_update_global_ubo(Renderer* renderer, Render_Packet* render_packet
     ubo.spot_lights_shadow_address = vulkan_buffer_get_frame_device_address(
         renderer, renderer->vulkan_light_system->spot_light_shadow_ssbo_handle);
 
-    ubo.spot_lights_count = renderer->vulkan_light_system->spot_light_count;
+    ubo.spot_lights_count = render_packet->lights_packet.spot_light_count;
     ubo.spot_light_shadow_map_index = renderer->spot_light_shadow_texture.bindless_index;
 
     //point light
@@ -306,7 +305,7 @@ void renderer_update_global_ubo(Renderer* renderer, Render_Packet* render_packet
     ubo.point_lights_shadow_address = vulkan_buffer_get_frame_device_address(
         renderer, renderer->vulkan_light_system->point_light_shadow_ssbo_handle);
 
-    ubo.point_lights_count = renderer->vulkan_light_system->point_light_count;
+    ubo.point_lights_count = render_packet->lights_packet.point_light_count;
     ubo.point_light_shadow_map_index = renderer->point_light_shadow_texture.cubemap_bindless_index;
 
 
@@ -473,7 +472,7 @@ void renderer_update(Renderer* renderer, float delta_time, Render_Packet* render
     //frame data
     vulkan_upload_frame_data(renderer, render_packet, graphics_command_buffer);
 
-    vulkan_light_system_update_upload_frame_dat(renderer, renderer->vulkan_light_system, graphics_command_buffer);
+    vulkan_light_system_update_upload_frame_dat(renderer, renderer->vulkan_light_system, render_packet, graphics_command_buffer);
 
 
     //new data uploads

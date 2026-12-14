@@ -685,7 +685,7 @@ void units_set_to_scene_position(Madness_Pulse_Game* game)
         Unit* unit = game->units[i];
         for (u32 unit_scene_idx = 0; unit_scene_idx < SCENE_UNIT_SPAWN_COUNT; unit_scene_idx++)
         {
-            Scene_Unit_Spawn_Info* spawn_info = &game->asset_system->scene->unit_spawn_information[unit_scene_idx];
+            Scene_Unit_Battle_Spot* spawn_info = &game->asset_system->scene->unit_battle_spot[unit_scene_idx];
             if (spawn_info->unit_name_to_set_position == unit->name)
             {
                 Transform_Handle handle = game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle.handle].

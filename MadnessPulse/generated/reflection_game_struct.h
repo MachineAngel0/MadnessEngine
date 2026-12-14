@@ -3,7 +3,9 @@
 #include <stddef.h>
 #include "runtime_registry.h"
 #include "../MadnessPulse/game_constants.h"
+
 #include "../MadnessPulse/game_enums.h"
+
 #include "../MadnessPulse/game_structs.h"
 
 const char* madness_pulse_game_struct_string_list[] = {
@@ -2545,157 +2547,6 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 
 	reflection_registry_add_struct(reflection_registry, Status_Drain_Disfigured_Mass_Component_Runtime_Struct);
 
-	Reflection_Runtime_Struct_Field Ability_Component_Fields[] =
-	{
-		{
-			.name = "target_override",
-			.type = REFLECTION_TYPE_ENUM,
-			.type_name = "Ability_Component_Target_Type",
-			.offset = offsetof(Ability_Component, target_override)
-		},
-		{
-			.name = "type",
-			.type = REFLECTION_TYPE_ENUM,
-			.type_name = "Ability_Component_Type",
-			.offset = offsetof(Ability_Component, type)
-		},
-		{
-			.name = "heal",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Heal_Component",
-			.offset = offsetof(Ability_Component, data.heal)
-		},
-		{
-			.name = "health_setter",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Health_Setter_Component",
-			.offset = offsetof(Ability_Component, data.health_setter)
-		},
-		{
-			.name = "heal_percent",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Heal_Percent_Component",
-			.offset = offsetof(Ability_Component, data.heal_percent)
-		},
-		{
-			.name = "heal_to_full",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Heal_To_Full_Component",
-			.offset = offsetof(Ability_Component, data.heal_to_full)
-		},
-		{
-			.name = "damage",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Damage_Component",
-			.offset = offsetof(Ability_Component, data.damage)
-		},
-		{
-			.name = "drain",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Drain_Component",
-			.offset = offsetof(Ability_Component, data.drain)
-		},
-		{
-			.name = "drain_percent",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Drain_Percent_Component",
-			.offset = offsetof(Ability_Component, data.drain_percent)
-		},
-		{
-			.name = "drain_all",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Drain_All_Component",
-			.offset = offsetof(Ability_Component, data.drain_all)
-		},
-		{
-			.name = "mp_add",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "MP_Adder_Component",
-			.offset = offsetof(Ability_Component, data.mp_add)
-		},
-		{
-			.name = "mp_remove",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "MP_Remover_Component",
-			.offset = offsetof(Ability_Component, data.mp_remove)
-		},
-		{
-			.name = "mp_full",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "MP_Full_Component",
-			.offset = offsetof(Ability_Component, data.mp_full)
-		},
-		{
-			.name = "mp_zero",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "MP_Zero_Component",
-			.offset = offsetof(Ability_Component, data.mp_zero)
-		},
-		{
-			.name = "ability_add",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Ability_Adder_Component",
-			.offset = offsetof(Ability_Component, data.ability_add)
-		},
-		{
-			.name = "ability_remove",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Ability_Remover_Component",
-			.offset = offsetof(Ability_Component, data.ability_remove)
-		},
-		{
-			.name = "ability_remove_all",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Ability_Remove_All_Component",
-			.offset = offsetof(Ability_Component, data.ability_remove_all)
-		},
-		{
-			.name = "action_add",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Action_Add_Component",
-			.offset = offsetof(Ability_Component, data.action_add)
-		},
-		{
-			.name = "action_remove",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Action_Remove_Component",
-			.offset = offsetof(Ability_Component, data.action_remove)
-		},
-		{
-			.name = "action_trade",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Action_Trade_Component",
-			.offset = offsetof(Ability_Component, data.action_trade)
-		},
-		{
-			.name = "charge",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Charge_Component",
-			.offset = offsetof(Ability_Component, data.charge)
-		},
-		{
-			.name = "conjure",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Conjure_Component",
-			.offset = offsetof(Ability_Component, data.conjure)
-		},
-		{
-			.name = "summoner",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Summoner_Component",
-			.offset = offsetof(Ability_Component, data.summoner)
-		},
-	};
-
-	 Reflection_Runtime_Struct Ability_Component_Runtime_Struct =
-	{
-		.name = "Ability_Component",
-		.fields = Ability_Component_Fields,
-		.field_count = 23,
-		.struct_size = sizeof(Ability_Component)
-	};
-
-	reflection_registry_add_struct(reflection_registry, Ability_Component_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Ability_Fields[] =
 	{
@@ -3921,37 +3772,6 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 
 	reflection_registry_add_struct(reflection_registry, AI_Ability_Cooldown_Runtime_Struct);
 
-	Reflection_Runtime_Struct_Field AI_Consideration_Fields[] =
-	{
-		{
-			.name = "type",
-			.type = REFLECTION_TYPE_ENUM,
-			.type_name = "AI_Consideration_Type",
-			.offset = offsetof(AI_Consideration, type)
-		},
-		{
-			.name = "damage",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "AI_Damage_Consideration",
-			.offset = offsetof(AI_Consideration, data.damage)
-		},
-		{
-			.name = "heal",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "AI_Heal_Consideration",
-			.offset = offsetof(AI_Consideration, data.heal)
-		},
-	};
-
-	 Reflection_Runtime_Struct AI_Consideration_Runtime_Struct =
-	{
-		.name = "AI_Consideration",
-		.fields = AI_Consideration_Fields,
-		.field_count = 3,
-		.struct_size = sizeof(AI_Consideration)
-	};
-
-	reflection_registry_add_struct(reflection_registry, AI_Consideration_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field AI_Ability_Fields[] =
 	{

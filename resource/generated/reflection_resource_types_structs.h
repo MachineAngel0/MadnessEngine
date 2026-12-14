@@ -1,3 +1,4 @@
+#pragma once
 #include <stddef.h>
 #include "runtime_registry.h"
 #include "../resource/resource_types.h"
@@ -7,9 +8,10 @@ const char* resources_struct_string_list[] = {
 	"Material_Handle", 
 	"Material_Record_Handle", 
 	"Shader_Handle", 
+	"Camera_Handle", 
+	"Transform_Handle", 
 	"Mesh_Handle", 
 	"Skinned_Mesh_Handle", 
-	"Transform_Handle", 
 	"Sprite_Handle", 
 	"Animation_Handle", 
 	"Particle_Emitter_Handle", 
@@ -47,6 +49,7 @@ const char* resources_struct_string_list[] = {
 	"Particle_Emitter_Data", 
 	"Particle_Emitter", 
 	"Particle_Effect", 
+	"Camera", 
 	"Madness_SubMesh", 
 	"Madness_Mesh", 
 	"Madness_Animation", 
@@ -60,19 +63,21 @@ const char* resources_struct_string_list[] = {
 	"Madness_Mesh_Runtime", 
 	"Madness_Skinned_Mesh_Runtime", 
 	"Shader_Material_Mapping", 
+	"Camera_System", 
 	"Shader_System", 
 	"Material_Record", 
 	"Sprite_System", 
 	"Texture_System", 
 	"Scene_Mesh_Instance", 
 	"Scene_Skinned_Mesh_Instance", 
-	"Scene_Unit_Spawn_Info", 
+	"Scene_Unit_Battle_Spot", 
 	"Scene", 
+	"Scene_System", 
 	"Mesh_System", 
 	"Animation_System", 
 	"Particle_System", 
 	"Material_System2", 
-	"Render_Packet_3D", 
+	"Render_Packet_3D_Scene", 
 	"Render_Packet_Material", 
 	"Render_Packet_Shaders", 
 	"Render_Packet_UI", 
@@ -80,6 +85,7 @@ const char* resources_struct_string_list[] = {
 	"Render_Packet_Particle", 
 	"Render_Packet", 
 	"Asset_Registry", 
+	"Asset_System", 
 	"Asset_System", 
 };
 
@@ -183,6 +189,52 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Shader_Handle_Runtime_Struct);
 
+	Reflection_Runtime_Struct_Field Camera_Handle_Fields[] =
+	{
+		{
+			.name = "handle",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Camera_Handle, handle)
+		},
+	};
+
+	 Reflection_Runtime_Struct Camera_Handle_Runtime_Struct =
+	{
+		.name = "Camera_Handle",
+		.fields = Camera_Handle_Fields,
+		.field_count = 1,
+		.struct_size = sizeof(Camera_Handle)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Camera_Handle_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Transform_Handle_Fields[] =
+	{
+		{
+			.name = "handle",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Transform_Handle, handle)
+		},
+		{
+			.name = "gen",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Transform_Handle, gen)
+		},
+	};
+
+	 Reflection_Runtime_Struct Transform_Handle_Runtime_Struct =
+	{
+		.name = "Transform_Handle",
+		.fields = Transform_Handle_Fields,
+		.field_count = 2,
+		.struct_size = sizeof(Transform_Handle)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Transform_Handle_Runtime_Struct);
+
 	Reflection_Runtime_Struct_Field Mesh_Handle_Fields[] =
 	{
 		{
@@ -234,32 +286,6 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	};
 
 	reflection_registry_add_struct(reflection_registry, Skinned_Mesh_Handle_Runtime_Struct);
-
-	Reflection_Runtime_Struct_Field Transform_Handle_Fields[] =
-	{
-		{
-			.name = "handle",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Transform_Handle, handle)
-		},
-		{
-			.name = "gen",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Transform_Handle, gen)
-		},
-	};
-
-	 Reflection_Runtime_Struct Transform_Handle_Runtime_Struct =
-	{
-		.name = "Transform_Handle",
-		.fields = Transform_Handle_Fields,
-		.field_count = 2,
-		.struct_size = sizeof(Transform_Handle)
-	};
-
-	reflection_registry_add_struct(reflection_registry, Transform_Handle_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Sprite_Handle_Fields[] =
 	{
@@ -1871,6 +1897,77 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Particle_Effect_Runtime_Struct);
 
+	Reflection_Runtime_Struct_Field Camera_Fields[] =
+	{
+
+		{
+			.name = "rotation_speed",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "float",
+			.offset = offsetof(Camera, rotation_speed)
+		},
+		{
+			.name = "move_speed",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "float",
+			.offset = offsetof(Camera, move_speed)
+		},
+		{
+			.name = "fov",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "float",
+			.offset = offsetof(Camera, fov)
+		},
+		{
+			.name = "znear",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "float",
+			.offset = offsetof(Camera, znear)
+		},
+		{
+			.name = "zfar",
+			.type = REFLECTION_TYPE_F32,
+			.type_name = "float",
+			.offset = offsetof(Camera, zfar)
+		},
+		{
+			.name = "projection",
+			.type = REFLECTION_TYPE_MAT4,
+			.type_name = "mat4s",
+			.offset = offsetof(Camera, projection)
+		},
+		{
+			.name = "view",
+			.type = REFLECTION_TYPE_MAT4,
+			.type_name = "mat4s",
+			.offset = offsetof(Camera, view)
+		},
+
+
+		{
+			.name = "is_free",
+			.type = REFLECTION_TYPE_BOOL,
+			.type_name = "bool",
+			.offset = offsetof(Camera, is_free)
+		},
+		{
+			.name = "uses_input",
+			.type = REFLECTION_TYPE_BOOL,
+			.type_name = "bool",
+			.offset = offsetof(Camera, uses_input)
+		},
+	};
+
+	 Reflection_Runtime_Struct Camera_Runtime_Struct =
+	{
+		.name = "Camera",
+		.fields = Camera_Fields,
+		.field_count = 11,
+		.struct_size = sizeof(Camera)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Camera_Runtime_Struct);
+
 	Reflection_Runtime_Struct_Field Madness_SubMesh_Fields[] =
 	{
 		{
@@ -2455,6 +2552,38 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Shader_Material_Mapping_Runtime_Struct);
 
+	Reflection_Runtime_Struct_Field Camera_System_Fields[] =
+	{
+		{
+			.name = "camera_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Camera_System, camera_count)
+		},
+		{
+			.name = "cameras",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Camera",
+			.offset = offsetof(Camera_System, cameras)
+		},
+		{
+			.name = "default_invalid_handle",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Camera_Handle",
+			.offset = offsetof(Camera_System, default_invalid_handle)
+		},
+	};
+
+	 Reflection_Runtime_Struct Camera_System_Runtime_Struct =
+	{
+		.name = "Camera_System",
+		.fields = Camera_System_Fields,
+		.field_count = 3,
+		.struct_size = sizeof(Camera_System)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Camera_System_Runtime_Struct);
+
 	Reflection_Runtime_Struct_Field Shader_System_Fields[] =
 	{
 		{
@@ -2755,19 +2884,25 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Scene_Skinned_Mesh_Instance_Runtime_Struct);
 
-	Reflection_Runtime_Struct_Field Scene_Unit_Spawn_Info_Fields[] =
+	Reflection_Runtime_Struct_Field Scene_Unit_Battle_Spot_Fields[] =
 	{
+		{
+			.name = "battle_spot_type",
+			.type = REFLECTION_TYPE_ENUM,
+			.type_name = "Battle_Spot_Type",
+			.offset = offsetof(Scene_Unit_Battle_Spot, battle_spot_type)
+		},
 	};
 
-	 Reflection_Runtime_Struct Scene_Unit_Spawn_Info_Runtime_Struct =
+	 Reflection_Runtime_Struct Scene_Unit_Battle_Spot_Runtime_Struct =
 	{
-		.name = "Scene_Unit_Spawn_Info",
-		.fields = Scene_Unit_Spawn_Info_Fields,
-		.field_count = 0,
-		.struct_size = sizeof(Scene_Unit_Spawn_Info)
+		.name = "Scene_Unit_Battle_Spot",
+		.fields = Scene_Unit_Battle_Spot_Fields,
+		.field_count = 1,
+		.struct_size = sizeof(Scene_Unit_Battle_Spot)
 	};
 
-	reflection_registry_add_struct(reflection_registry, Scene_Unit_Spawn_Info_Runtime_Struct);
+	reflection_registry_add_struct(reflection_registry, Scene_Unit_Battle_Spot_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Scene_Fields[] =
 	{
@@ -2785,8 +2920,8 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 		},
 		{
 			.name = "transform_count",
-			.type = REFLECTION_TYPE_S32,
-			.type_name = "int",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
 			.offset = offsetof(Scene, transform_count)
 		},
 		{
@@ -2819,47 +2954,18 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "u32",
 			.offset = offsetof(Scene, scene_skinned_mesh_count)
 		},
+
 		{
-			.name = "directional_light_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Scene, directional_light_count)
-		},
-		{
-			.name = "spot_light_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Scene, spot_light_count)
-		},
-		{
-			.name = "point_light_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Scene, point_light_count)
-		},
-		{
-			.name = "directional_light",
+			.name = "main_camera",
 			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Directional_Light",
-			.offset = offsetof(Scene, directional_light)
+			.type_name = "Camera_Handle",
+			.offset = offsetof(Scene, main_camera)
 		},
 		{
-			.name = "spot_light",
+			.name = "unit_battle_spot",
 			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Spot_Light",
-			.offset = offsetof(Scene, spot_light)
-		},
-		{
-			.name = "point_light",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Point_Light",
-			.offset = offsetof(Scene, point_light)
-		},
-		{
-			.name = "unit_spawn_information",
-			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Scene_Unit_Spawn_Info",
-			.offset = offsetof(Scene, unit_spawn_information)
+			.type_name = "Scene_Unit_Battle_Spot",
+			.offset = offsetof(Scene, unit_battle_spot)
 		},
 	};
 
@@ -2867,11 +2973,43 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Scene",
 		.fields = Scene_Fields,
-		.field_count = 15,
+		.field_count = 16,
 		.struct_size = sizeof(Scene)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Scene_Runtime_Struct);
+
+	Reflection_Runtime_Struct_Field Scene_System_Fields[] =
+	{
+		{
+			.name = "scene",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Scene",
+			.offset = offsetof(Scene_System, scene)
+		},
+		{
+			.name = "scene_count",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_System, scene_count)
+		},
+		{
+			.name = "current_scene_idx",
+			.type = REFLECTION_TYPE_U32,
+			.type_name = "u32",
+			.offset = offsetof(Scene_System, current_scene_idx)
+		},
+	};
+
+	 Reflection_Runtime_Struct Scene_System_Runtime_Struct =
+	{
+		.name = "Scene_System",
+		.fields = Scene_System_Fields,
+		.field_count = 3,
+		.struct_size = sizeof(Scene_System)
+	};
+
+	reflection_registry_add_struct(reflection_registry, Scene_System_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Mesh_System_Fields[] =
 	{
@@ -3169,13 +3307,19 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 
 	reflection_registry_add_struct(reflection_registry, Material_System2_Runtime_Struct);
 
-	Reflection_Runtime_Struct_Field Render_Packet_3D_Fields[] =
+	Reflection_Runtime_Struct_Field Render_Packet_3D_Scene_Fields[] =
 	{
 		{
 			.name = "scene",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Scene",
 			.offset = offsetof(Render_Packet_3D_Scene, scene)
+		},
+		{
+			.name = "render_camera",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Camera",
+			.offset = offsetof(Render_Packet_3D_Scene, render_camera)
 		},
 		{
 			.name = "world_space_matrix_array",
@@ -3191,15 +3335,15 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 		},
 	};
 
-	 Reflection_Runtime_Struct Render_Packet_3D_Runtime_Struct =
+	 Reflection_Runtime_Struct Render_Packet_3D_Scene_Runtime_Struct =
 	{
-		.name = "Render_Packet_3D",
-		.fields = Render_Packet_3D_Fields,
-		.field_count = 3,
+		.name = "Render_Packet_3D_Scene",
+		.fields = Render_Packet_3D_Scene_Fields,
+		.field_count = 4,
 		.struct_size = sizeof(Render_Packet_3D_Scene)
 	};
 
-	reflection_registry_add_struct(reflection_registry, Render_Packet_3D_Runtime_Struct);
+	reflection_registry_add_struct(reflection_registry, Render_Packet_3D_Scene_Runtime_Struct);
 
 	Reflection_Runtime_Struct_Field Render_Packet_Material_Fields[] =
 	{
@@ -3370,9 +3514,9 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Render_Packet, ui_data_packet)
 		},
 		{
-			.name = "draw_3d_data_packet",
+			.name = "scene_packet",
 			.type = REFLECTION_TYPE_STRUCT,
-			.type_name = "Render_Packet_3D",
+			.type_name = "Render_Packet_3D_Scene",
 			.offset = offsetof(Render_Packet, scene_packet)
 		},
 		{
@@ -3452,6 +3596,12 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.offset = offsetof(Asset_System, mesh_system)
 		},
 		{
+			.name = "camera_system",
+			.type = REFLECTION_TYPE_STRUCT,
+			.type_name = "Camera_System",
+			.offset = offsetof(Asset_System, camera_system)
+		},
+		{
 			.name = "scene",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Scene",
@@ -3487,10 +3637,12 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 	{
 		.name = "Asset_System",
 		.fields = Asset_System_Fields,
-		.field_count = 10,
+		.field_count = 11,
 		.struct_size = sizeof(Asset_System)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Asset_System_Runtime_Struct);
+
+
 
 }

@@ -747,7 +747,7 @@ void reflection_data_to_files(Reflection_System* reflection_system, const char* 
     }
 
     const char* header =
-        "##pragma once\n"
+        "#pragma once\n"
         "#include <stddef.h>\n"
         "#include \"runtime_registry.h\"\n";
 

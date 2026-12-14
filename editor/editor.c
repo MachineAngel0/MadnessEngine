@@ -66,13 +66,14 @@ Editor* editor_init(Memory_System* memory_system, Renderer* renderer, Madness_Pu
     editor->directional_light_texture = asset_load_texture_path(editor->asset_system, "black_sun");
 
 
-    editor->editor_camera = camera_system_get_new(&asset_system->camera_system);
+    editor->editor_camera = camera_system_acquire(&asset_system->camera_system);
     Camera* camera = camera_system_get(&asset_system->camera_system, editor->editor_camera);
 
     //TODO: store the data in the file
-    camera->pos = (vec3s){-2.4f, 3.8f, 3.8f};
-    camera->pitch = -25.0f;
-    camera->yaw = 148.0f;
+    camera->transform->position = (vec3s){-2.4f, 3.8f, 3.8f};
+    // camera->pitch = -25.0f;
+    camera->transform->euler_angles.x = -25.0f;
+    camera->transform->euler_angles.y = 148.0f;
 
 
     return editor;
@@ -289,6 +290,10 @@ bool editor_update(Editor* editor)
     if (editor->views[EDITOR_UI_VIEW_CAMERA])
     {
         editor_camera_view(editor);
+    }
+    if (editor->views[EDITOR_UI_VIEW_BATTLE_SPOT])
+    {
+        editor_battle_spot(editor);
     }
 
     PROFILE_ZONE_END(editor_update);
@@ -564,7 +569,7 @@ void editor_scene_view(Editor* editor)
     {
         if (ImGui_Button("SCENE SAVE"))
         {
-            scene_save(editor->asset_system->scene);
+            scene_save(editor->asset_system, editor->asset_system->scene);
         }
 
         static char scene_name_buffer[1024];
@@ -735,34 +740,7 @@ void editor_scene_view(Editor* editor)
     ImGui_End();
 
 
-    ImGui_Begin("Scene Unit Spawn Pos", 0, 0);
-    {
-        Scene* scene = editor->asset_system->scene;
 
-        if (ImGui_Button("Move Characters To Start Position"))
-        {
-            units_set_to_scene_position(editor->game);
-        }
-
-        //TODO: put in a debug simulation of some sort
-        for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
-        {
-            ImGui_PushIDInt(i);
-            Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
-            ImGui_ComboChar("unit name", (int*)&spawn_info->unit_name_to_set_position, Character_Name_enum_string,
-                            ARRAYSIZE(Character_Name_enum_string));
-
-            Madness_Capsule2* capsule2 = &spawn_info->capsule2;
-            ImGui_transform(&capsule2->transform);
-            ImGui_DragFloat("radius", &capsule2->radius);
-            ImGui_DragFloat("half extent", &capsule2->half_height);
-
-
-            ImGui_Separator();
-            ImGui_PopID();
-        }
-    }
-    ImGui_End();
 }
 
 
@@ -1640,6 +1618,43 @@ void editor_material_editor(Editor* editor)
     ImGui_End();
 }
 
+void editor_battle_spot(Editor* editor)
+{
+    ImGui_Begin("Unit Battle Spots", 0, 0);
+    {
+        Scene* scene = editor->asset_system->scene;
+
+        if (ImGui_Button("Move Characters To Start Position"))
+        {
+            units_set_to_scene_position(editor->game);
+        }
+
+        //TODO: put in a debug simulation of some sort
+        for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
+        {
+            ImGui_PushIDInt(i);
+            Scene_Unit_Battle_Spot* spawn_info = &scene->unit_battle_spot[i];
+            ImGui_ComboChar("unit name", (int*)&spawn_info->unit_name_to_set_position, Character_Name_enum_string,
+                            ARRAYSIZE(Character_Name_enum_string));
+
+            Battle_Spot_Type* spot_type = &scene->unit_battle_spot[i].battle_spot_type;
+            ImGui_ComboChar("Spot Type", (int*)spot_type, Battle_Spot_Type_enum_string,
+                            ARRAYSIZE(Battle_Spot_Type_enum_string));
+
+
+            Madness_Capsule2* capsule2 = &spawn_info->capsule2;
+            ImGui_transform(&capsule2->transform);
+            ImGui_DragFloat("radius", &capsule2->radius);
+            ImGui_DragFloat("half extent", &capsule2->half_height);
+
+
+            ImGui_Separator();
+            ImGui_PopID();
+        }
+    }
+    ImGui_End();
+}
+
 
 void editor_audio_view(Editor* editor)
 {
@@ -1707,7 +1722,8 @@ void editor_ui_reflection_ability_view(Editor* editor)
 
 void editor_lights_view(Editor* editor)
 {
-    Vulkan_Light_System* light_system = editor->renderer->vulkan_light_system;
+    Light_System* light_system = &editor->asset_system->light_system;
+
 
     ImGui_SetWindowPos((ImVec2){400, 50}, ImGuiCond_FirstUseEver);
     ImGui_Begin("Lights", 0, 0);

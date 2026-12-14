@@ -59,6 +59,19 @@ Unit* unit_create(Madness_Pulse_Game* game, Character_Name character_name)
     const char* skinned_mesh_path = character_name_to_mesh_path[character_name];
     asset_load_skmesh_path(game->asset_system, skinned_mesh_path, &unit->unit_mesh_handle);
 
+    //lets grab a camera for testing and set it as the main camera
+    unit->camera_count = 0;
+    unit->cameras[unit->camera_count] = camera_system_acquire(&game->asset_system->camera_system);
+    unit->camera_count++;
+    game->current_camera_view = unit->cameras[0]; //TODO: testing
+
+
+
+    // scene_get_transform(game->asset_system->scene, game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle.handle].transform_handle);
+    //NOTE: cameras dont have transforms
+    //transform_set_parent(unit->cameras[unit->camera_count].handle, unit->cameras[unit->camera_count].handle);
+
+
 
     /*switch (character_name)
     {
@@ -139,8 +152,6 @@ Unit* unit_minion_create(Madness_Pulse_Game* game, Character_Name character_name
 
     return unit;
 }
-
-
 
 
 #endif

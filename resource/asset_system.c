@@ -33,6 +33,9 @@ Asset_System* asset_system_init(Memory_System* memory_system, Reflection_Registr
                                                                      MEMORY_SUBSYSTEM_RESOURCE, "asset scratch");
 
 
+    //lights
+    light_system_init(&asset_system->light_system, memory_system);
+
     //texture memory
     asset_system->texture_allocator = memory_system_heap_allocator_create(
         memory_system, MAX_TEXTURE_MEMORY_CPU, MEMORY_SUBSYSTEM_TEXTURE, "texture");
@@ -52,10 +55,13 @@ Asset_System* asset_system_init(Memory_System* memory_system, Reflection_Registr
                                                        MEMORY_SUBSYSTEM_TEXTURE);
     texture_system_init(asset_system, asset_system->texture_system, memory_system);
 
-    camera_system_init(&asset_system->camera_system, CAMERA_COUNT, memory_system);
 
-
+    //scene
     asset_system->scene = scene_init(memory_system);
+
+    //camera
+    camera_system_init(&asset_system->camera_system, CAMERA_COUNT, asset_system->scene, memory_system);
+
 
     asset_system->shader_system = memory_system_alloc(memory_system, sizeof(Shader_System),
                                                       MEMORY_SUBSYSTEM_RESOURCE);
@@ -119,7 +125,8 @@ bool asset_system_generate_render_packet(Asset_System* asset_system)
     material_system_render_packet(asset_system->material_system, asset_system->render_packet);
     shader_system_render_packet(asset_system->shader_system, asset_system->render_packet);
 
-
+    //Lights
+    asset_system->render_packet->lights_packet = light_system_generate_render_packet(&asset_system->light_system);
     //scene
     asset_system->render_packet->scene_packet.scene = asset_system->scene;
     asset_system->render_packet->scene_packet.render_camera = camera_system_get(&asset_system->camera_system, asset_system->scene->main_camera);

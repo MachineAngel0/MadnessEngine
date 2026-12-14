@@ -23,6 +23,10 @@ Buffer_Frame_Handle vulkan_buffer_create_frame(Renderer* renderer, Buffer_System
                                                Vulkan_Buffer_Type buffer_type,
                                                u64 buffer_size);
 
+void vulkan_buffer_resize(Renderer* renderer, Buffer_Handle buffer_handle, u64 new_size);
+void vulkan_buffer_frame_resize(Renderer* renderer, Buffer_Frame_Handle buffer_handle, u64 new_size);
+
+
 
 bool vulkan_buffer_destroy(Renderer* renderer, Buffer_Handle handle);
 bool vulkan_buffer_destroy_frame(Renderer* renderer, Buffer_Frame_Handle handle);

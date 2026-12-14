@@ -1,7 +1,5 @@
 #editor state
-views[bool][17]:
-- false
-- false
+views[bool][18]:
 - false
 - false
 - false
@@ -10,6 +8,9 @@ views[bool][17]:
 - false
 - false
 - true
+- true
+- false
+- false
 - false
 - false
 - false

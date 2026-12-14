@@ -183,6 +183,55 @@ Buffer_Frame_Handle vulkan_buffer_create_frame(Renderer* renderer, Buffer_System
     return out_handle;
 }
 
+void vulkan_buffer_resize(Renderer* renderer, Buffer_Handle buffer_handle, u64 new_size)
+{
+    //TODO: this itself is going to cause this whole system a rewrite
+    MASSERT(new_size > 0);
+    Buffer_System* buffer_system = renderer->buffer_system;
+    Vulkan_Buffer* old_buffer = vulkan_buffer_get(renderer, buffer_handle);
+
+    MASSERT(new_size > old_buffer->capacity);
+
+    //create a new buffer, copy the data over, then free the old buffer
+
+    //TODO: this is wrong, it should use the old position, also if we have to allocate a new buffer, a pool allocator would be better for this
+    Vulkan_Buffer* new_buffer = &buffer_system->static_buffers[buffer_system->buffer_current_count];
+    _vulkan_buffer_create_internal_new(renderer, old_buffer->type, new_size, new_buffer);
+    buffer_system->buffer_current_count++;
+    buffer_system->buffers_size += (old_buffer->capacity - new_size);
+
+
+    //copy data over
+    VkBufferCopy2 buffer_copy2 = {
+        .sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2,
+        .pNext = 0,
+        .srcOffset = 0,
+        .dstOffset = 0,
+        // .size = VK_WHOLE_SIZE, // im not sure if this is allowed
+        .size = old_buffer->capacity,
+    };
+    VkCopyBufferInfo2 copy_info = {
+        .sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2,
+        .pNext = 0,
+        .srcBuffer = old_buffer->handle,
+        .dstBuffer = new_buffer->handle,
+        .regionCount = 1,
+        .pRegions = &buffer_copy2,
+    };
+    vkCmdCopyBuffer2(renderer->queue_system->graphics_render_queue.graphics_command_buffer[0].handle, &copy_info);
+
+    //TODO: perform this async, using a timeline semaphore, when done we replace buffer contents at the location before use
+    vkDeviceWaitIdle(renderer->logical_device);
+
+    vulkan_buffer_free(renderer, old_buffer);
+
+}
+
+void vulkan_buffer_frame_resize(Renderer* renderer, Buffer_Frame_Handle buffer_handle, u64 new_size)
+{
+
+}
+
 bool vulkan_buffer_destroy(Renderer* renderer, Buffer_Handle handle)
 {
     MASSERT_FALSE();

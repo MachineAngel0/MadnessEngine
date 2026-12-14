@@ -26,7 +26,7 @@ Scene* scene_init(Memory_System* memory_system)
     scene->entity_id = 1;
 
 
-    scene->transform_count = 0;
+    scene->transform_count = 1;
     for (int i = 0; i < MAX_TRANSFORM_COUNT; ++i)
     {
         transform_set_default(&scene->transforms[i]);
@@ -34,11 +34,10 @@ Scene* scene_init(Memory_System* memory_system)
 
     for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
     {
-        Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
+        Scene_Unit_Battle_Spot* spawn_info = &scene->unit_battle_spot[i];
 
         Madness_Capsule2* capsule2 = &spawn_info->capsule2;
         capsule2_default_init(capsule2);
-
     }
 
 
@@ -75,31 +74,29 @@ void scene_update(Scene* scene, float dt)
         scene->world_transforms[i] = transform_get_world(&scene->transforms[i]);
     }
 
-    //TODO: move into a debug simulation function
-    //debug draw
-    for (u32 i = 0; i < SCENE_UNIT_SPAWN_COUNT; i++)
-    {
-        Scene_Unit_Spawn_Info* spawn_info = &scene->unit_spawn_information[i];
-        debug_draw_capsule2(spawn_info->capsule2.transform.position, spawn_info->capsule2.transform.rotation, spawn_info->capsule2.radius,
-                            spawn_info->capsule2.half_height, COLOR4_ORANGE);
-    }
+
 
 
 }
 
-bool scene_get_new_transform(Scene* scene, Transform_Handle* transform_handle)
+Transform_Handle scene_transform_acquire(Scene* scene)
 {
     MASSERT(scene);
-    *transform_handle = (Transform_Handle){
+    if (scene->transform_count >= MAX_TRANSFORM_COUNT)
+    {
+        FATAL("OUT OF TRANSFORMS");
+        return  (Transform_Handle){INVALID_HANDLE,INVALID_HANDLE};
+    }
+
+    Transform_Handle out_transform =  (Transform_Handle){
         .handle = scene->transform_count,
         .gen = 0,
     };
 
-
-    scene->transforms[scene->transform_count];
+    transform_set_default(&scene->transforms[scene->transform_count]);
     scene->transform_count++;
 
-    return true;
+    return out_transform;
 }
 
 Transform* scene_get_transform(Scene* scene, Transform_Handle handle)
@@ -114,10 +111,38 @@ void scene_set_main_camera(Scene* scene, const Camera_Handle camera_handle)
 }
 
 
-void scene_save(Scene* scene)
+void scene_save(Asset_System* asset_system, Scene* scene)
 {
     FILE* fptr = fopen(string_to_c_string(scene->scene_name), "wb");
+    if (!fptr)
+    {
+        WARN("SCENE SAVE: FAILED TO OPEN FILE");
+        return;
+    }
 
+
+    Scene_File_Header file_header = {
+        .version = SCENE_FILE_VERSION,
+        .magic_number = SCENE_FILE_MAGIC_NUMBER,
+    };
+
+    fwrite(&file_header, sizeof(Scene_File_Header), 1, fptr);
+
+    fwrite(&scene->unit_battle_spot, sizeof(scene->unit_battle_spot), 1, fptr);
+
+    // fwrite(&scene->camera, sizeof(u32), 1, fptr);
+
+    fwrite(&asset_system->light_system.directional_light_count, sizeof(u32), 1, fptr);
+    fwrite(&asset_system->light_system.spot_light_count, sizeof(u32), 1, fptr);
+    fwrite(&asset_system->light_system.point_light_count, sizeof(u32), 1, fptr);
+
+    fwrite(&scene->scene_mesh_count, sizeof(u32), 1, fptr);
+    fwrite(&scene->scene_skinned_mesh_count, sizeof(u32), 1, fptr);
+
+    //write out data
+
+
+    fclose(fptr);
 
 }
 

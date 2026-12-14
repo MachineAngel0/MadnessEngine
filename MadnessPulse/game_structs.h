@@ -1181,6 +1181,7 @@ typedef struct Ability_Flag_List_Component
 
 typedef struct Unit
 {
+
     Character_Type character_type;
     Character_Name name;
     Character_State character_state;
@@ -1203,8 +1204,13 @@ typedef struct Unit
     Ability_Flag_List_Component special_ability_flag_list_component;
 
 
+    //TODO:
+    // can be used for battle stuff, cutscenes, or animations
+    u32 camera_count;
+    Camera_Handle cameras[4]; // maybe increase to 8 if needed
+
     /*
-    //TODO: this should just transforms
+    //TODO: this should just be transforms
     //VFX Component
 
     UNiagaraComponent* VFX_Buff;
@@ -1228,9 +1234,11 @@ typedef struct Unit
 
 
     //pop up locations
+    //TODO: parent to the mesh
     Transform_Handle pop_up_transform;
 
     //vfx locations
+    //TODO: parent to the mesh
     Transform_Handle vfx_buff_transform;
     Transform_Handle vfx_damage_transform;
     Transform_Handle vfx_fusion_transform;
@@ -1328,6 +1336,8 @@ typedef struct Command
 
     //TODO: figure this out when you have an animation system in place
     // FQueueTimer QueueTimer;
+
+    // float duration;
 
     // void ExecuteNextAction();
     // void StartQueueTimer();

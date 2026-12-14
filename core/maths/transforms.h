@@ -15,13 +15,7 @@ typedef struct Transform
     struct Transform* parent;
 } Transform;
 
-typedef struct Transform_SOA
-{
-    vec3s* position;
-    versors* rotation;
-    vec3s* scale;
-    mat4s* local;
-} Transform_SOA;
+
 
 
 

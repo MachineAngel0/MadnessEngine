@@ -1,4 +1,3 @@
-#pragma once
 #include <stddef.h>
 #include "runtime_registry.h"
 #include "../resource/resource_types.h"
@@ -33,12 +32,12 @@ const char* Texture_Type_enum_string[] = {
 };
 
 const char* Texture_Format_enum_string[] = {
-	[Texture_Format_Default]= "Texture_Format_Default", 
+	[TEXTURE_FORMAT_DEFAULT]= "Texture_Format_Default",
 };
 
 const char* Texture_Filter_enum_string[] = {
-	[Texture_Filter_Nearest]= "Texture_Filter_Nearest", 
-	[Texture_Filter_Linear]= "Texture_Filter_Linear", 
+	[TEXTURE_FILTER_NEAREST]= "Texture_Filter_Nearest",
+	[TEXTURE_FILTER_LINEAR]= "Texture_Filter_Linear",
 };
 
 const char* Texture_Wrap_enum_string[] = {
@@ -82,12 +81,48 @@ const char* Mesh_PBR_Flags_enum_string[] = {
 	"MESH_PIPELINE_ENUM_MAX", 
 };
 
+const char* Light_Type_enum_string[] = {
+	[LIGHT_TYPE_DIRECTIONAL]= "LIGHT_TYPE_DIRECTIONAL", 
+	[LIGHT_TYPE_POINT]= "LIGHT_TYPE_POINT", 
+	[LIGHT_TYPE_SPOT]= "LIGHT_TYPE_SPOT", 
+	[LIGHT_TYPE_AREA]= "LIGHT_TYPE_AREA", 
+};
 
+const char* Camera_Movement_enum_string[] = {
+	[CAMERA_MOVEMENT_FORWARD]= "CAMERA_MOVEMENT_FORWARD", 
+	[CAMERA_MOVEMENT_BACKWARD]= "CAMERA_MOVEMENT_BACKWARD", 
+	[CAMERA_MOVEMENT_LEFT]= "CAMERA_MOVEMENT_LEFT", 
+	[CAMERA_MOVEMENT_RIGHT]= "CAMERA_MOVEMENT_RIGHT", 
+};
+
+const char* Camera_Type_enum_string[] = {
+	[CAMERA_TYPE_FPS]= "CAMERA_TYPE_FPS",
+	[CAMERA_TYPE_FREELOOK]= "CAMERA_TYPE_FREELOOK", 
+	[CAMERA_TYPE_3D_PERSON]= "CAMERA_TYPE_3D_PERSON", 
+	[CAMERA_TYPE_FIXED]= "CAMERA_TYPE_FIXED", 
+	[CAMERA_TYPE_ETC]= "CAMERA_TYPE_ETC", 
+};
 
 const char* Index_Type_enum_string[] = {
 	[INDEX_TYPE_U16]= "INDEX_TYPE_U16", 
 	[INDEX_TYPE_U32]= "INDEX_TYPE_U32", 
 };
+
+const char* Battle_Spot_Type_enum_string[] = {
+	[Battle_Spot_Type_PLAYER]= "Battle_Spot_Type_PLAYER", 
+	[Battle_Spot_Type_ENEMY]= "Battle_Spot_Type_ENEMY", 
+	[Battle_Spot_Type_DECISION_SPOT_PLAYER]= "Battle_Spot_Type_DECISION_SPOT_PLAYER", 
+	[Battle_Spot_Type_DECISION_SPOT_ENEMY]= "Battle_Spot_Type_DECISION_SPOT_ENEMY", 
+};
+
+const char* Camera_Tag_enum_string[] = {
+	[CAMERA_TAG_NOTHING]= "CAMERA_TAG_NOTHING",
+	[CAMERA_TAG_DECISION_SPOT]= "CAMERA_TAG_DECISION_SPOT",
+	[CAMERA_TAG_PLAYER_VIEW]= "CAMERA_TAG_PLAYER_VIEW",
+	[CAMERA_TAG_ENEMY_VIEW]= "CAMERA_TAG_ENEMY_VIEW",
+	[CAMERA_TAG_ENEMY_VIEW]= "CAMERA_TAG_ALL_VIEW",
+};
+
 
 void generate_runtime_enums_resources(Reflection_Registry* reflection_registry)
 {
@@ -181,7 +216,35 @@ void generate_runtime_enums_resources(Reflection_Registry* reflection_registry)
 	};
 	reflection_registry_add_enums(reflection_registry, Mesh_PBR_Flags_enum);
 
+	const Reflection_Runtime_Enum Light_Type_enum =
+	{
+		.name = "Light_Type",
+		.enum_names = Light_Type_enum_string,
+		.count = 4,
+		.type = Reflection_Enum_Type_Normal,
+		.bitflag_values = NULL, //filled in the function if applicable
+	};
+	reflection_registry_add_enums(reflection_registry, Light_Type_enum);
 
+	const Reflection_Runtime_Enum Camera_Movement_enum =
+	{
+		.name = "Camera_Movement",
+		.enum_names = Camera_Movement_enum_string,
+		.count = 4,
+		.type = Reflection_Enum_Type_Normal,
+		.bitflag_values = NULL, //filled in the function if applicable
+	};
+	reflection_registry_add_enums(reflection_registry, Camera_Movement_enum);
+
+	const Reflection_Runtime_Enum Camera_Type_enum =
+	{
+		.name = "Camera_Type",
+		.enum_names = Camera_Type_enum_string,
+		.count = 7,
+		.type = Reflection_Enum_Type_Normal,
+		.bitflag_values = NULL, //filled in the function if applicable
+	};
+	reflection_registry_add_enums(reflection_registry, Camera_Type_enum);
 
 	const Reflection_Runtime_Enum Index_Type_enum =
 	{
@@ -192,5 +255,15 @@ void generate_runtime_enums_resources(Reflection_Registry* reflection_registry)
 		.bitflag_values = NULL, //filled in the function if applicable
 	};
 	reflection_registry_add_enums(reflection_registry, Index_Type_enum);
+
+	const Reflection_Runtime_Enum Battle_Spot_Type_enum =
+	{
+		.name = "Battle_Spot_Type",
+		.enum_names = Battle_Spot_Type_enum_string,
+		.count = 4,
+		.type = Reflection_Enum_Type_Normal,
+		.bitflag_values = NULL, //filled in the function if applicable
+	};
+	reflection_registry_add_enums(reflection_registry, Battle_Spot_Type_enum);
 
 }

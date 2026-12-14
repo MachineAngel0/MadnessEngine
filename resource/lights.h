@@ -4,23 +4,14 @@
 #include "resource_types.h"
 
 
-typedef struct Light_System
-{
-    //each type is an array of them
-    Directional_Light* directional_lights;
-    u32 directional_light_count;
-
-    Point_Light* point_lights;
-    u32 point_light_count;
-
-    Spot_Light* spot_lights;
-    u32 spot_light_count;
-
-}Light_System;
-
-Light_System* light_system_init(Asset_System* asset_system, Memory_System* memory_system);
+#define LIGHT_DIRECTIONAL_MAX 2
+#define LIGHT_SPOT_MAX 64
+#define LIGHT_POINT_MAX 64
 
 
+bool light_system_init(Light_System* light_system, Memory_System* memory_system);
+
+Render_Packet_Lights light_system_generate_render_packet(Light_System* light_system);
 
 void directional_light_init(Directional_Light* light);
 

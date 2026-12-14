@@ -438,17 +438,6 @@ typedef struct global_descriptor_sets
 
 typedef struct Vulkan_Light_System
 {
-    //each type is an array of them
-    Directional_Light* directional_lights;
-    u32 directional_light_count;
-
-    Point_Light* point_lights;
-    u32 point_light_count;
-
-    Spot_Light* spot_lights;
-    u32 spot_light_count;
-
-
     Buffer_Frame_Handle directional_light_ssbo_handle;
     Buffer_Frame_Handle directional_light_shadow_ssbo_handle;
 

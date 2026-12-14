@@ -3,7 +3,6 @@
 #include <stdbool.h>
 
 #include "game_constants.h"
-#include "ui_madness.h"
 #include "memory/memory_system.h"
 
 typedef enum Editor_UI_Views
@@ -18,6 +17,7 @@ typedef enum Editor_UI_Views
     EDITOR_UI_VIEW_SCENE,
     EDITOR_UI_VIEW_LIGHTS,
     EDITOR_UI_VIEW_CAMERA,
+    EDITOR_UI_VIEW_BATTLE_SPOT,
     EDITOR_UI_VIEW_TEXTURE_VIEWER,
     EDITOR_UI_VIEW_ANIMATION,
     EDITOR_UI_VIEW_ASSET_METADATA,
@@ -42,6 +42,7 @@ const char* Editor_UI_State_ENUM_String[EDITOR_UI_VIEW_MAX] = {
     [EDITOR_UI_VIEW_SCENE] = "Scene View",
     [EDITOR_UI_VIEW_LIGHTS] = "Lights",
     [EDITOR_UI_VIEW_CAMERA] = "Camera",
+    [EDITOR_UI_VIEW_BATTLE_SPOT] = "Battle Spots",
     [EDITOR_UI_VIEW_TEXTURE_VIEWER] = "Texture View",
     [EDITOR_UI_VIEW_ANIMATION] = "Animation View",
     [EDITOR_UI_VIEW_ASSET_METADATA] = "Asset Metadata View",
@@ -59,6 +60,8 @@ const char* Editor_UI_State_ENUM_String[EDITOR_UI_VIEW_MAX] = {
 typedef struct Editor_Serialization
 {
     bool views[EDITOR_UI_VIEW_MAX];
+
+
 } Editor_Serialization;
 
 typedef struct Editor
@@ -140,6 +143,7 @@ void editor_madness_ui_debug(Editor* editor);
 void editor_scene_view(Editor* editor);
 void editor_lights_view(Editor* editor);
 void editor_camera_view(Editor* editor);
+void editor_battle_spot(Editor* editor);
 void editor_texture_view(Editor* editor);
 void editor_meta_data_view(Editor* editor);
 void editor_engine_stats(Editor* editor);

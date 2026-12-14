@@ -17,6 +17,7 @@
 
 //////// STRUCT SHAPES ////////
 
+
 //2d circle
 typedef struct Madness_Circle
 {

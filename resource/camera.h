@@ -11,12 +11,14 @@
 // bool camera_keyboard_event(u16 code, void* sender, void* listener_inst, event_context context);
 
 
-bool camera_system_init(Camera_System* camera_system, u32 camera_count, Memory_System* memory_system);
+bool camera_system_init(Camera_System* camera_system, u32 camera_count, Scene* scene, Memory_System* memory_system);
 bool camera_system_shutdown(Camera_System* camera_system, Memory_System* memory_system);
 
-bool camera_system_update(const Camera_System* camera_system, const float dt);
+void camera_system_update(const Camera_System* camera_system, const float dt);
 
-Camera_Handle camera_system_get_new(const Camera_System* camera_system);
+Camera_Handle camera_system_acquire(const Camera_System* camera_system);
+void camera_system_release(const Camera_System* camera_system, Camera_Handle handle);
+
 Camera* camera_system_get(const Camera_System* camera_system, Camera_Handle handle);
 
 
@@ -46,6 +48,24 @@ mat4s camera_get_projection(Camera* cam, float width, float height);
 
 void camera_render_ui_info(Camera* camera);
 
+
+
+//
+typedef struct Camera_Look_At_Interpolation
+{
+    vec3s look_at_location;
+    float time_left;
+    float inter_speed;
+    //TODO: interpolation/easing type
+}Camera_Look_At_Interpolation;
+
+void camera_look_at_instant(Camera* camera, vec3 look_at_location);
+void camera_look_at(Camera* camera, vec3 look_at_location, float interpolation_duration);
+
+
+//TODO:
+void camera_serialize(Camera* camera);
+void camera_deserialize(Camera* camera);
 
 /*
 void camera_update_view_matrix(camera* out_camera)

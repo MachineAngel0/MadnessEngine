@@ -22,9 +22,13 @@
 
 #include "particle_system.h"
 
+
 #include "material_types.h"
 
 #include "scene.h"
+
+#include "debug_simulation.h"
+
 
 #include "sort_key.h"
 

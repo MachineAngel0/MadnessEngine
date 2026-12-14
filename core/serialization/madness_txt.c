@@ -33,8 +33,6 @@ Madness_Txt_Handle madness_txt_object_create(Madness_txt* txt, const char* name)
 }
 
 
-
-
 Madness_Txt_Handle madness_txt_schema_create(Madness_txt* txt, const char* name)
 {
     madness_txt_object* object = &txt->objects[txt->object_count++];
@@ -232,7 +230,7 @@ void madness_txt_schema_write(Madness_txt* txt, Madness_Txt_Handle* object_handl
                 fwrite(str, strlen(str), 1, fptr);
                 break;
             case REFLECTION_TYPE_BOOL:
-                bool state= *(bool*)struct_pos;
+                bool state = *(bool*)struct_pos;
                 if (state)
                 {
                     fwrite("true", strlen("true"), 1, fptr);
@@ -374,9 +372,9 @@ void madness_txt_schema_read(Madness_txt* txt, Madness_Txt_Handle* handle, void*
                  value_str, (unsigned)sizeof(value_str),
                  array_count, (unsigned)sizeof(array_count)) == 3)*/
         if (sscanf(line, "%127[^[][%31[^]]][%31[^]]:",
-                 field_name,
-                 value_str,
-                 array_count) == 3)
+                   field_name,
+                   value_str,
+                   array_count) == 3)
         {
             DEBUG("arr")
             DEBUG("field name: %s", field_name)
@@ -404,8 +402,8 @@ void madness_txt_schema_read(Madness_txt* txt, Madness_Txt_Handle* handle, void*
             {
                 //the auto formatter makes me have to check for all white spaces like this
                 // NOTE: a better solution is to just skip all the white space first
-                if (line[0] == '-' || (line[0] == ' '  && line[1] == '-')
-                    || ((line[0] == ' '  && line[1] == ' ' && line[2] == '-')))
+                if (line[0] == '-' || (line[0] == ' ' && line[1] == '-')
+                    || ((line[0] == ' ' && line[1] == ' ' && line[2] == '-')))
                 {
                     int i = 1;
                     char field_data[128];
@@ -499,10 +497,25 @@ void madness_txt_schema_read(Madness_txt* txt, Madness_Txt_Handle* handle, void*
                     case REFLECTION_TYPE_PATH_STRING:
                         break;
                     case REFLECTION_TYPE_VEC2:
+                        vec2s vec2_num= {0};
+                        vec2_num.x = c_string_to_float(field_data);
+                        vec2_num.y = c_string_to_float(field_data + sizeof(f32));
+                        memcpy(struct_pos, &vec2_num, sizeof(vec2s));
                         break;
                     case REFLECTION_TYPE_VEC3:
+                        vec3s vec3_num= {0};
+                        vec3_num.x = c_string_to_float(field_data);
+                        vec3_num.y = c_string_to_float(field_data + sizeof(f32));
+                        vec3_num.z = c_string_to_float(field_data + (sizeof(f32) * 2));
+                        memcpy(struct_pos, &vec3_num, sizeof(vec3s));
                         break;
                     case REFLECTION_TYPE_VEC4:
+                        vec4s vec4_num = {0};
+                        vec4_num.x = c_string_to_float(field_data);
+                        vec4_num.y = c_string_to_float(field_data + sizeof(f32));
+                        vec4_num.z = c_string_to_float(field_data + (sizeof(f32) * 2));
+                        vec4_num.w = c_string_to_float(field_data + (sizeof(f32) * 3));
+                        memcpy(struct_pos, &vec4_num, sizeof(vec4s));
                         break;
                     case REFLECTION_TYPE_MAT3:
                         break;
@@ -512,7 +525,7 @@ void madness_txt_schema_read(Madness_txt* txt, Madness_Txt_Handle* handle, void*
                         break;
                     }
                 }
-                    struct_pos += reflection_type_get_size(cur->type);
+                struct_pos += reflection_type_get_size(cur->type);
 
                 //write out the data
 
@@ -559,6 +572,4 @@ void madness_txt_test_schema(Madness_txt* txt)
 
     schema_test empty_schema = {0};
     madness_txt_schema_read(txt, &handle, &empty_schema, "../core/serialization/madness_txt_scheme_test_write.yaml");
-
-
 }

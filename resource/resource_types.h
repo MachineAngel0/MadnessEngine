@@ -366,14 +366,14 @@ typedef enum Texture_Type
 typedef enum Texture_Format
 {
     //TODO: when you figure it out properly
-    Texture_Format_Default,
+    TEXTURE_FORMAT_DEFAULT,
     // Texture_Format_Default,
 } Texture_Format;
 
 typedef enum Texture_Filter
 {
-    Texture_Filter_Nearest,
-    Texture_Filter_Linear,
+    TEXTURE_FILTER_NEAREST,
+    TEXTURE_FILTER_LINEAR,
 } Texture_Filter;
 
 
@@ -918,11 +918,16 @@ typedef enum Camera_Movement
     CAMERA_MOVEMENT_RIGHT
 } Camera_Movement;
 
+typedef enum Camera_Perspective_Type
+{
+    CAMERA_PERSPECTIVE_TYPE_PERSPECTIVE,
+    CAMERA_PERSPECTIVE_TYPE_ORTHOGRPAHIC,
+}Camera_Perspective_Type;
+
 typedef enum Camera_Type
 {
     //temp until we figure it out properly
-    CAMERA_TYPE_PERSPECTIVE,
-    CAMERA_TYPE_ORTHO,
+
     CAMERA_TYPE_FPS,
     CAMERA_TYPE_FREELOOK,
     CAMERA_TYPE_3D_PERSON,
@@ -930,11 +935,21 @@ typedef enum Camera_Type
     CAMERA_TYPE_ETC,
 } Camera_Type;
 
+typedef enum Camera_Tag
+{
+    //temp until we figure it out properly
+    CAMERA_TAG_NOTHING,
+    CAMERA_TAG_DECISION_SPOT,
+    CAMERA_TAG_PLAYER_VIEW,
+    CAMERA_TAG_ENEMY_VIEW,
+    CAMERA_TAG_ALL_VIEW,
+} Camera_Tag;
+
 
 typedef struct Camera
 {
-    vec3s rotation;
-    vec3s pos;
+    Transform_Handle transform_handle;
+    Transform* transform; // euler rotations:  x - pitch, y - yaw, z - roll
 
     float rotation_speed;
     float move_speed;
@@ -947,10 +962,10 @@ typedef struct Camera
     mat4s projection;
     mat4s view;
 
-    //fps
-    float pitch;
-    float yaw;
 
+    Camera_Perspective_Type perspective_type;
+    Camera_Type type;
+    Camera_Tag tag;
     // OPTIMIZE: can pack into a bitflags, if more flags are needed
     bool is_free;
     bool uses_input;
@@ -1129,6 +1144,7 @@ typedef struct Camera_System
     u32 camera_count;
     Camera* cameras;
 
+
     Camera_Handle default_invalid_handle;
 
     //NOTE: there aren't many cameras so a switch for each type would probably be fast enough
@@ -1172,6 +1188,18 @@ typedef struct Material_Record
     u64 size;
 } Material_Record;
 
+typedef struct Light_System
+{
+    Directional_Light* directional_lights;
+    u32 directional_light_count;
+
+    Point_Light* point_lights;
+    u32 point_light_count;
+
+    Spot_Light* spot_lights;
+    u32 spot_light_count;
+
+}Light_System;
 
 //SPRITE
 typedef struct Sprite_System
@@ -1278,17 +1306,25 @@ typedef struct Scene_Skinned_Mesh_Instance
     Material_Handle* material_override_handles;
 } Scene_Skinned_Mesh_Instance;
 
-typedef struct Scene_Unit_Spawn_Info
+
+typedef enum Battle_Spot_Type
+{
+    Battle_Spot_Type_PLAYER,
+    Battle_Spot_Type_ENEMY,
+    Battle_Spot_Type_DECISION_SPOT_PLAYER,
+    Battle_Spot_Type_DECISION_SPOT_ENEMY,
+} Battle_Spot_Type;
+
+typedef struct Scene_Unit_Battle_Spot
 {
     // bool lock_position;//TODO: would be a nice to have
 
-    // Mesh_Handle mesh_handle; //
-    //draw a debug object like a sphere or even a sprite instead of a mesh
+    Battle_Spot_Type battle_spot_type; // mainly for debug and can be used for faster querying
     Character_Name unit_name_to_set_position; // which unit this spot is for
 
     //NOTE: stores the transform and these are not parented to anything and do not need to be part of the transform array
     Madness_Capsule2 capsule2;
-} Scene_Unit_Spawn_Info;
+} Scene_Unit_Battle_Spot;
 
 
 typedef struct Scene
@@ -1321,13 +1357,6 @@ typedef struct Scene
     // Transform* static_transform;
     // Transform* dynamic_transform;
 
-    u32 directional_light_count;
-    u32 spot_light_count;
-    u32 point_light_count;
-
-    Directional_Light* directional_light;
-    Spot_Light* spot_light;
-    Point_Light* point_light;
 
 
     Camera_Handle main_camera; //camera used by the renderer
@@ -1335,18 +1364,18 @@ typedef struct Scene
     //DEBUG SCENE
 
 #define SCENE_UNIT_SPAWN_COUNT 8
-    Scene_Unit_Spawn_Info unit_spawn_information[SCENE_UNIT_SPAWN_COUNT];
+    Scene_Unit_Battle_Spot unit_battle_spot[SCENE_UNIT_SPAWN_COUNT];
 } Scene;
 
 
-struct Scene_System
+typedef struct Scene_System
 {
     Scene* scene;
     u32 scene_count;
 
     //for the renderer to know what to render
     u32 current_scene_idx;
-};
+}Scene_System;
 
 
 typedef struct Mesh_System
@@ -1492,6 +1521,20 @@ typedef struct Render_Packet_3D_Scene
     ARRAY_TYPE(mat4)* skinned_matrix;
 } Render_Packet_3D_Scene;
 
+
+typedef struct Render_Packet_Lights
+{
+    Directional_Light* directional_lights;
+    u32 directional_light_count;
+
+    Point_Light* point_lights;
+    u32 point_light_count;
+
+    Spot_Light* spot_lights;
+    u32 spot_light_count;
+
+} Render_Packet_Lights;
+
 typedef struct Render_Packet_Material
 {
     u8* material_buffer;
@@ -1554,6 +1597,7 @@ typedef struct Render_Packet
     Chaos_UI_Render_Packet chaos_ui_render_packet;
 
     Render_Packet_3D_Scene scene_packet;
+    Render_Packet_Lights lights_packet;
     Render_Packet_Particle particle_packet;
 
     Render_Packet_Material material_packet;
@@ -1615,6 +1659,7 @@ typedef struct Asset_System
     Mesh_System* mesh_system;
 
     Camera_System camera_system;
+    Light_System light_system;
 
     Scene* scene;
 

@@ -2,7 +2,7 @@
 #include "math_lib.h"
 
 
-bool camera_system_init(Camera_System* camera_system, u32 camera_count, Memory_System* memory_system)
+bool camera_system_init(Camera_System* camera_system, u32 camera_count, Scene* scene, Memory_System* memory_system)
 {
     camera_system->camera_count = camera_count;
     camera_system->cameras =
@@ -14,16 +14,22 @@ bool camera_system_init(Camera_System* camera_system, u32 camera_count, Memory_S
     {
         camera_init(&camera_system->cameras[i]);
         camera_system->cameras[i].is_free = true;
+        camera_system->cameras[i].tag = CAMERA_TAG_NOTHING;
+
+        camera_system->cameras[i].transform_handle = scene_transform_acquire(scene);
+        camera_system->cameras[i].transform = scene_get_transform(scene, camera_system->cameras[i].transform_handle);
     }
+    return true;
 }
 
 bool camera_system_shutdown(Camera_System* camera_system, Memory_System* memory_system)
 {
     //TODO: hookit up and free the cameras
-    MASSERT_FALSE();
+    MASSERT_FALSE()
+    return true;
 }
 
-bool camera_system_update(const Camera_System* camera_system, const float dt)
+void camera_system_update(const Camera_System* camera_system, const float dt)
 {
     for (u32 i = 0; i < camera_system->camera_count; i++)
     {
@@ -31,7 +37,7 @@ bool camera_system_update(const Camera_System* camera_system, const float dt)
     }
 }
 
-Camera_Handle camera_system_get_new(const Camera_System* camera_system)
+Camera_Handle camera_system_acquire(const Camera_System* camera_system)
 {
     for (u32 i = 1; i < camera_system->camera_count; i++)
     {
@@ -45,21 +51,39 @@ Camera_Handle camera_system_get_new(const Camera_System* camera_system)
     return (Camera_Handle){INVALID_HANDLE};
 }
 
+void camera_system_release(const Camera_System* camera_system, Camera_Handle handle)
+{
+    if (handle.handle == 0 ||
+     handle.handle >= camera_system->camera_count)
+    {
+        M_ERROR("INVALID CAMERA HANDLE");
+        return;
+    }
+
+    //TODO: maybe bump a generation here if needed
+    Camera* camera = &camera_system->cameras[handle.handle];
+    camera->is_free = true;
+}
+
 Camera* camera_system_get(const Camera_System* camera_system, const Camera_Handle handle)
 {
-    if (handle.handle == 0)
+    if (handle.handle == 0 ||
+       handle.handle >= camera_system->camera_count)
     {
-        M_ERROR("INVALID CAMERA HANDLE")
+        M_ERROR("INVALID CAMERA HANDLE");
         return &camera_system->cameras[0];
     }
+
 
     return &camera_system->cameras[handle.handle];
 }
 
 void camera_render_ui_info(Camera* camera)
 {
-    ImGui_DragFloat3("Rotation", camera->rotation.raw);
-    ImGui_DragFloat3("Position", camera->pos.raw);
+    ImGui_transform(camera->transform);
+    ImGui_DragFloat("Pitch", &camera->transform->euler_angles.x);
+    ImGui_DragFloat("Yaw", &camera->transform->euler_angles.y);
+
 
     ImGui_DragFloat("Rotation Speed", &camera->rotation_speed);
     ImGui_DragFloat("Move Speed", &camera->move_speed);
@@ -68,19 +92,16 @@ void camera_render_ui_info(Camera* camera)
     ImGui_DragFloat("Z Near", &camera->znear);
     ImGui_DragFloat("Z Far", &camera->zfar);
 
-    ImGui_DragFloat("Pitch", &camera->pitch);
-    ImGui_DragFloat("Yaw", &camera->yaw);
 
     // mat4s projection;
     // mat4s view;
 
+    ImGui_ComboChar("Camera Tag", (int*)&camera->tag, Camera_Tag_enum_string,
+                    ARRAYSIZE(Camera_Tag_enum_string));
+
 
     ImGui_Text("is free: %s", camera->is_free ? "true" : "false");
     ImGui_Text("uses input: %s", camera->uses_input ? "true" : "false");
-
-
-
-
 }
 
 
@@ -95,10 +116,6 @@ void camera_init(Camera* out_camera)
     const float ZNEAR = 0.1f;
     const float ZFAR = 100.0f;
 
-
-    out_camera->rotation = glms_vec3_zero();
-    out_camera->pos = glms_vec3_zero();
-
     out_camera->rotation_speed = SENSITIVITY;
     out_camera->move_speed = MOVE_SPEED;
 
@@ -112,10 +129,12 @@ void camera_init(Camera* out_camera)
 
     // out_camera->pitch = 90.0f;
     // out_camera->yaw = 180.0f;
-    out_camera->pitch = 0.0f;
-    out_camera->yaw = 0.0f;
 
-    // camera_update_view_matrix(out_camera);
+
+    out_camera->perspective_type = CAMERA_PERSPECTIVE_TYPE_PERSPECTIVE;
+    out_camera->type = CAMERA_TYPE_FPS;
+    out_camera->tag = CAMERA_TAG_NOTHING;
+
 
     // event_register(EVENT_MOUSE_MOVED, 50, camera_mouse_movement_event);
     // event_register(EVENT_MOUSE_WHEEL, 50, camera_mouse_movement_scroll_event);
@@ -127,8 +146,8 @@ void camera_init(Camera* out_camera)
 void camera_process_keyboard(Camera* cam, Camera_Movement movement_direction, float deltaTime)
 {
     float velocity = cam->move_speed * deltaTime;
-    float pitch = deg_to_rad(cam->pitch);
-    float yaw = deg_to_rad(cam->yaw);
+    float pitch = deg_to_rad(cam->transform->euler_angles.x);
+    float yaw = deg_to_rad(cam->transform->euler_angles.y);
 
     float cos_pitch = cosf(pitch);
     float sin_pitch = sinf(pitch);
@@ -145,22 +164,22 @@ void camera_process_keyboard(Camera* cam, Camera_Movement movement_direction, fl
     if (movement_direction == CAMERA_MOVEMENT_FORWARD)
     {
         vec3s t = glms_vec3_scale(forward, velocity);
-        cam->pos = glms_vec3_add(cam->pos, t);
+        cam->transform->position = glms_vec3_add(cam->transform->position, t);
     }
     if (movement_direction == CAMERA_MOVEMENT_BACKWARD)
     {
         vec3s t = glms_vec3_scale(forward, velocity);
-        cam->pos = glms_vec3_sub(cam->pos, t);
+        cam->transform->position = glms_vec3_sub(cam->transform->position, t);
     }
     if (movement_direction == CAMERA_MOVEMENT_LEFT)
     {
         vec3s t = glms_vec3_scale(right, velocity);
-        cam->pos = glms_vec3_add(cam->pos, t);
+        cam->transform->position = glms_vec3_add(cam->transform->position, t);
     }
     if (movement_direction == CAMERA_MOVEMENT_RIGHT)
     {
         vec3s t = glms_vec3_scale(right, velocity);
-        cam->pos = glms_vec3_sub(cam->pos, t);
+        cam->transform->position = glms_vec3_sub(cam->transform->position, t);
     }
 }
 
@@ -168,21 +187,21 @@ void camera_process_keyboard(Camera* cam, Camera_Movement movement_direction, fl
 // processes input received from a mouse input system. Expects the offset value in both the x and y direction.
 void camera_process_mouse_movement(Camera* cam, float dt, float x_offset, float y_offset, bool constrain_pitch)
 {
-    cam->yaw -= x_offset * cam->rotation_speed * dt;
-    cam->pitch -= y_offset * cam->rotation_speed * dt;
+    cam->transform->euler_angles.y -= x_offset * cam->rotation_speed * dt;
+    cam->transform->euler_angles.x -= y_offset * cam->rotation_speed * dt;
 
     // make sure that when pitch is out of bounds, screen doesn't get flipped
     if (constrain_pitch)
     {
-        cam->pitch = clamp_f32(cam->pitch, -89.0f, 89.0f);
+        cam->transform->euler_angles.x = clamp_f32(cam->transform->euler_angles.x, -89.0f, 89.0f);
     }
 
     // Don't clamp yaw; wrap it instead if desired.
-    if (cam->yaw >= 360.0f)
-        cam->yaw -= 360.0f;
+    if (cam->transform->euler_angles.y >= 360.0f)
+        cam->transform->euler_angles.y -= 360.0f;
 
-    if (cam->yaw < 0.0f)
-        cam->yaw += 360.0f;
+    if (cam->transform->euler_angles.y < 0.0f)
+        cam->transform->euler_angles.y += 360.0f;
 
     // DEBUG("PITCH: %f, YAW: %f", cam->pitch, cam->yaw);
 }
@@ -256,7 +275,7 @@ vec4s camera_get_world_position(Camera* cam)
     // glms_look()
     // mat4s temp_view = mat4_translation((vec3s){cam->pos.x, cam->pos.y, cam->pos.z + 1.0f});
     // return glms_mat4_inv(temp_view);
-    return (vec4s){cam->pos.x, cam->pos.y, cam->pos.z, 1.0};
+    return (vec4s){cam->transform->position.x, cam->transform->position.y, cam->transform->position.z, 1.0};
 }
 
 mat4s camera_get_fps_view_matrix(Camera* cam)
@@ -294,8 +313,8 @@ mat4s camera_get_fps_view_matrix(Camera* cam)
 
     return view;*/
 
-    float pitch = deg_to_rad(cam->pitch);
-    float yaw = deg_to_rad(cam->yaw);
+    float pitch = deg_to_rad(cam->transform->euler_angles.x);
+    float yaw = deg_to_rad(cam->transform->euler_angles.y);
 
     float cos_pitch = cosf(pitch);
     float sin_pitch = sinf(pitch);
@@ -311,9 +330,9 @@ mat4s camera_get_fps_view_matrix(Camera* cam)
 
     // vec3s world_up = (vec3s){0.0f, 1.0f, 0.0f}; // GLM_YUP cast to vec3s
 
-    vec3s target = glms_vec3_add(cam->pos, forward);
+    vec3s target = glms_vec3_add(cam->transform->position, forward);
 
-    return glms_lookat(cam->pos, target, GLMS_YUP);
+    return glms_lookat(cam->transform->position, target, GLMS_YUP);
 }
 
 

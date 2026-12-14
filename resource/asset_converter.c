@@ -215,7 +215,7 @@ bool asset_converter_texture_reload(Asset_System* asset_system, const char* file
     runtime_texture.texture.height = tex_height; // 4 stride rgba
     runtime_texture.texture.channels = STBI_rgb_alpha; // 4 stride rgba
     runtime_texture.texture.pixels_size = tex_width * tex_height * 4; // 4 stride rgba
-    runtime_texture.texture.format = Texture_Format_Default;
+    runtime_texture.texture.format = TEXTURE_FORMAT_DEFAULT;
     runtime_texture.texture.type = TEXTURE_TYPE_TEXTURE;
     runtime_texture.pixel_data = pixel_data;
 
@@ -302,7 +302,7 @@ bool asset_converter_texture(Asset_System* asset_system, const char* file_path, 
     runtime_texture.texture.height = tex_height; // 4 stride rgba
     runtime_texture.texture.channels = STBI_rgb_alpha; // 4 stride rgba
     runtime_texture.texture.pixels_size = tex_width * tex_height * 4; // 4 stride rgba
-    runtime_texture.texture.format = Texture_Format_Default;
+    runtime_texture.texture.format = TEXTURE_FORMAT_DEFAULT;
     runtime_texture.texture.type = TEXTURE_TYPE_TEXTURE;
     runtime_texture.pixel_data = pixel_data;
 

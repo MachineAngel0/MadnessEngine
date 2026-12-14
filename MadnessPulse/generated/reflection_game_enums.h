@@ -2,7 +2,11 @@
 
 #include <stddef.h>
 #include "runtime_registry.h"
+#include "../MadnessPulse/game_constants.h"
+
 #include "../MadnessPulse/game_enums.h"
+
+#include "../MadnessPulse/game_structs.h"
 
 const char* Level_Name_enum_string[] = {
 	[Level_Name_None]= "Level_Name_None", 

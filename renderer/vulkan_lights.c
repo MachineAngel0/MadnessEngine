@@ -28,83 +28,41 @@ typedef struct Point_Light_Shadow_Data
 } Point_Light_Shadow_Data;
 
 
+
 Vulkan_Light_System* vulkan_light_system_init(Renderer* renderer)
 {
     Vulkan_Light_System* out_light_system = allocator_alloc(&renderer->allocator, sizeof(Vulkan_Light_System));
 
 
-
-    //TODO: TEMP FOR NOW
-    out_light_system->directional_light_count = 1;
-    out_light_system->point_light_count = 1;
-    out_light_system->spot_light_count = 1;
-
-    out_light_system->directional_lights =
-        allocator_alloc(&renderer->allocator, sizeof(Directional_Light) * out_light_system->directional_light_count);
-
-    out_light_system->spot_lights =
-        allocator_alloc(&renderer->allocator, sizeof(Spot_Light) * out_light_system->spot_light_count);
-
-    out_light_system->point_lights =
-        allocator_alloc(&renderer->allocator, sizeof(Point_Light) * out_light_system->point_light_count);
+    //TODO: pass in an initial config for the lights count
+    //TODO: allocate larger sizes for the buffers, size for worst case, or allow buffer resizing
 
 
-    for (u32 point_light_idx = 0; point_light_idx < out_light_system->point_light_count; point_light_idx++)
-    {
-        point_light_init(&out_light_system->point_lights[point_light_idx]);
-    }
-    for (u32 directional_light_idx = 0; directional_light_idx < out_light_system->directional_light_count;
-         directional_light_idx++)
-    {
-        directional_light_init(&out_light_system->directional_lights[directional_light_idx]);
-    }
-
-    for (u32 spot_light_idx = 0; spot_light_idx < out_light_system->spot_light_count;
-         spot_light_idx++)
-    {
-        spot_light_init(&out_light_system->spot_lights[spot_light_idx]);
-    }
-
-
-    //TODO: remove later just some test lights for now
-    out_light_system->directional_lights[0].color = (vec3s){1.0f, 0.0f, 0.5f};
-    out_light_system->directional_lights[0].direction = (vec3s){-1.0f, -0.5f, -10.0f};
-    out_light_system->directional_lights[0].orthobox_extent = 10.f;
-
-    out_light_system->point_lights[0].color = (vec4s){1.0f, 1.0f, 0.0f, 0.0f};
-    out_light_system->point_lights[0].position = (vec4s){4.0f, 0.0f, 1.0f, 0.0f};
-
-    out_light_system->spot_lights[0].color = (vec4s){0.0f, 1.0f, 0.0f, 0.0f};
-    out_light_system->spot_lights[0].position = (vec4s){2.0f, 5.0f, -6.0f, 0.0f};
-    out_light_system->spot_lights[0].direction = (vec3s){-5.0f, -10.0f, 17.0f};
-
-
-    //TODO: allocate larger sizes for the buffers
     out_light_system->directional_light_ssbo_handle = vulkan_buffer_create_frame(
         renderer, renderer->buffer_system, BUFFER_TYPE_STORAGE_GPU,
-        sizeof(Directional_Light) * out_light_system->directional_light_count);
+        sizeof(Directional_Light) * LIGHT_DIRECTIONAL_MAX);
 
     out_light_system->directional_light_shadow_ssbo_handle = vulkan_buffer_create_frame(
         renderer, renderer->buffer_system, BUFFER_TYPE_STORAGE_GPU,
-        sizeof(Directional_Light_Shadow_Data) * out_light_system->directional_light_count);
+        sizeof(Directional_Light_Shadow_Data) * LIGHT_DIRECTIONAL_MAX);
 
 
     out_light_system->spot_light_ssbo_handle = vulkan_buffer_create_frame(
         renderer, renderer->buffer_system, BUFFER_TYPE_STORAGE_GPU,
-        sizeof(Spot_Light) * out_light_system->spot_light_count);
+        sizeof(Spot_Light) * LIGHT_SPOT_MAX);
 
     out_light_system->spot_light_shadow_ssbo_handle = vulkan_buffer_create_frame(
         renderer, renderer->buffer_system, BUFFER_TYPE_STORAGE_GPU,
-        sizeof(Spot_Light_Shadow_Data) * out_light_system->spot_light_count);
+        sizeof(Spot_Light_Shadow_Data) * LIGHT_SPOT_MAX);
 
 
     out_light_system->point_light_ssbo_handle = vulkan_buffer_create_frame(
         renderer, renderer->buffer_system, BUFFER_TYPE_STORAGE_GPU,
-        sizeof(Point_Light) * out_light_system->point_light_count);
+        sizeof(Point_Light) * LIGHT_POINT_MAX);
 
     out_light_system->point_light_shadow_ssbo_handle = vulkan_buffer_create_frame(
         renderer, renderer->buffer_system, BUFFER_TYPE_STORAGE_GPU,
-        sizeof(Point_Light_Shadow_Data) * out_light_system->point_light_count);
+        sizeof(Point_Light_Shadow_Data) * LIGHT_POINT_MAX);
 
 
     // vulkan_buffer_data_copy_and_upload(renderer,
@@ -124,8 +82,8 @@ Vulkan_Light_System* vulkan_light_system_init(Renderer* renderer)
     return out_light_system;
 }
 
-void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Light_System* light_system,
-                                           Vulkan_Command_Buffer* command_buffer)
+void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Light_System* light_system, Render_Packet* render_packet,
+                                                 Vulkan_Command_Buffer* command_buffer)
 {
     // TODO: shadow calculations
     // for (u32 i = 0; i < light_system->spot_light_count; i++)
@@ -142,15 +100,16 @@ void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Ligh
     float near_plane = 0.1f;
     float far_plane = 96.f;
 
+    Render_Packet_Lights* packet_lights = &render_packet->lights_packet;
 
     Directional_Light_Shadow_Data* directional_shadow_data_array = allocator_alloc(
-        &renderer->frame_allocator, sizeof(Directional_Light_Shadow_Data) * light_system->directional_light_count);
+        &renderer->frame_allocator, sizeof(Directional_Light_Shadow_Data) * packet_lights->directional_light_count);
 
 
     // const vec3s world_center = GLMS_VEC3_ZERO;
-    for (u32 i = 0; i < light_system->directional_light_count; i++)
+    for (u32 i = 0; i < render_packet->lights_packet.directional_light_count; i++)
     {
-        Directional_Light* directional_light = &light_system->directional_lights[i];
+        Directional_Light* directional_light = &packet_lights->directional_lights[i];
 
         f32 ortho_box = directional_light->orthobox_extent;
         mat4s light_projection = glms_ortho(-ortho_box, ortho_box, -ortho_box, ortho_box, near_plane, far_plane);
@@ -183,12 +142,12 @@ void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Ligh
     }
 
     Spot_Light_Shadow_Data* spot_light_shadow_data_array = allocator_alloc(
-        &renderer->frame_allocator, sizeof(Spot_Light_Shadow_Data) * light_system->spot_light_count);
+        &renderer->frame_allocator, sizeof(Spot_Light_Shadow_Data) * packet_lights->spot_light_count);
 
     // const vec3s world_center = GLMS_VEC3_ZERO;
-    for (u32 i = 0; i < light_system->spot_light_count; i++)
+    for (u32 i = 0; i < packet_lights->spot_light_count; i++)
     {
-        Spot_Light* spot_light = &light_system->spot_lights[i];
+        Spot_Light* spot_light = &packet_lights->spot_lights[i];
         float spot_light_cone_fov = spot_light->angle_outer_cut_off * 2.f; // generally far plane is the lights range
 
         vec3s pos = glms_vec4_copy3(spot_light->position);
@@ -243,13 +202,13 @@ void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Ligh
 
 
     Point_Light_Shadow_Data* point_shadow_data_array = allocator_alloc(
-        &renderer->frame_allocator, sizeof(Point_Light_Shadow_Data) * light_system->point_light_count);
+        &renderer->frame_allocator, sizeof(Point_Light_Shadow_Data) * packet_lights->point_light_count);
 
 
     // const vec3s world_center = GLMS_VEC3_ZERO;
-    for (u32 i = 0; i < light_system->point_light_count; i++)
+    for (u32 i = 0; i < packet_lights->point_light_count; i++)
     {
-        Point_Light* point_light = &light_system->point_lights[i];
+        Point_Light* point_light = &packet_lights->point_lights[i];
 
 
         f32 aspect_ratio = (float)renderer->point_light_shadow_texture.width / (float)renderer->
@@ -305,39 +264,39 @@ void vulkan_light_system_update_upload_frame_dat(Renderer* renderer, Vulkan_Ligh
     vulkan_buffer_frame_staging_upload(renderer,
                                        light_system->directional_light_ssbo_handle,
                                        command_buffer,
-                                       light_system->directional_lights,
-                                       sizeof(Directional_Light) * light_system->directional_light_count);
+                                       packet_lights->directional_lights,
+                                       sizeof(Directional_Light) * packet_lights->directional_light_count);
 
     vulkan_buffer_frame_staging_upload(renderer,
                                        light_system->directional_light_shadow_ssbo_handle,
                                        command_buffer,
                                        directional_shadow_data_array,
-                                       sizeof(Directional_Light_Shadow_Data) * light_system->directional_light_count);
+                                       sizeof(Directional_Light_Shadow_Data) * packet_lights->directional_light_count);
 
     vulkan_buffer_frame_staging_upload(renderer,
                                        light_system->spot_light_ssbo_handle,
                                        command_buffer,
-                                       light_system->spot_lights,
-                                       sizeof(Spot_Light) * light_system->spot_light_count);
+                                       packet_lights->spot_lights,
+                                       sizeof(Spot_Light) * packet_lights->spot_light_count);
 
     vulkan_buffer_frame_staging_upload(renderer,
                                        light_system->spot_light_shadow_ssbo_handle,
                                        command_buffer,
                                        spot_light_shadow_data_array,
-                                       sizeof(Spot_Light_Shadow_Data) * light_system->spot_light_count);
+                                       sizeof(Spot_Light_Shadow_Data) * packet_lights->spot_light_count);
 
 
     vulkan_buffer_frame_staging_upload(renderer,
                                        light_system->point_light_ssbo_handle,
                                        command_buffer,
-                                       light_system->point_lights,
-                                       sizeof(Point_Light) * light_system->point_light_count);
+                                       packet_lights->point_lights,
+                                       sizeof(Point_Light) * packet_lights->point_light_count);
 
     vulkan_buffer_frame_staging_upload(renderer,
                                        light_system->point_light_shadow_ssbo_handle,
                                        command_buffer,
                                        point_shadow_data_array,
-                                       sizeof(Point_Light_Shadow_Data) * light_system->point_light_count);
+                                       sizeof(Point_Light_Shadow_Data) * packet_lights->point_light_count);
 
 
     VkBufferMemoryBarrier2 directional_barrier = {

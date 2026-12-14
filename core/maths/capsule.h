@@ -10,7 +10,7 @@
 // d = diameter
 
 
-MINLINE float capsule2_default_init(Madness_Capsule2* c)
+MINLINE void capsule2_default_init(Madness_Capsule2* c)
 {
     transform_set_default(&c->transform);
     c->radius = 1.0f;
