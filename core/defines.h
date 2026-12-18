@@ -151,6 +151,7 @@ static inline void print_toolchain()
 }
 
 
+
 #define MEXPORT //defining this by default
 #ifdef MEXPORT
 // Exports
@@ -192,6 +193,19 @@ static inline void print_toolchain()
 
 #if MPLATFORM_WINDOWS
 #elif MPLATFORM_LINUX
+#endif
+
+
+
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L //c23
+#define NODISCARD [[nodiscard]]
+#elif MTOOLCHAIN_GCC ||MTOOLCHAIN_CLANG
+#define NODISCARD __attribute__((warn_unused_result))
+#elif MTOOLCHAIN_MSVC
+#include <sal.h>
+#define NODISCARD _Check_return_
+#else
+#define NODISCARD
 #endif
 
 

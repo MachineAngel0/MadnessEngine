@@ -830,7 +830,7 @@ bool asset_converter_gltf_mesh(Asset_System* asset_system, const char* gltf_path
         snprintf(texture_path, allocation_size, "%s%s", base_path, cgltf_image->uri);
         TRACE("Texture Path:  %s", texture_path);
 
-        if (!filesystem_does_file_exists(texture_path))
+        if (!filesystem_does_file_exist(texture_path))
         {
             M_ERROR("GLTF IMAGE TO LOAD NOT FOUND")
             cur_image->valid_image = false;
@@ -1465,7 +1465,7 @@ bool asset_converter_shader_asset(Asset_System* asset_system, Shader_Asset* shad
 
     String_Builder* str_builder = shader_asset_construct_path(shader_asset, asset_system->frame_allocator);
     const char* output_path = string_builder_to_c_string(str_builder);
-    if (!filesystem_does_file_exists(output_path))
+    if (!filesystem_does_file_exist(output_path))
     {
         FILE* fptr = fopen(output_path, "wb");
         if (!fptr)

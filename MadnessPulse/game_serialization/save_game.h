@@ -103,7 +103,7 @@ bool save_game_load(Madness_Pulse_Game* game, const u32 selected_slot)
 
     char filepath[1024];
     snprintf(filepath, sizeof(filepath), "%s/MPSAVE_%d.bin\0", SAVE_GAME_PATH, selected_slot);
-    if (!filesystem_does_file_exists(filepath))
+    if (!filesystem_does_file_exist(filepath))
     {
         //this should never be reached
         MASSERT(false);
@@ -134,7 +134,7 @@ bool save_file_create(Madness_Pulse_Game* game)
         // Create full path: "../saves/MPSAVE_0.bin"
         snprintf(filepath, sizeof(filepath), "%s/MPSAVE_%d.bin\0", SAVE_GAME_PATH, save_slot_number);
 
-        if (filesystem_does_file_exists(filepath))
+        if (filesystem_does_file_exist(filepath))
         {
             continue;
         }
@@ -211,7 +211,7 @@ bool save_file_load_all_meta_data(Madness_Pulse_Game* game)
         // Create full path: "../saves/MPSAVE_0.bin"
         snprintf(filepath, sizeof(filepath), "%s/MPSAVE_%d.bin\0", SAVE_GAME_PATH, save_slot_number);
 
-        if (filesystem_does_file_exists(filepath))
+        if (filesystem_does_file_exist(filepath))
         {
             found_files[game->saves_found++] = save_slot_number;
         }

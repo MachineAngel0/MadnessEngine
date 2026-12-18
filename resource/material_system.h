@@ -162,7 +162,7 @@ void material_create_or_get(Asset_System* asset_system, Shader_Handle shader_han
         material_asset_construct_path(&material_asset, asset_system->frame_allocator);
     const char* path = string_builder_to_c_string(str_builder);
     //if it exists load it in, otherwise create it
-    if (filesystem_does_file_exists(path))
+    if (filesystem_does_file_exist(path))
     {
         asset_load_material_path(asset_system, path, out_handle);
     }
@@ -216,7 +216,7 @@ void material_create_from_data(Asset_System* asset_system, Shader_Handle shader_
     String_Builder* material_path = material_asset_construct_path(&material_asset, asset_system->frame_allocator);
     const char* path = string_builder_to_c_string(material_path);
     //if it exists load it in, otherwise create it
-    if (filesystem_does_file_exists(path))
+    if (filesystem_does_file_exist(path))
     {
         asset_load_material_path(asset_system, path, out_handle);
     }

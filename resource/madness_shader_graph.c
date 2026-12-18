@@ -81,7 +81,8 @@ void madness_shader_graph_ui_editor()
             static Shader_Type constant_type;
             static Shader_Constant_Value constant_value;
 
-            ImGui_ComboChar("constant_type", (int*)&constant_type, &shader_type_lookup, ARRAY_SIZE(shader_type_lookup));
+            ImGui_ComboChar("constant_type", (int*)&constant_type, (const char* const*)&shader_type_lookup,
+                            ARRAY_SIZE(shader_type_lookup));
             //TODO: switch on the type to get the value
             // ImGui_ComboChar("constant_type", &constant_type, &shader_type_lookup, ARRAY_SIZE(shader_type_lookup));
 
@@ -90,18 +91,18 @@ void madness_shader_graph_ui_editor()
 
             static Shader_Type add_constant_type1;
             static Shader_Type add_constant_type2;
-            ImGui_ComboChar("add constant type 1", (int*)&add_constant_type1, &shader_type_lookup,
+            ImGui_ComboChar("add constant type 1", (int*)&add_constant_type1, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
-            ImGui_ComboChar("add constant type 2", (int*)&add_constant_type2, &shader_type_lookup,
+            ImGui_ComboChar("add constant type 2", (int*)&add_constant_type2, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
             break;
         case SG_NODE_SUB:
             static Shader_Type sub_constant_type1;
             static Shader_Type sub_constant_type2;
-            ImGui_ComboChar("sub constant type 1", (int*)&sub_constant_type1, &shader_type_lookup,
+            ImGui_ComboChar("sub constant type 1", (int*)&sub_constant_type1, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
-            ImGui_ComboChar("sub constant type 2", (int*)&sub_constant_type2, &shader_type_lookup,
+            ImGui_ComboChar("sub constant type 2", (int*)&sub_constant_type2, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
 
@@ -109,18 +110,18 @@ void madness_shader_graph_ui_editor()
         case SG_NODE_MUL:
             static Shader_Type mul_constant_type1;
             static Shader_Type mul_constant_type2;
-            ImGui_ComboChar("mul constant type 1", (int*)&mul_constant_type1, &shader_type_lookup,
+            ImGui_ComboChar("mul constant type 1", (int*)&mul_constant_type1, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
-            ImGui_ComboChar("mul constant type 2", (int*)&mul_constant_type2, &shader_type_lookup,
+            ImGui_ComboChar("mul constant type 2", (int*)&mul_constant_type2, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
             break;
         case SG_NODE_DIV:
             static Shader_Type div_constant_type1;
             static Shader_Type div_constant_type2;
-            ImGui_ComboChar("div constant type 1", (int*)&div_constant_type1, &shader_type_lookup,
+            ImGui_ComboChar("div constant type 1", (int*)&div_constant_type1, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
-            ImGui_ComboChar("div constant type 2", (int*)&div_constant_type2, &shader_type_lookup,
+            ImGui_ComboChar("div constant type 2", (int*)&div_constant_type2, (const char* const*)&shader_type_lookup,
                             ARRAY_SIZE(shader_type_lookup));
 
 

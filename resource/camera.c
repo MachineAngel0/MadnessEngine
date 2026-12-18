@@ -2,7 +2,7 @@
 #include "math_lib.h"
 
 
-bool camera_system_init(Camera_System* camera_system, u32 camera_count, Scene* scene, Memory_System* memory_system)
+bool camera_system_init(Camera_System* camera_system, u32 camera_count, Transform_System* transform_system, Memory_System* memory_system)
 {
     camera_system->camera_count = camera_count;
     camera_system->cameras =
@@ -16,8 +16,8 @@ bool camera_system_init(Camera_System* camera_system, u32 camera_count, Scene* s
         camera_system->cameras[i].is_free = true;
         camera_system->cameras[i].tag = CAMERA_TAG_NOTHING;
 
-        camera_system->cameras[i].transform_handle = scene_transform_acquire(scene);
-        camera_system->cameras[i].transform = scene_get_transform(scene, camera_system->cameras[i].transform_handle);
+        camera_system->cameras[i].transform_handle = transform_system_acquire(transform_system);
+        camera_system->cameras[i].transform = transform_system_get(transform_system, camera_system->cameras[i].transform_handle);
     }
     return true;
 }
@@ -183,7 +183,6 @@ void camera_process_keyboard(Camera* cam, Camera_Movement movement_direction, fl
         cam->transform->position = glms_vec3_sub(cam->transform->position, t);
     }
 
-    transform_mark_dirty(cam->transform);
 }
 
 
@@ -208,7 +207,6 @@ void camera_process_mouse_movement(Camera* cam, float dt, float x_offset, float 
 
     // DEBUG("PITCH: %f, YAW: %f", cam->pitch, cam->yaw);
 
-    transform_rotate_euler(cam->transform);
 }
 
 // processes input received from a mouse scroll-wheel event. Only requires input on the vertical wheel-axis
@@ -266,6 +264,13 @@ void camera_update(Input_System* input_system, Camera* cam, float dt)
     {
         camera_change_fov(cam, 10.0f);
     }
+
+
+    //marks it dirty and applies and euler angle changes
+    transform_rotate_euler(cam->transform);
+
+
+
 }
 
 mat4s camera_get_view_matrix(Camera* cam)
@@ -336,10 +341,12 @@ mat4s camera_get_fps_view_matrix(Camera* cam)
 
 
     // vec3s world_up = (vec3s){0.0f, 1.0f, 0.0f}; // GLM_YUP cast to vec3s
+    vec4s pos = transform_get_world_position(cam->transform);
+    vec3s target = glms_vec3_add(glms_vec4_copy3(pos)/*cam->transform->position*/, forward);
+    return glms_lookat(glms_vec4_copy3(pos), target, GLMS_YUP);
 
-    vec3s target = glms_vec3_add(cam->transform->position, forward);
-
-    return glms_lookat(cam->transform->position, target, GLMS_YUP);
+    // vec3s target = glms_vec3_add(cam->transform->position/*cam->transform->position*/, forward);
+    // return glms_lookat(cam->transform->position, target, GLMS_YUP);
 
 
 }

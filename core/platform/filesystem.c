@@ -207,7 +207,7 @@ bool filesystem_create_file(const char* file_path)
     return false;
 }
 
-bool filesystem_does_file_exists(const char* file_path)
+bool filesystem_does_file_exist(const char* file_path)
 {
     return platform_does_file_exist(file_path);
 }

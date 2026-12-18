@@ -295,6 +295,11 @@ bool editor_update(Editor* editor)
     {
         editor_battle_spot(editor);
     }
+    if (editor->views[EDITOR_UI_VIEW_ASSET_VIEWER])
+    {
+        editor_asset_viewer(editor);
+    }
+
 
     PROFILE_ZONE_END(editor_update);
 
@@ -375,20 +380,20 @@ void editor_madness_ui_debug(Editor* editor)
             FATAL("DO A BARREL ROLL");
         };
 
-        if (madness_ui_vec3(STRING("pos"), &editor->asset_system->scene->transforms[0].position, 1.0f))
+        if (madness_ui_vec3(STRING("pos"), &editor->asset_system->transform_system.transforms[0].position, 1.0f))
         {
-            transform_mark_dirty(&editor->asset_system->scene->transforms[0]);
+            transform_mark_dirty(&editor->asset_system->transform_system.transforms[0]);
         }
-        if (madness_ui_vec3(STRING("scale"), &editor->asset_system->scene->transforms[0].scale, 1.0f))
+        if (madness_ui_vec3(STRING("scale"), &editor->asset_system->transform_system.transforms[0].scale, 1.0f))
         {
-            transform_mark_dirty(&editor->asset_system->scene->transforms[0]);
+            transform_mark_dirty(&editor->asset_system->transform_system.transforms[0]);
         }
         // madness_ui_vec3(madness_ui, "pos", STRING("translate"), &translate, 1.0f);
 
         if (madness_ui_button(STRING("translate by 1")))
         {
             vec3s translate = {1, 1, 1};
-            transform_translate(&editor->asset_system->scene->transforms[0], translate);
+            transform_translate(&editor->asset_system->transform_system.transforms[0], translate);
         }
 
         /*if (madness_ui_button(madness_ui, STRING("material flags enable")))
@@ -577,7 +582,7 @@ void editor_scene_view(Editor* editor)
 
         if (ImGui_Button("SCENE LOAD"))
         {
-            scene_load(editor->asset_system->scene,
+            scene_load(editor->asset_system,
                        STRING_CREATE_FROM_BUFFER_ALLOCATOR(scene_name_buffer, editor->frame_allocator));
         }
 
@@ -667,7 +672,7 @@ void editor_scene_view(Editor* editor)
 
 
             ImGui_Text("Transform_Handle: %d", mesh_instance->transform_handle);
-            Transform* transform = scene_get_transform(scene, mesh_instance->transform_handle);
+            Transform* transform = transform_system_get(&editor->asset_system->transform_system, mesh_instance->transform_handle);
             ImGui_transform(transform);
 
 
@@ -711,7 +716,7 @@ void editor_scene_view(Editor* editor)
 
 
             ImGui_Text("Transform_Handle: %d", mesh_instance->transform_handle);
-            Transform* transform = scene_get_transform(scene, mesh_instance->transform_handle);
+            Transform* transform = transform_system_get(&editor->asset_system->transform_system, mesh_instance->transform_handle);
             ImGui_transform(transform);
 
             //instance specific data
@@ -740,9 +745,6 @@ void editor_scene_view(Editor* editor)
         }
     }
     ImGui_End();
-
-
-
 }
 
 
@@ -1509,7 +1511,7 @@ void editor_material_editor(Editor* editor)
                           "C:/Users/Adams Humbert/Documents/Clion/MadnessEngine/z_assets_engine/material");
         if (ImGui_Button("LOAD MATERIAL ASSET"))
         {
-            if (filesystem_does_file_exists(path))
+            if (filesystem_does_file_exist(path))
             {
                 String_Builder* builder_path = string_builder_create(256, editor->frame_allocator);
                 string_builder_append_c_string(builder_path, path);
@@ -1721,6 +1723,107 @@ void editor_ui_reflection_ability_view(Editor* editor)
     madness_ui_window_end();
 }
 
+void editor_asset_viewer(Editor* editor)
+{
+    ImGui_Begin("Asset Viewer", 0, 0);
+    {
+
+        static u32 path_index;
+        const char* combo_preview_value = editor->texture_list->strings[path_index].chars;
+        if (ImGui_BeginCombo("Texture Paths", combo_preview_value, ImGuiComboFlags_HeightLarge))
+        {
+            for (u32 i = 0; i < editor->texture_list->count; i++)
+            {
+                const bool is_selected = (path_index == i);
+                if (ImGui_SelectableEx(editor->texture_list->strings[i].chars, is_selected, 0, (ImVec2){0, 0}))
+                {
+                    path_index = i;
+                }
+
+                // Set the initial focus when opening the combo (scrolling + keyboard navigation focus)
+                if (is_selected)
+                {
+                    ImGui_SetItemDefaultFocus();
+                }
+            }
+            ImGui_EndCombo();
+        }
+
+
+        static char path[1024];
+        ImGui_file_picker("TEXTURE PATH", path, 1024,
+                          "C:/Users/Adams Humbert/Documents/Clion/MadnessEngine/z_assets_engine/");
+
+        static Texture_Handle handle;
+
+        if (ImGui_Button("LOAD FROM COMBO ASSET"))
+        {
+            String_Builder* string_builder = string_builder_create(256, editor->frame_allocator);
+            string_builder_append_c_string(string_builder, path);
+            string_builder_convert_path_to_proper_path(string_builder);
+            string_builder_strip_path_to_base_name(string_builder);
+            string_builder_strip_extension(string_builder);
+
+            handle = asset_load_texture_path(editor->asset_system, string_builder_to_c_string(string_builder));
+        }
+
+        if (handle.handle != INVALID_HANDLE)
+        {
+            ImGui_Text(path);
+            Vulkan_Texture* vk_texture = &editor->renderer->texture_system->textures[handle.handle];
+            if (vk_texture->ready_for_read_by_imgui)
+            {
+                ImGui_Text("Width: %d", vk_texture->width);
+                ImGui_Text("Height: %d", vk_texture->height);
+
+                ImTextureRef ref = {0};
+                ref._TexID = (ImTextureID)(uintptr_t)vk_texture->imgui_descriptor_set;
+                // you dont pass in the actual size, you pass in the size you want it displayed
+                // ImGui_Image(ref, (ImVec2){ vk_texture->width, vk_texture->height });
+
+                //give the image a border so its easier to see
+                ImGui_PushStyleVar(ImGuiStyleVar_ImageBorderSize, 1.0f);
+
+                //whites a good color for seeing the textures better
+                ImGui_PushStyleColorImVec4(ImGuiCol_Border, (ImVec4){1.0f, 1.0f, 1.0f, 1.0f});
+
+                ImGui_Image(ref, (ImVec2){128, 128});
+
+                ImGui_PopStyleColor();
+                ImGui_PopStyleVar();
+            }
+
+            Madness_Texture texture = {0};
+            if (texture_system_get_texture(editor->asset_system->texture_system, handle, &texture))
+            {
+                ImGui_Text("path %s, ", path);
+                ImGui_Text("width: %d", texture.width);
+                ImGui_Text("height: %d", texture.height);
+                ImGui_Text("pixel size: %d ", texture.channels);
+                ImGui_Text("format: %s ", Texture_Format_enum_string[texture.format]);
+
+                ImGui_Text("type: %s ", Texture_Type_enum_string[texture.type]);
+                ImGui_Text("font index: %d ", texture.channels);
+
+                /*if (texture.type == TEXTURE_TYPE_FONT)
+                {
+                    Madness_Font font;
+                    texture_system_get_font(editor->asset_system->texture_system, handle, &font);
+
+                }*/
+
+            }
+
+
+
+
+            ImGui_NewLine();
+        }
+    }
+            ImGui_End();
+
+}
+
 
 void editor_lights_view(Editor* editor)
 {
@@ -1860,6 +1963,27 @@ void editor_lights_view(Editor* editor)
         }
     }
     ImGui_End();
+
+
+
+
+    ImGui_Begin("Lights Spawner", 0, 0);
+    {
+        if (ImGui_Button("Spawn Directional Light"))
+        {
+            directional_light_acquire(&editor->asset_system->light_system); //returns a handle
+        }
+        if (ImGui_Button("Spawn Spot Light"))
+        {
+            spot_light_acquire(&editor->asset_system->light_system); //returns a handle
+        }
+        if (ImGui_Button("Spawn Point Light"))
+        {
+            point_light_acquire(&editor->asset_system->light_system); //returns a handle
+        }
+    }
+    ImGui_End();
+
 }
 
 
@@ -1895,9 +2019,6 @@ void editor_camera_view(Editor* editor)
             camera_render_ui_info(&editor->asset_system->camera_system.cameras[i]);
             ImGui_PopID();
         }
-
-
-
     }
     ImGui_End();
 }

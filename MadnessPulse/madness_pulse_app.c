@@ -314,6 +314,7 @@ bool madness_pulse_run(Madness_Pulse_Application* madness_pulse_app)
 
         // sprite_renderer_draw(renderer, sprite_backend, command_buffer);
 
+        transform_system_update(&application_core->asset_system->transform_system);
         scene_update(application_core->asset_system->scene, application_core->clock.delta_time);
 
         camera_system_update(&application_core->asset_system->camera_system, application_core->clock.delta_time);

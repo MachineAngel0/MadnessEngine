@@ -2918,18 +2918,7 @@ void generate_runtime_structs_resources(Reflection_Registry* reflection_registry
 			.type_name = "u32",
 			.offset = offsetof(Scene, entity_id)
 		},
-		{
-			.name = "transform_count",
-			.type = REFLECTION_TYPE_U32,
-			.type_name = "u32",
-			.offset = offsetof(Scene, max_transform_count)
-		},
-		{
-			.name = "world_transforms",
-			.type = REFLECTION_TYPE_MAT4,
-			.type_name = "mat4s",
-			.offset = offsetof(Scene, world_transforms)
-		},
+
 		{
 			.name = "scene_mesh",
 			.type = REFLECTION_TYPE_STRUCT,

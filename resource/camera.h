@@ -11,7 +11,7 @@
 // bool camera_keyboard_event(u16 code, void* sender, void* listener_inst, event_context context);
 
 
-bool camera_system_init(Camera_System* camera_system, u32 camera_count, Scene* scene, Memory_System* memory_system);
+bool camera_system_init(Camera_System* camera_system, u32 camera_count, Transform_System* transform_system, Memory_System* memory_system);
 bool camera_system_shutdown(Camera_System* camera_system, Memory_System* memory_system);
 
 void camera_system_update(const Camera_System* camera_system, const float dt);

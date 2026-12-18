@@ -690,7 +690,7 @@ void units_set_to_scene_position(Madness_Pulse_Game* game)
             {
                 Transform_Handle handle = game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle.handle].
                     transform_handle;
-                Transform* unit_transform = &game->asset_system->scene->transforms[handle.handle];
+                Transform* unit_transform = transform_system_get(&game->asset_system->transform_system, handle);
                 transform_set_position(unit_transform, spawn_info->capsule2.transform.position);
 
             }

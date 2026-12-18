@@ -41,19 +41,17 @@ typedef struct Scene_File
 } Scene_File;
 
 
-Scene* scene_init(Memory_System* memory_system);
+Scene* scene_init(Asset_System* asset_system, Memory_System* memory_system);
 bool scene_shutdown(Scene* scene, Memory_System* memory_system);
 void scene_update(Scene* scene, float dt);
 
 
-Transform_Handle scene_transform_acquire(Scene* scene);
-Transform* scene_get_transform(Scene* scene, Transform_Handle handle);
 
 void scene_set_main_camera(Scene* scene, Camera_Handle camera_handle);
 
 
 void scene_save(Asset_System* asset_system, Scene* scene);
-void scene_load(Scene* scene, String* scene_to_open);
+void scene_load(Asset_System* asset_system, String* scene_to_open);
 
 
 void scene_add_mesh(Asset_System* asset_system, Scene* scene, Madness_Mesh* madness_mesh, u32 mesh_index,
@@ -72,7 +70,7 @@ void scene_add_mesh(Asset_System* asset_system, Scene* scene, Madness_Mesh* madn
     scene_mesh_to_fill->submesh_count = madness_mesh->submesh_count;
 
     //instance data
-    scene_mesh_to_fill->transform_handle = scene_transform_acquire(scene);
+    scene_mesh_to_fill->transform_handle = transform_system_acquire(&asset_system->transform_system);
     //TODO: idk about a copy that seems a little weird
     scene_mesh_to_fill->source_material_handles = madness_mesh->material_handles;
 
@@ -124,7 +122,7 @@ void scene_add_skinned_mesh(Asset_System* asset_system, Scene* scene,
     scene_mesh_to_fill->submesh_count = madness_skinned_mesh->submesh_count;
 
     //instance data
-    scene_mesh_to_fill->transform_handle = scene_transform_acquire(scene);
+    scene_mesh_to_fill->transform_handle = transform_system_acquire(&asset_system->transform_system);
     scene_mesh_to_fill->source_material_handles = madness_skinned_mesh->material_handles;
 
     animation_acquire_instance(asset_system, mesh_idx, &scene_mesh_to_fill->animation_handle,

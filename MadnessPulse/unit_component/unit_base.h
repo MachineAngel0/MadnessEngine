@@ -69,7 +69,7 @@ Unit* unit_create(Madness_Pulse_Game* game, Character_Name character_name)
         game->current_camera_view = unit->cameras[0]; //TODO: testing
     }
 
-    Transform* unit_camera_transform = scene_get_transform(game->asset_system->scene,
+    Transform* unit_camera_transform = transform_system_get(&game->asset_system->transform_system,
                                                            camera_system_get(
                                                                &game->asset_system->camera_system,
                                                                unit->cameras[0])->transform_handle);
@@ -77,7 +77,7 @@ Unit* unit_create(Madness_Pulse_Game* game, Character_Name character_name)
     unit_camera_transform->euler_angles = (vec3s){9.5f, 358.697f, 0.0f};
     transform_rotate_euler(unit_camera_transform);
 
-    Transform* unit_transform = scene_get_transform(game->asset_system->scene,
+    Transform* unit_transform = transform_system_get(&game->asset_system->transform_system,
                                                     game->asset_system->scene->scene_skinned_mesh[unit->unit_mesh_handle
                                                         .handle].transform_handle);
 

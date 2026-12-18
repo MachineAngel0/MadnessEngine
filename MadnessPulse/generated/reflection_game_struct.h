@@ -3584,13 +3584,13 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.name = "name",
 			.type = REFLECTION_TYPE_STRING,
 			.type_name = "String",
-			.offset = offsetof(Command, name)
+			.offset = offsetof(Turn_Based_Command, name_type)
 		},
 		{
 			.name = "is_skippable",
 			.type = REFLECTION_TYPE_BOOL,
 			.type_name = "bool",
-			.offset = offsetof(Command, is_skippable)
+			.offset = offsetof(Turn_Based_Command, is_skippable)
 		},
 	};
 
@@ -3599,7 +3599,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 		.name = "Command",
 		.fields = Command_Fields,
 		.field_count = 2,
-		.struct_size = sizeof(Command)
+		.struct_size = sizeof(Turn_Based_Command)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Command_Runtime_Struct);
@@ -3610,7 +3610,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 			.name = "current_command",
 			.type = REFLECTION_TYPE_STRUCT,
 			.type_name = "Command",
-			.offset = offsetof(Command_Handler, current_command)
+			.offset = offsetof(Turn_Based_Command_Handler, current_command)
 		},
 	};
 
@@ -3619,7 +3619,7 @@ void generate_runtime_structs_madness_pulse_game(Reflection_Registry* reflection
 		.name = "Command_Handler",
 		.fields = Command_Handler_Fields,
 		.field_count = 1,
-		.struct_size = sizeof(Command_Handler)
+		.struct_size = sizeof(Turn_Based_Command_Handler)
 	};
 
 	reflection_registry_add_struct(reflection_registry, Command_Handler_Runtime_Struct);

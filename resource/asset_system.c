@@ -32,6 +32,8 @@ Asset_System* asset_system_init(Memory_System* memory_system, Reflection_Registr
     asset_system->scratch_allocator = memory_system_allocator_create(memory_system, MB(16),
                                                                      MEMORY_SUBSYSTEM_RESOURCE, "asset scratch");
 
+    //transfomrs
+    transform_system_init(&asset_system->transform_system, memory_system);
 
     //lights
     light_system_init(&asset_system->light_system, memory_system);
@@ -56,11 +58,8 @@ Asset_System* asset_system_init(Memory_System* memory_system, Reflection_Registr
     texture_system_init(asset_system, asset_system->texture_system, memory_system);
 
 
-    //scene
-    asset_system->scene = scene_init(memory_system);
-
     //camera
-    camera_system_init(&asset_system->camera_system, CAMERA_COUNT, asset_system->scene, memory_system);
+    camera_system_init(&asset_system->camera_system, CAMERA_COUNT, &asset_system->transform_system, memory_system);
 
 
     asset_system->shader_system = memory_system_alloc(memory_system, sizeof(Shader_System),
@@ -90,6 +89,10 @@ Asset_System* asset_system_init(Memory_System* memory_system, Reflection_Registr
         asset_registry_scan_for_new_assets(asset_system, asset_system->asset_registry,
                                            memory_system, ASSET_STATIC_MESH);
     }
+
+    //NOTE: has to run after everything else if initialized
+    //scene
+    asset_system->scene = scene_init(asset_system, memory_system);
 
     return asset_system;
 }
@@ -129,16 +132,16 @@ bool asset_system_generate_render_packet(Asset_System* asset_system)
     asset_system->render_packet->lights_packet = light_system_generate_render_packet(&asset_system->light_system);
     //scene
     asset_system->render_packet->scene_packet.scene = asset_system->scene;
-    asset_system->render_packet->scene_packet.render_camera = camera_system_get(&asset_system->camera_system, asset_system->scene->main_camera);
+    asset_system->render_packet->scene_packet.render_camera = camera_system_get(
+        &asset_system->camera_system, asset_system->scene->main_camera);
 
     //animation
-    asset_system->render_packet->scene_packet.world_space_matrix_array = asset_system->scene->
+    asset_system->render_packet->scene_packet.world_space_matrix_array = asset_system->transform_system.
         world_transforms;
-    asset_system->render_packet->scene_packet.world_space_matrix_count = asset_system->scene->
-        transform_count;
+    asset_system->render_packet->scene_packet.world_space_matrix_count = asset_system->transform_system.transform_count;
 
     asset_system->render_packet->scene_packet.skinned_matrix = asset_system->animation_system->
-        skinned_matrix_array;
+                                                                             skinned_matrix_array;
 
     //particle
     asset_system->render_packet->particle_packet = particle_system_generate_render_packet(

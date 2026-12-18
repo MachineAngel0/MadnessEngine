@@ -1327,17 +1327,20 @@ typedef struct Ability_Handler
 } Ability_Handler;
 
 
-typedef struct Command
+
+typedef struct Turn_Based_Command
 {
-    action_execute execute;
-    action_skip skip;
-    String name; // TODO: this might just be an enum type instead
+    fnptr_turn_based_command_execute execute;
+    fnptr_turn_based_command_skip skip;
+    Turn_Based_Command_Type name_type;
     bool is_skippable; //TODO:
+
+
+    float duration;
+    float time_left;
 
     //TODO: figure this out when you have an animation system in place
     // FQueueTimer QueueTimer;
-
-    // float duration;
 
     // void ExecuteNextAction();
     // void StartQueueTimer();
@@ -1345,20 +1348,20 @@ typedef struct Command
     // void ExecuteNextActionWithActionOverride(ATurnBasedGameMode* GameMode);
     // void StartQueueTimerWithOverride(ATurnBasedGameMode* GameMode);
     // void BeforeExecuteNextActionOverride(ATurnBasedGameMode* GameMode);
-} Command;
+} Turn_Based_Command;
 
 
-typedef struct Command_Handler
+typedef struct Turn_Based_Command_Handler
 {
     /*FUNCTIONS AND VARIABLES*/
 
-    //TYPE: Action
+    //TYPE: Command
     ring_queue* command_queue;
-    Command* current_command;
+    Turn_Based_Command* current_command;
 
     // our already processed actions
     stack* command_stack;
-} Command_Handler;
+} Turn_Based_Command_Handler;
 
 
 typedef struct Targeting_Handler
@@ -1479,7 +1482,7 @@ typedef struct Madness_Game_State
 
     Targeting_Handler* targeting_handler;
     Ability_Handler* ability_handler;
-    Command_Handler* command_handler;
+    Turn_Based_Command_Handler* command_handler;
     Madness_AI* madness_ai;
 
     //PLAYER AND ENEMY UNITS
@@ -1561,7 +1564,7 @@ typedef struct Madness_Pulse_Game
 
     Targeting_Handler* targeting_handler;
     Ability_Handler* ability_handler;
-    Command_Handler* command_handler;
+    Turn_Based_Command_Handler* command_handler;
     Madness_AI* madness_ai;
 
     //PLAYER AND ENEMY UNITS

@@ -9,6 +9,8 @@
 #include "sort_key.h"
 #include "resource_types.h"
 
+
+#include "transform_system.h"
 #include "camera.h"
 
 

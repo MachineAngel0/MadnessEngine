@@ -21,6 +21,7 @@ typedef enum Editor_UI_Views
     EDITOR_UI_VIEW_TEXTURE_VIEWER,
     EDITOR_UI_VIEW_ANIMATION,
     EDITOR_UI_VIEW_ASSET_METADATA,
+    EDITOR_UI_VIEW_ASSET_VIEWER,
     EDITOR_UI_VIEW_MESH_VIEWER,
     EDITOR_UI_VIEW_AUDIO,
     EDITOR_UI_VIEW_REFLECTION_ABILITY,
@@ -46,6 +47,7 @@ const char* Editor_UI_State_ENUM_String[EDITOR_UI_VIEW_MAX] = {
     [EDITOR_UI_VIEW_TEXTURE_VIEWER] = "Texture View",
     [EDITOR_UI_VIEW_ANIMATION] = "Animation View",
     [EDITOR_UI_VIEW_ASSET_METADATA] = "Asset Metadata View",
+    [EDITOR_UI_VIEW_ASSET_VIEWER] = "Asset Viewer",
     [EDITOR_UI_VIEW_MESH_VIEWER] = "Mesh View",
     [EDITOR_UI_VIEW_AUDIO] = "Audio",
     [EDITOR_UI_VIEW_REFLECTION_ABILITY] = "Reflection Ability View",
@@ -154,6 +156,7 @@ void editor_particle_view(Editor* editor);
 void editor_render_view(Editor* editor);
 void editor_audio_view(Editor* editor);
 void editor_ui_reflection_ability_view(Editor* editor);
+void editor_asset_viewer(Editor* editor);
 
 
 void editor_material_editor(Editor* editor);

@@ -85,7 +85,7 @@ bool filesystem_create_file(const char* file_path);
 
 
 //FILE UTILITY
-bool filesystem_does_file_exists(const char* file_path);
+bool filesystem_does_file_exist(const char* file_path);
 bool filesystem_does_directory_exists(const char* directory_path);
 
 

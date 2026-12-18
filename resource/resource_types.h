@@ -1008,6 +1008,18 @@ typedef struct Madness_Mesh
 } Madness_Mesh;
 
 
+typedef enum Madness_Animation_Tag
+{
+    //TOD: we could just have this as a lookup table per character instead of in the animation asset, idk honestly
+    MADNESS_ANIMATION_TAG_IDLE,
+    MADNESS_ANIMATION_TAG_ATTACK,
+    MADNESS_ANIMATION_TAG_DAMAGED,
+    MADNESS_ANIMATION_TAG_DEATH,
+    MADNESS_ANIMATION_TAG_REVIVE,
+    MADNESS_ANIMATION_TAG_VICTORY,
+    //custom ability based ones down below
+} Madness_Animation_Tag;
+
 typedef struct Madness_Animation
 {
     GLTF_Animation_Data* animation_data; // pointer to the anim data
@@ -1192,12 +1204,21 @@ typedef struct Light_System
 {
     Directional_Light* directional_lights;
     u32 directional_light_count;
+    u32 max_directional_light_count;
 
     Point_Light* point_lights;
     u32 point_light_count;
+    u32 max_point_light_count;
 
     Spot_Light* spot_lights;
     u32 spot_light_count;
+    u32 max_spot_light_count;
+
+    //TODO: fallback for when we have invalid handles
+    Directional_Light default_directional_lights;
+    Point_Light default_point_lights;
+    Spot_Light default_spot_lights;
+
 
 }Light_System;
 
@@ -1327,6 +1348,21 @@ typedef struct Scene_Unit_Battle_Spot
 } Scene_Unit_Battle_Spot;
 
 
+typedef struct Transform_System{
+
+    Transform* transforms;
+    u32 max_transform_count;
+    u32 transform_count;
+
+    mat4s* world_transforms; //the count is the same as the transform_count
+}Transform_System;
+
+typedef enum Scene_Type
+{
+    SCENE_TYPE_GAME,
+    SCENE_TYPE_EDITOR,
+}Scene_Type;
+
 typedef struct Scene
 {
     //TODO: have multiple scenes, its a nice thing to have
@@ -1338,12 +1374,6 @@ typedef struct Scene
     //we might also want to give ranges to each type like 0-1024 for meshes, and 1024-2048 for skinned, if we multithread
     u32 entity_id;
 
-
-    Transform* transforms;
-    u32 max_transform_count;
-    u32 transform_count;
-
-    mat4s* world_transforms; //the count is the same as the transform_count
 
 
     //an array of every mesh, that gets walked by the renderer
@@ -1374,6 +1404,9 @@ typedef struct Scene_System
 {
     Scene* scene;
     u32 scene_count;
+
+    // Scene* editor_scene;
+    // Scene* runtime_scene;
 
     //for the renderer to know what to render
     u32 current_scene_idx;
@@ -1506,6 +1539,15 @@ typedef struct Material_System2
     Asset_Runtime runtime_asset[MAX_MATERIAL_COUNT];
     u32 runtime_asset_count;
 } Material_System2;
+
+
+typedef struct Asset_Viewer
+{
+    const char* asset_path;
+    Texture_Handle handle;
+}Asset_Viewer;
+
+
 
 //RENDER PACKET
 
@@ -1662,6 +1704,8 @@ typedef struct Asset_System
 
     Camera_System camera_system;
     Light_System light_system;
+
+    Transform_System transform_system;
 
     Scene* scene;
 

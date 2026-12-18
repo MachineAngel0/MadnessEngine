@@ -32,6 +32,7 @@ Madness_Animation* animation_system_get_source_animation_data(Animation_System* 
 
 void skinned_mesh_play_animation_id(Asset_System* asset_system, Animation_Handle handle, u32 animation_id, bool loop);
 // void skinned_mesh_play_animation_id2(Mesh_System* mesh_system, skeletal_mesh_handle handle, u32 animation_id, float start_time. bool loop);
+void skinned_mesh_play_animation_tag(Asset_System* asset_system, Animation_Handle handle, Madness_Animation_Tag animation_tag, bool loop);
 
 
 void skinned_mesh_play_animation_name(Asset_System* asset_system, Animation_Handle handle, const char* anim_name,

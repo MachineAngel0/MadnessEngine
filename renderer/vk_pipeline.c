@@ -967,7 +967,7 @@ Vulkan_Pipeline_Cache* vulkan_pipeline_cache_init(Renderer* renderer)
 
     //ensure the file exists
 #if MPLATFORM_WINDOWS
-    if (!filesystem_does_file_exists(pipeline_cache_file_path_win32))
+    if (!filesystem_does_file_exist(pipeline_cache_file_path_win32))
     {
         FILE* fptr = fopen(pipeline_cache_file_path_win32, "wb");
         pipeline_cache_file_header new_file_header;
@@ -982,7 +982,7 @@ Vulkan_Pipeline_Cache* vulkan_pipeline_cache_init(Renderer* renderer)
     }
 #endif
 #if MPLATFORM_LINUX
-    if (!filesystem_does_file_exists(pipeline_cache_file_path_linux))
+    if (!filesystem_does_file_exist(pipeline_cache_file_path_linux))
     {
         FILE* fptr = fopen(pipeline_cache_file_path_linux, "wb");
         pipeline_cache_file_header new_file_header;
